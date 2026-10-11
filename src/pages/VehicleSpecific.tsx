@@ -272,7 +272,7 @@ export default function VehicleSpecific() {
                 Reset All Filters
               </button>
               <a
-                href="mailto:support@qicdock.com?subject=Custom%20Dock%20Request"
+                href="mailto:customercare@qicdock.in?subject=Custom%20Dock%20Request"
                 className="px-6 py-2.5 rounded-none bg-[#FAF7F0] border border-[#0A1E3F] text-xs font-bold uppercase tracking-wider text-[#0A1E3F] hover:bg-[#EBE5D9] transition-all"
               >
                 Request Custom 3D Scan
@@ -399,7 +399,7 @@ export default function VehicleSpecific() {
             </p>
           </div>
           <a
-            href="mailto:support@qicdock.com?subject=Custom%20Dock%20Request"
+            href="mailto:customercare@qicdock.in?subject=Custom%20Dock%20Request"
             className="whitespace-nowrap px-6 py-3.5 rounded-none bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] font-bold text-xs uppercase tracking-widest transition-all shadow-md"
           >
             Request Custom 3D Scan

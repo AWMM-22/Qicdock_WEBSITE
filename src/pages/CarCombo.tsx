@@ -50,7 +50,7 @@ import mainCarousel6 from '../assets/images/main carousel 6.png';
 const TOP_CAROUSEL_ITEMS = [
   { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK Car Combo Video' },
   { type: 'image', src: comboImage1Img, alt: 'QICDOCK Car Combo All-in-One Kit' },
-  { type: 'image', src: allInOneComboImg, alt: 'Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands' },
+  { type: 'image', src: allInOneComboImg, alt: '3-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands' },
   { type: 'image', src: mainCarousel4, alt: 'QICDOCK Car Combo View 4' },
   { type: 'image', src: mainCarousel5, alt: 'QICDOCK Car Combo View 5' },
   { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' }
@@ -317,6 +317,7 @@ export default function CarCombo() {
   const [openProductDetails, setOpenProductDetails] = useState<boolean>(false);
   const [openSpecs, setOpenSpecs] = useState<boolean>(false);
   const [openDelivery, setOpenDelivery] = useState<boolean>(false);
+  const carScrollRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [showAllFaqs, setShowAllFaqs] = useState<boolean>(false);
 
@@ -493,7 +494,7 @@ export default function CarCombo() {
 
     addToCart({
       id: `car-combo-${currentCar.id}-${selectedModuleIds.sort().join('-')}`,
-      name: `Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands`,
+      name: `3-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands`,
       price: totalPrice,
       originalPrice: totalMrp,
       image: currentCar.imgThumb,
@@ -539,7 +540,7 @@ export default function CarCombo() {
 
           {/* Product Image Stage Carousel (Includes all_in_1combo, Matte Black Hook, Minimalist Wall-Mount, combo image 1) */}
           <div 
-            className="relative w-full h-[32vh] sm:h-[40vh] lg:h-[calc(100vh-14rem)] flex items-center justify-center p-0 m-0 overflow-hidden bg-[#F4F0E6] select-none"
+            className="relative w-full h-[35vh] sm:h-[45vh] lg:h-[calc(100vh-12rem)] flex items-center justify-center p-0 m-0 overflow-hidden bg-[#F4F0E6] select-none"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -619,13 +620,13 @@ export default function CarCombo() {
         {/* ======================================================== */}
         {/* BOTTOM / RIGHT: CONFIGURATOR CONTROLS & SELECTION         */}
         {/* ======================================================== */}
-        <div className="w-full lg:w-1/2 flex flex-col justify-between px-3 sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-12 sm:pb-16 lg:pb-4 bg-[#F4F0E6]">
+        <div className="w-full lg:w-1/2 flex flex-col justify-between px-3 sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-2 sm:pb-2 lg:pb-2 bg-[#F4F0E6]">
           <div className="max-w-[620px] mx-auto w-full space-y-3 sm:space-y-4">
             
             {/* Header: Title & Pricing */}
             <div className="border-b border-[#0A1E3F]/15 pb-2 sm:pb-3">
               <h1 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1">
-                Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands
+                3-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands
               </h1>
               
               {/* Pricing Row */}
@@ -653,11 +654,24 @@ export default function CarCombo() {
                 <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
                   Choose <span className="text-[#0A1E3F]">Console</span> Dock Type
                 </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (carScrollRef.current) {
+                      carScrollRef.current.scrollBy({ left: 240, behavior: 'smooth' });
+                    }
+                  }}
+                  className="w-7 h-7 flex items-center justify-center rounded-full bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F]/20 transition cursor-pointer"
+                  aria-label="Next console dock type"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
 
               {/* Horizontal Scrollable Container */}
               <div className="relative group">
                 <div 
+                  ref={carScrollRef}
                   className="flex gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth no-scrollbar scrollbar-none snap-x snap-mandatory"
                   style={{ WebkitOverflowScrolling: 'touch' }}
                 >
@@ -1291,7 +1305,7 @@ export default function CarCombo() {
             {/* ======================================================== */}
             {/* SECTION 7: FREQUENTLY ASKED QUESTIONS (BELOW VIDEO)      */}
             {/* ======================================================== */}
-            <section className="pt-4 pb-2 border-t border-[#0A1E3F]/15">
+            <section className="pt-4 pb-0 border-t border-[#0A1E3F]/15">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm sm:text-base font-bold text-[#0A1E3F] tracking-tight my-0">
                   Frequently Asked Questions
@@ -1326,9 +1340,6 @@ export default function CarCombo() {
                 })}
               </div>
             </section>
-
-            {/* Spacer below video and FAQs to prevent sticky bottom bar overlap on mobile */}
-            <div className="h-2" />
 
           </div>
         </div>

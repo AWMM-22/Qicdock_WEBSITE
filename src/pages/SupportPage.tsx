@@ -7,7 +7,7 @@ export default function SupportPage() {
   const faqs = [
     {
       question: "How do I request a custom bespoke dock?",
-      answer: "We offer custom 3D-scanned docks for luxury and performance cars. Simply send a photo of your vehicle's center console to support@qicdock.com with the subject 'Custom Dock Request'. Our engineering team will review it and get back to you with the fabrication process and timeline."
+      answer: "We offer custom 3D-scanned docks for luxury and performance cars. Simply send a photo of your vehicle's center console to customercare@qicdock.in with the subject 'Custom Dock Request'. Our engineering team will review it and get back to you with the fabrication process and timeline."
     },
     {
       question: "What is your warranty policy?",
@@ -55,8 +55,8 @@ export default function SupportPage() {
             <p className="text-sm text-gray-600 mb-6 flex-1">
               For general inquiries, compatibility checks, and custom dock requests. We typically reply within 24 hours.
             </p>
-            <a href="mailto:support@qicdock.com" className="bg-[#152B52] text-[#F4F0E6] hover:bg-[#0A1E3F] transition-colors font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl w-full sm:w-auto inline-block">
-              support@qicdock.com
+            <a href="mailto:customercare@qicdock.in" className="bg-[#152B52] text-[#F4F0E6] hover:bg-[#0A1E3F] transition-colors font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl w-full sm:w-auto inline-block">
+              customercare@qicdock.in
             </a>
           </div>
 
@@ -68,7 +68,7 @@ export default function SupportPage() {
             <p className="text-sm text-gray-600 mb-6 flex-1">
               Facing hardware issues? Claim your 1-Year replacement warranty for instant D2D replacement.
             </p>
-            <a href="mailto:support@qicdock.com?subject=Warranty%20Claim" className="bg-[#E2DAC8] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] transition-colors font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl w-full sm:w-auto inline-block">
+            <a href="mailto:customercare@qicdock.in?subject=Warranty%20Claim" className="bg-[#E2DAC8] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] transition-colors font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl w-full sm:w-auto inline-block">
               File a Claim
             </a>
           </div>

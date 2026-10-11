@@ -219,6 +219,11 @@ interface ChatMessage {
 }
 
 export default function CarFinderChatbot() {
+  const location = useLocation();
+  if (location.pathname === '/category/car-wireless-four-charger-combo') {
+    return null;
+  }
+
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpenedBefore, setHasOpenedBefore] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -226,7 +231,6 @@ export default function CarFinderChatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { isSoldOut } = useInventory();
   const navigate = useNavigate();
-  const location = useLocation();
 
   // Dynamic position tracking: sits lower at bottom edge initially, then shifts up when BottomNav appears
   const [isBottomNavActive, setIsBottomNavActive] = useState<boolean>(() => {

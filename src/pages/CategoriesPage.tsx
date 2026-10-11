@@ -26,7 +26,7 @@ const categoriesData = [
     productId: "car-combo",
     badgeText: "COCKPIT READY",
     badgeIcon: Car,
-    title: "CAR COMBO 3IN1",
+    title: "3-IN-1 CAR COMBO",
     subtitle: "Front & Rear Passenger Charging",
     description: "Tailored automotive bundle including center console pad, 360° air vent clip, and rear passenger headrest bracket.",
     price: "From ₹2,048",
