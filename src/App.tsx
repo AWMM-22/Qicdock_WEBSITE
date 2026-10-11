@@ -6,7 +6,6 @@ import BottomNav from './components/BottomNav';
 import HomePage from './pages/HomePage';
 import CategoriesPage from './pages/CategoriesPage';
 import AllInOneCombo from './pages/AllInOneCombo';
-import CarCombo from './pages/CarCombo';
 import HomeOfficeCombo from './pages/HomeOfficeCombo';
 import IndividualChargers from './pages/IndividualChargers';
 import VehicleSpecific from './pages/VehicleSpecific';
@@ -18,7 +17,7 @@ import LoginPage from './pages/LoginPage';
 import OrdersPage from "./pages/OrdersPage";
 import AdminPage from './pages/AdminPage';
 import CarProductDetailPage from './pages/CarProductDetailPage';
-import NodeConfiguratorPage from './pages/NodeConfiguratorPage';
+import CarCombo from './pages/CarCombo';
 import CarFinderChatbot from './components/CarFinderChatbot';
 import { AuthProvider } from './context/AuthContext';
 import { InventoryProvider } from './context/InventoryContext';
@@ -54,8 +53,8 @@ export default function App() {
               <Route path="/category" element={<CategoriesPage />} />
               <Route path="/categories" element={<Navigate to="/category" replace />} />
               <Route path="/category/all-in-one" element={<AllInOneCombo />} />
-              <Route path="/category/car-wireless-four-charger-combo" element={<NodeConfiguratorPage />} />
-              <Route path="/category/car-wireless-car-charger-combo" element={<NodeConfiguratorPage />} />
+              <Route path="/category/car-wireless-four-charger-combo" element={<CarCombo />} />
+              <Route path="/category/car-wireless-car-charger-combo" element={<CarCombo />} />
               <Route path="/category/car-combo" element={<Navigate to="/category/car-wireless-four-charger-combo" replace />} />
               <Route path="/category/car-wireless-4-charger-combo" element={<Navigate to="/category/car-wireless-four-charger-combo" replace />} />
               <Route path="/category/home-office" element={<HomeOfficeCombo />} />
