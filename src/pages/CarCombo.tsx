@@ -1299,13 +1299,10 @@ export default function CarCombo() {
               </div>
             </section>
 
-
-
-
             {/* ======================================================== */}
             {/* SECTION 7: FREQUENTLY ASKED QUESTIONS (BELOW VIDEO)      */}
             {/* ======================================================== */}
-            <section className="pt-4 pb-0 border-t border-[#0A1E3F]/15">
+            <section className="pt-0 pb-0 border-t border-[#0A1E3F]/15">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm sm:text-base font-bold text-[#0A1E3F] tracking-tight my-0">
                   Frequently Asked Questions

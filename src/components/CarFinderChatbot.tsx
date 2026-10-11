@@ -220,7 +220,7 @@ interface ChatMessage {
 
 export default function CarFinderChatbot() {
   const location = useLocation();
-  if (location.pathname === '/category/car-wireless-four-charger-combo') {
+  if (location.pathname === '/category/car-wireless-three-charger-combo') {
     return null;
   }
 

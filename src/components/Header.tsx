@@ -82,7 +82,7 @@ export default function Header() {
     { name: 'Vehicle-Specific Docks', path: '/category/vehicle-specific', tag: 'OEM Fit' },
     { name: 'Home & Office Combo', path: '/category/home-office', tag: 'Desk & Wall' },
     { name: 'All-In-One Combo', path: '/category/all-in-one', tag: 'Best Value' },
-    { name: 'Car Combo Bundle', path: '/category/car-wireless-four-charger-combo', tag: 'Automotive' },
+    { name: 'Car Combo Bundle', path: '/category/car-wireless-three-charger-combo', tag: 'Automotive' },
     { name: 'Individual Setups', path: '/category/individual', tag: 'Modular' },
     { name: 'Stand-Alone Bases', path: '/category/stand-alone', tag: 'Mounts' },
   ];

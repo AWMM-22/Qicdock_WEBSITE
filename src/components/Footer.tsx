@@ -2,7 +2,7 @@ import { Instagram, Youtube } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#EBE5D9] pt-3 sm:pt-4 pb-24 sm:pb-28 md:pb-6 px-3 sm:px-6 lg:px-10 border-t border-[#E2DAC8] text-[#0A1E3F]">
+    <footer className="bg-[#EBE5D9] pt-0 pb-24 sm:pb-28 md:pb-6 px-3 sm:px-6 lg:px-10 border-t border-[#E2DAC8] text-[#0A1E3F]">
       <div className="max-w-[1400px] mx-auto text-center">
 
         {/* Let's Get Social Section */}
