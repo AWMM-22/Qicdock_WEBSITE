@@ -52,7 +52,7 @@ export const SEARCH_CATALOG: SearchItem[] = [
     oldPrice: '₹2,996',
     savings: 'Save ₹650',
     image: centerMountImg,
-    link: '/category/car-wireless-three-charger-combo',
+    link: '/category/3-in-1-car-combo-25W-wireless-charger',
     tags: ['car combo', 'vehicle pack', 'automotive', 'air vent', 'headrest', 'cockpit', 'magsafe'],
     compatibility: ['All Cars', 'Sedan', 'SUV', 'Hatchback']
   },

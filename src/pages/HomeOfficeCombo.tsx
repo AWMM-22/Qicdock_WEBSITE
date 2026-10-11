@@ -41,6 +41,8 @@ import combinedImg from '../assets/images/3in1 copy.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
 import combined1Img from '../assets/images/combined-1.png';
+import wallStandImg from '../assets/images/wallstand.jpeg';
+import tableStandImg from '../assets/images/tablestand.jpeg';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
@@ -184,8 +186,8 @@ const MODULE_OPTIONS: ModuleOption[] = [
     name: 'Wall Stand',
     price: 499,
     mrp: 999,
-    thumbImg: airVentImg,
-    stageImg: airVentImg,
+    thumbImg: wallStandImg,
+    stageImg: wallStandImg,
     slotStyles: { left: '160px', top: '340px', width: '210px', height: '210px', zIndex: 100 },
     description: 'A stable, secure mount for your wall.',
     features: [
@@ -193,8 +195,8 @@ const MODULE_OPTIONS: ModuleOption[] = [
       '2. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
     ],
     galleryImages: [
-      airVentImg,
-      combinedImg
+      wallStandImg,
+      homeOffice3
     ]
   },
   {
@@ -202,8 +204,8 @@ const MODULE_OPTIONS: ModuleOption[] = [
     name: 'Table Stand',
     price: 499,
     mrp: 999,
-    thumbImg: headrestMountImg,
-    stageImg: headrestMountImg,
+    thumbImg: tableStandImg,
+    stageImg: tableStandImg,
     slotStyles: { left: '460px', top: '340px', width: '210px', height: '210px', zIndex: 99 },
     description: 'Place the QicDock pad on your desk, bedside table or workspace for a convenient upright charging setup that keeps your phone visible and accessible.',
     features: [
@@ -211,8 +213,8 @@ const MODULE_OPTIONS: ModuleOption[] = [
       '2. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
     ],
     galleryImages: [
-      headrestMountImg,
-      combinedImg
+      tableStandImg,
+      homeOffice3
     ]
   }
 ];
@@ -864,10 +866,10 @@ export default function HomeOfficeCombo() {
             <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-4 sm:p-5 my-4 shadow-2xs">
               <div className="space-y-1.5 text-left">
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-[#0A1E3F] tracking-tight leading-snug my-0">
-                  QICDOCK Car Combo – One Charger, Three Mounting Options, Endless Convenience
+                  QICDOCK Home & Office Combo – Streamlined Charging for Maximum Productivity
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed my-0">
-                  Experience effortless in-car charging with the QICDOCK Car Combo, combining a powerful 25W magnetic wireless charger with three adaptable mounting solutions. Enjoy the freedom to position your phone on the AC vent, centre console, or rear passenger headrest for greater comfort and convenience.
+                  Elevate your professional workspace with the QICDOCK Home & Office Combo. Featuring a 25W magnetic wireless charging pad and versatile mounting options, this kit provides a streamlined charging solution designed to minimize desk clutter and maximize workflow efficiency. Keep your devices charged, visible, and organized for a sophisticated, distraction-free environment.
                 </p>
               </div>
             </div>
@@ -875,8 +877,8 @@ export default function HomeOfficeCombo() {
             {/* COMBINED-1 IMAGE (Directly connected below) */}
             <div className="w-screen relative left-1/2 -translate-x-1/2 m-0 p-0 overflow-hidden select-none bg-black">
               <img
-                src={combined1Img}
-                alt="Car Combo All-in-One Kit Overview"
+                src={homeOffice3}
+                alt="Home & Office Combo Overview"
                 className="w-full h-auto object-cover"
                 loading="lazy"
               />

@@ -62,7 +62,7 @@ export default function HomePage() {
     { id: 'vehicle-specific', name: 'Vehicle Specific Docks', path: '/category/vehicle-specific' },
     { id: 'home-office', name: 'Home & Office Combo', path: '/category/home-office' },
     { id: 'all-in-one', name: 'All In One Combo', path: '/category/all-in-one' },
-    { id: 'car-combo', name: 'Car Combo Kit', path: '/category/car-wireless-three-charger-combo' },
+    { id: 'car-combo', name: 'Car Combo Kit', path: '/category/3-in-1-car-combo-25W-wireless-charger' },
     { id: 'individual', name: 'Individual Chargers', path: '/category/individual' },
     { id: 'stand-alone', name: 'Stand-Alone Mounts', path: '/category/stand-alone' },
   ];
@@ -276,7 +276,7 @@ export default function HomePage() {
         originalPrice: '₹2,996',
         badge: 'Save ₹650',
         img: centerMountImg,
-        link: '/category/car-wireless-three-charger-combo',
+        link: '/category/3-in-1-car-combo-25W-wireless-charger',
         cta: 'Get Car Pack'
       },
       {
@@ -288,7 +288,7 @@ export default function HomePage() {
         originalPrice: '₹3,149',
         badge: 'Save ₹700',
         img: headrestMountImg,
-        link: '/category/car-wireless-three-charger-combo',
+        link: '/category/3-in-1-car-combo-25W-wireless-charger',
         cta: 'Get Passenger Pack'
       },
       {
@@ -300,7 +300,7 @@ export default function HomePage() {
         originalPrice: '₹2,799',
         badge: 'Save ₹600',
         img: airVentImg,
-        link: '/category/car-wireless-three-charger-combo',
+        link: '/category/3-in-1-car-combo-25W-wireless-charger',
         cta: 'Get Driver Pack'
       }
     ],

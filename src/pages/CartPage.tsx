@@ -915,7 +915,7 @@ export default function CartPage() {
                     {shipping === 0 ? (
                       <span className="text-[#0A1E3F] font-bold uppercase tracking-wider text-xs">Free</span>
                     ) : (
-                      <span className="font-bold">₹{shipping.toLocaleString()}</span>
+                      <span className="font-bold">₹{Number(shipping).toLocaleString()}</span>
                     )}
                   </div>
                 </div>

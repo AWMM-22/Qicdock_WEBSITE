@@ -32,7 +32,7 @@ const categoriesData = [
     price: "From ₹2,048",
     savings: "Save ₹1,648",
     image: airVentImg,
-    link: "/category/car-wireless-three-charger-combo"
+    link: "/category/3-in-1-car-combo-25W-wireless-charger"
   },
   {
     productId: "home-office-combo",

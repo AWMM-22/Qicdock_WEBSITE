@@ -53,10 +53,12 @@ export default function App() {
               <Route path="/category" element={<CategoriesPage />} />
               <Route path="/categories" element={<Navigate to="/category" replace />} />
               <Route path="/category/all-in-one" element={<AllInOneCombo />} />
-              <Route path="/category/car-wireless-three-charger-combo" element={<CarCombo />} />
+              <Route path="/category/3-in-1-car-combo-25W-wireless-charger" element={<CarCombo />} />
+              <Route path="/category/car-wireless-three-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
+              <Route path="/category/car-wireless-four-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
               <Route path="/category/car-wireless-car-charger-combo" element={<CarCombo />} />
-              <Route path="/category/car-combo" element={<Navigate to="/category/car-wireless-three-charger-combo" replace />} />
-              <Route path="/category/car-wireless-4-charger-combo" element={<Navigate to="/category/car-wireless-three-charger-combo" replace />} />
+              <Route path="/category/car-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
+              <Route path="/category/car-wireless-4-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
               <Route path="/category/home-office" element={<HomeOfficeCombo />} />
               <Route path="/category/individual" element={<IndividualChargers />} />
               <Route path="/category/vehicle-specific" element={<VehicleSpecific />} />
