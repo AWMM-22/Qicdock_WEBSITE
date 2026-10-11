@@ -215,7 +215,7 @@ const MODULE_OPTIONS: ModuleOption[] = [
     slotStyles: { left: '460px', top: '340px', width: '210px', height: '210px', zIndex: 99 },
     description: 'QICDOCK brings wireless charging to rear passengers with a dedicated headrest mount. Enjoy easy phone access, hands-free entertainment, and convenient 25W magnetic wireless charging throughout your journey.',
     features: [
-      '1) Backseat Viewing Comfort: Keeps your phone at eye level for rear passengers, making movies, video calls, and entertainment more convenient on the go.',
+      '1) Easy Access: One hand operation with easy phone access for convinient on the go.',
       '2) Secure Headrest Grip: Strong metal hook design attaches firmly to the headrest rod, holding the mount steady even on bumpy rides.',
       '3) Easy Install & Clean Setup: Installs quickly without tools and keeps the phone mounted neatly behind the seat for a clutter-free rear-seat experience.'
     ],
@@ -251,9 +251,8 @@ const TECHNICAL_SPECS = [
   { label: 'Wireless Protocol', value: 'Qi Standards' },
   { label: 'Power Output', value: '25W Peak Wireless Fast Charging' },
   { label: 'Input Interface', value: 'USB Type-C' },
-  { label: 'Thermal System', value: 'Lower Pad Heat Design' },
   { label: 'Power Input', value: '12 Volts / 3 Amps' },
-  { label: 'Materials', value: 'Acrylonitrile Butadiene Styrene (ABS), Aluminium and Metal Stands' },
+  { label: 'Materials', value: 'Aluminium, ABS (Plastic), Mild Steel' },
   { label: 'Warranty', value: '6 months' }
 ];
 
@@ -262,7 +261,7 @@ const WHATS_IN_THE_BOX = [
   '1x Precision-Fit / Universal Car Centre Console Dock',
   '1x AC Air Vent Mount',
   '1x Backseat Passenger Headrest Mount',
-  '1x manual'
+  '1x Manual'
 ];
 
 // FAQ matching the Car Combo 25W Wireless Charging Ecosystem
@@ -523,50 +522,24 @@ export default function CarCombo() {
         {/* ======================================================== */}
         {/* TOP / LEFT: STICKY PREVIEW STAGE                         */}
         {/* ======================================================== */}
-        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-12 lg:self-start h-[42vh] sm:h-[50vh] lg:h-[calc(100vh-3rem)] bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col items-center justify-center z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
+        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-12 lg:self-start bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
           shouldHideTopImage 
             ? '-translate-y-full opacity-0 pointer-events-none' 
             : 'translate-y-0 opacity-100'
         }`}>
           
-          {/* Top Bar with Native Back, Share & Cart (Absolute Overlay) */}
-          <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 sm:px-6 pt-2 sm:pt-4 z-30 pointer-events-auto">
-            {/* Back button */}
-            <button 
-              onClick={() => navigate(-1)}
-              className="p-1 -ml-1 text-[#0A1E3F] hover:opacity-70 transition flex items-center justify-center focus:outline-none cursor-pointer"
-              title="Go back"
-              aria-label="Back"
-            >
-              <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.8]" />
-            </button>
-
-            {/* Right icons */}
-            <div className="flex items-center gap-3.5 sm:gap-5 text-[#0A1E3F]">
-              <button 
-                onClick={() => {
-                  if (navigator.share) {
-                    navigator.share({ 
-                      title: 'Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands', 
-                      url: window.location.href 
-                    });
-                  } else {
-                    navigator.clipboard.writeText(window.location.href);
-                    alert('Link copied to clipboard!');
-                  }
-                }}
-                className="p-1 hover:opacity-70 transition focus:outline-none cursor-pointer"
-                title="Share"
-                aria-label="Share"
-              >
-                <Share2 className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.8]" />
-               </button>
-            </div>
+          {/* Breadcrumb */}
+          <div className="w-full px-3 py-1 text-[10px] font-medium text-[#0A1E3F]/70 flex items-center gap-1 bg-[#F4F0E6] border-b border-[#0A1E3F]/10 select-none">
+            <span onClick={() => navigate('/')} className="hover:underline cursor-pointer">Home</span>
+            <span>/</span>
+            <span onClick={() => navigate('/category')} className="hover:underline cursor-pointer">Category</span>
+            <span>/</span>
+            <span className="text-[#0A1E3F] font-semibold">CarCombo</span>
           </div>
 
           {/* Product Image Stage Carousel (Includes all_in_1combo, Matte Black Hook, Minimalist Wall-Mount, combo image 1) */}
           <div 
-            className="relative w-full h-full flex items-center justify-center p-0 m-0 overflow-hidden bg-[#F4F0E6] select-none"
+            className="relative w-full h-[32vh] sm:h-[40vh] lg:h-[calc(100vh-14rem)] flex items-center justify-center p-0 m-0 overflow-hidden bg-[#F4F0E6] select-none"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -678,7 +651,7 @@ export default function CarCombo() {
             <section className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
-                  Select Car Name
+                  Choose <span className="text-[#0A1E3F]">Console</span> Dock Type
                 </h2>
               </div>
 
@@ -695,33 +668,53 @@ export default function CarCombo() {
                         type="button"
                         key={car.id} 
                         onClick={() => setSelectedCarId(car.id)}
-                        className={`cursor-pointer shrink-0 snap-start w-[116px] min-w-[116px] h-[76px] rounded-[6px] p-2 flex flex-col justify-between bg-[#FAF7F2] relative select-none text-left transition-all ${
+                        className={`cursor-pointer shrink-0 snap-start w-[116px] min-w-[116px] flex flex-col rounded-[6px] select-none text-left transition-all group/card ${
                           isSelected 
-                            ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
-                            : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
+                            ? 'shadow-sm' 
+                            : 'hover:opacity-95'
                         }`}
                       >
-                        {/* Status Checkmark */}
-                        <div className="flex items-center justify-between w-full">
-                          <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                            isSelected ? 'bg-[#0A1E3F] text-[#F4F0E6] shadow-2xs' : 'border border-[#0A1E3F]/25 bg-[#EFEAE1]'
-                          }`}>
-                            {isSelected ? (
-                              <Check className="w-2 h-2 stroke-[3]" />
-                            ) : (
-                              <div className="w-1 h-1 rounded-full bg-transparent" />
-                            )}
+                        {/* TOP DIV */}
+                        <div className={`w-full p-2 h-[58px] flex flex-col justify-between rounded-t-[6px] bg-[#FAF7F2] ${
+                          isSelected 
+                            ? 'border-t-2 border-x-2 border-[#0A1E3F] bg-[#0A1E3F]/8' 
+                            : 'border-[1.5px] border-b-[0.75px] border-[#0A1E3F]'
+                        }`}>
+                          {/* Status Checkmark */}
+                          <div className="flex items-center justify-between w-full">
+                            <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                              isSelected ? 'bg-[#0A1E3F] text-[#F4F0E6] shadow-2xs' : 'border border-[#0A1E3F]/25 bg-[#EFEAE1]'
+                            }`}>
+                              {isSelected ? (
+                                <Check className="w-2 h-2 stroke-[3]" />
+                              ) : (
+                                <div className="w-1 h-1 rounded-full bg-transparent" />
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Title Text: Car Brand & Model */}
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-[10px] font-normal text-[#0A1E3F]/70 leading-tight truncate">
+                              {car.brand}
+                            </span>
+                            <span className="text-[12px] font-bold text-[#0A1E3F] leading-tight truncate">
+                              {car.name}
+                            </span>
                           </div>
                         </div>
 
-                        {/* Title Text: Car Brand & Model */}
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-[10px] font-normal text-[#0A1E3F]/70 leading-tight truncate">
-                            {car.brand}
-                          </span>
-                          <span className="text-[12px] font-bold text-[#0A1E3F] leading-tight truncate">
-                            {car.name}
-                          </span>
+                        {/* BOTTOM DIV (Connected 2nd Div) */}
+                        <div className={`w-full h-[24px] px-2 flex items-center rounded-b-[6px] bg-[#FAF7F2] ${
+                          isSelected 
+                            ? 'border-b-2 border-x-2 border-t border-[#0A1E3F] bg-[#0A1E3F]/12' 
+                            : 'border-[1.5px] border-t-0 border-[#0A1E3F]'
+                        }`}>
+                          {car.id === 'universal' ? (
+                            <span className="w-full text-right text-[9px] font-medium text-[#0A1E3F]/70">15cm x 8cm</span>
+                          ) : (
+                            <span className="w-full text-right text-[9px] font-bold text-[#0A1E3F]/60 uppercase tracking-wider">Customized</span>
+                          )}
                         </div>
                       </button>
                     );
@@ -734,65 +727,58 @@ export default function CarCombo() {
             <section className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
-                  Modules
+                  Modules Included
                 </h2>
                 <span className="text-[11px] sm:text-xs font-semibold text-[#0A1E3F]/70">
                   {selectedModuleIds.length} of {MODULE_OPTIONS.length} Added
                 </span>
               </div>
+              <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed">
+                <strong className="font-bold text-[#0A1E3F]">One charger, three stands, multiple ways to charge.</strong> Keep your car more organised with a dedicated charging setup instead of loose cables and chargers moving around the cabin.
+              </p>
 
               {/* Module Cards Stack */}
               <div className="flex flex-col space-y-2.5 sm:space-y-3 w-full">
                 {MODULE_OPTIONS.map(mod => {
                   const isSelected = selectedModuleIds.includes(mod.id);
+                  const moduleDesc = 
+                    mod.id === 'vent' ? 'Keep your phone easily visible and within reach at the front of the car. The vent-mounted design makes it convenient for everyday driving and navigation.' :
+                    mod.id === 'rear' ? 'Give rear passengers their own convenient charging position, keeping a phone accessible and charged during longer drives and road trips.' :
+                    'Designed to fit a wide range of car centre consoles with easy one-hand operation. Use it docked or simply pull up and slide right to undock the charger for handheld use.';
 
                   return (
                     <div
                       key={mod.id}
-                      className={`w-full h-[112px] min-h-[110px] max-h-[115px] p-2.5 sm:p-3 rounded-lg transition-all bg-[#FAF7F2] shadow-2xs flex items-center justify-between ${
+                      className={`w-full p-2.5 sm:p-3 rounded-lg transition-all bg-[#FAF7F2] shadow-2xs flex items-center gap-2.5 sm:gap-3 ${
                         isSelected 
                           ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
                           : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
                       }`}
                     >
-                      {/* Internal Grid */}
-                      <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0 h-full">
-                        
-                        {/* Left Thumbnail Box (0 left/right padding, flush edge-to-edge) */}
-                        <div 
-                          onClick={() => {
-                            setActiveModalModule(mod);
-                            setActiveModalImageIdx(0);
-                          }}
-                          className="w-[85px] h-[85px] min-w-[85px] rounded-md bg-transparent border border-[#0A1E3F]/10 flex items-center justify-center p-0 m-0 overflow-hidden cursor-pointer shrink-0 hover:opacity-90 transition-opacity"
-                          title="Click to view full module details"
-                        >
-                          <img 
-                            src={mod.thumbImg} 
-                            alt={mod.name}
-                            className="w-full h-full object-cover object-center p-0 m-0 block"
-                          />
-                        </div>
+                      {/* Left Thumbnail Box */}
+                      <div 
+                        onClick={() => {
+                          setActiveModalModule(mod);
+                          setActiveModalImageIdx(0);
+                        }}
+                        className="w-[75px] h-[75px] min-w-[75px] rounded-md bg-transparent border border-[#0A1E3F]/10 flex items-center justify-center p-0 m-0 overflow-hidden cursor-pointer shrink-0 hover:opacity-90 transition-opacity"
+                        title="Click to view full module details"
+                      >
+                        <img 
+                          src={mod.thumbImg} 
+                          alt={mod.name}
+                          className="w-full h-full object-cover object-center p-0 m-0 block"
+                        />
+                      </div>
 
-                        {/* Right Content Area */}
-                        <div className="flex-1 min-w-0 flex flex-col justify-between h-[85px] py-0.5">
-                          <div>
-                            <p 
-                              className="text-[14px] font-medium leading-[1.2] text-[#0A1E3F] line-clamp-2"
-                            >
-                              {mod.name}
-                            </p>
-                          </div>
-
-                          {/* Action Area */}
-                          <div className="flex items-center justify-between gap-1 mt-auto pt-1">
-                            <span className="text-[11px] font-semibold text-[#0A1E3F]/80"></span>
-                            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] bg-[#0A1E3F]/10 text-[#0A1E3F] text-[10px] font-bold uppercase tracking-wider select-none">
-                              <span>INCLUDED</span>
-                            </div>
-                          </div>
-
-                        </div>
+                      {/* Right Content Area */}
+                      <div className="flex-1 min-w-0 flex flex-col">
+                        <p className="text-[13px] sm:text-[14px] font-bold leading-snug text-[#0A1E3F]">
+                          {mod.name}
+                        </p>
+                        <p className="text-[11px] sm:text-[12px] text-[#0A1E3F]/75 leading-relaxed mt-1">
+                          {moduleDesc}
+                        </p>
                       </div>
                     </div>
                   );
@@ -818,47 +804,20 @@ export default function CarCombo() {
             {/* ======================================================== */}
             <div className="space-y-2 pt-2 border-t border-gray-200">
               
-              {/* 1. Product Details Accordion */}
-              <div className="border-b border-gray-100 pb-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOpenProductDetails(!openProductDetails)}
-                  className="w-full flex items-center justify-between text-left text-xs sm:text-[13px] font-bold uppercase tracking-wider text-gray-900 py-1"
-                >
-                  <span>Product Details</span>
-                  {openProductDetails ? <ChevronUp className="w-4 h-4 text-gray-600" /> : <ChevronDown className="w-4 h-4 text-gray-600" />}
-                </button>
-
-                {openProductDetails && (
-                  <div className="mt-2 text-xs sm:text-[13px] text-gray-600 space-y-2 leading-relaxed">
-                    <ol className="space-y-2 list-decimal pl-4 text-xs sm:text-[13px]">
-                      <li>Keep your phone easily visible and within reach at the front of the car. The vent-mounted design makes it convenient for everyday driving and navigation.</li>
-                      <li>Give rear passengers their own convenient charging position, keeping a phone accessible and charged during longer drives and road trips.</li>
-                      <li>Designed to fit a wide range of car centre consoles with easy one-hand operation. Use it docked or simply pull up and slide right to undock the charger for handheld use.</li>
-                      <li>Magnetic-safe charging helps keep your compatible iPhone securely aligned with the charging pad, making it easy to simply place your phone on the charger and go.</li>
-                      <li>Keep your car more organised with a dedicated charging setup instead of loose cables and chargers moving around the cabin. One charger, three stands, multiple ways to charge.</li>
-                    </ol>
-                  </div>
-                )}
-              </div>
-
-              {/* 2. Technical Specifications & What's in the Box Accordion */}
+              {/* Technical Specifications Accordion */}
               <div className="border-b border-[#0A1E3F]/15 pb-2.5">
                 <button
                   type="button"
                   onClick={() => setOpenSpecs(!openSpecs)}
                   className="w-full flex items-center justify-between text-left text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#0A1E3F] py-1 cursor-pointer"
                 >
-                  <span>Specifications & Box Contents</span>
+                  <span>Technical Specifications</span>
                   {openSpecs ? <ChevronUp className="w-4 h-4 text-[#0A1E3F]/60" /> : <ChevronDown className="w-4 h-4 text-[#0A1E3F]/60" />}
                 </button>
 
                 {openSpecs && (
                   <div className="mt-2 text-xs sm:text-[13px] text-[#0A1E3F]/80 space-y-3 leading-relaxed">
                     <div>
-                      <h4 className="font-bold text-[#0A1E3F] text-xs uppercase tracking-wider mb-1.5">
-                        Technical Specifications
-                      </h4>
                       <div className="border border-[#0A1E3F]/15 rounded-md divide-y divide-[#0A1E3F]/10 overflow-hidden bg-[#FAF7F2]">
                         {TECHNICAL_SPECS.map((spec, sIdx) => (
                           <div key={sIdx} className="grid grid-cols-2 p-2 text-[11px] sm:text-xs">
@@ -867,17 +826,6 @@ export default function CarCombo() {
                           </div>
                         ))}
                       </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-bold text-[#0A1E3F] text-xs uppercase tracking-wider mb-1.5">
-                        What’s in the Box
-                      </h4>
-                      <ul className="space-y-1 list-disc pl-4 text-xs">
-                        {WHATS_IN_THE_BOX.map((item, bIdx) => (
-                          <li key={bIdx} className="text-[#0A1E3F]/80">{item}</li>
-                        ))}
-                      </ul>
                     </div>
                   </div>
                 )}
@@ -1203,10 +1151,10 @@ export default function CarCombo() {
                     <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
                   <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
-                    Backseat Viewing Comfort
+                    Easy Access
                   </h3>
                   <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
-                    Keeps your phone at eye level for rear passengers, making movies, video calls, and entertainment more convenient on the go.
+                    One hand operation with easy phone access for convinient on the go.
                   </p>
                 </div>
 
