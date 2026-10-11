@@ -138,25 +138,13 @@ export default function CategoriesPage() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                   />
                   
-                  {/* Badges overlay on image */}
-                  <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none border border-[#0A1E3F]/30 bg-[#FAF7F0]/95 text-[#0A1E3F] text-[10px] font-bold tracking-wider uppercase backdrop-blur-sm shadow-sm">
-                      <cat.badgeIcon className="w-3.5 h-3.5" />
-                      {cat.badgeText}
-                    </span>
-                  </div>
-
-                  <div className="absolute top-3 right-3">
-                    {soldOut ? (
+                  {soldOut && (
+                    <div className="absolute top-3 right-3">
                       <span className="text-[10px] font-bold tracking-wider uppercase text-red-700 bg-red-100 px-2 py-1 rounded-none border border-red-300">
                         Sold Out
                       </span>
-                    ) : (
-                      <span className="text-[10px] font-bold tracking-wider uppercase text-emerald-800 bg-emerald-100/95 px-2 py-1 rounded-none border border-emerald-300 backdrop-blur-sm">
-                        {cat.savings}
-                      </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Content Section */}

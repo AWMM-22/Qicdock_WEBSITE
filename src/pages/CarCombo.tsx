@@ -31,8 +31,6 @@ import { addToCart, getCartItems } from '../lib/cart';
 
 // Real asset imports
 import allInOneComboImg from '../assets/images/all_in_1combo.png';
-import matteBlackHookBracketImg from '../assets/images/Matte Black Minimalist Hook Bracket.png';
-import minimalistWallMountImg from '../assets/images/Minimalist Black Wall-Mount Bracket.png';
 import comboImage1Img from '../assets/images/combo image 1.png';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
@@ -44,20 +42,18 @@ import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
 import combined1Img from '../assets/images/combined-1.png';
-import combo3combo1Img from '../assets/images/3combo1.png';
-import combo3combo2Img from '../assets/images/3combo2.png';
-import combo3combo3Img from '../assets/images/3combo3.png';
+import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
+import mainCarousel5 from '../assets/images/main carousel 5.png';
+import mainCarousel6 from '../assets/images/main carousel 6.png';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
   { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK Car Combo Video' },
   { type: 'image', src: comboImage1Img, alt: 'QICDOCK Car Combo All-in-One Kit' },
-  { type: 'image', src: combo3combo1Img, alt: 'QICDOCK 3-Combo Accessory 1' },
-  { type: 'image', src: combo3combo2Img, alt: 'QICDOCK 3-Combo Accessory 2' },
-  { type: 'image', src: combo3combo3Img, alt: 'QICDOCK 3-Combo Accessory 3' },
   { type: 'image', src: allInOneComboImg, alt: 'Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands' },
-  { type: 'image', src: matteBlackHookBracketImg, alt: 'Matte Black Minimalist Hook Bracket' },
-  { type: 'image', src: minimalistWallMountImg, alt: 'Minimalist Black Wall-Mount Bracket' }
+  { type: 'image', src: mainCarousel4, alt: 'QICDOCK Car Combo View 4' },
+  { type: 'image', src: mainCarousel5, alt: 'QICDOCK Car Combo View 5' },
+  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' }
 ];
 
 // CAR MODEL OPTIONS
@@ -527,7 +523,7 @@ export default function CarCombo() {
         {/* ======================================================== */}
         {/* TOP / LEFT: STICKY PREVIEW STAGE                         */}
         {/* ======================================================== */}
-        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-16 lg:self-start h-[32vh] sm:h-[38vh] lg:h-[calc(100vh-4rem)] bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col items-center justify-center z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
+        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-12 lg:self-start h-[42vh] sm:h-[50vh] lg:h-[calc(100vh-3rem)] bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col items-center justify-center z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
           shouldHideTopImage 
             ? '-translate-y-full opacity-0 pointer-events-none' 
             : 'translate-y-0 opacity-100'
@@ -584,7 +580,7 @@ export default function CarCombo() {
                 <div key={idx} className="w-full h-full min-w-full shrink-0 flex items-center justify-center p-0 m-0">
                   {item.type === 'video' ? (
                     <video
-                      className="w-full h-full object-contain block m-0 p-0 bg-[#F4F0E6]"
+                      className="w-full h-full object-contain block m-0 p-0 bg-[#F4F0E6] scale-110 transform transition-transform"
                       autoPlay
                       muted
                       loop
@@ -599,7 +595,7 @@ export default function CarCombo() {
                     <img 
                       src={item.src}
                       alt={item.alt}
-                      className="w-full h-full object-contain filter drop-shadow-md select-none p-0 m-0 block"
+                      className="w-full h-full object-contain filter drop-shadow-md select-none p-0 m-0 block scale-110 transform transition-transform"
                       loading={idx === 0 ? "eager" : "lazy"}
                     />
                   )}
@@ -650,7 +646,7 @@ export default function CarCombo() {
         {/* ======================================================== */}
         {/* BOTTOM / RIGHT: CONFIGURATOR CONTROLS & SELECTION         */}
         {/* ======================================================== */}
-        <div className="w-full lg:w-1/2 flex flex-col justify-between px-3 sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-20 sm:pb-24 lg:pb-8 bg-[#F4F0E6]">
+        <div className="w-full lg:w-1/2 flex flex-col justify-between px-3 sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-12 sm:pb-16 lg:pb-4 bg-[#F4F0E6]">
           <div className="max-w-[620px] mx-auto w-full space-y-3 sm:space-y-4">
             
             {/* Header: Title & Pricing */}
@@ -1384,7 +1380,7 @@ export default function CarCombo() {
             </section>
 
             {/* Spacer below video and FAQs to prevent sticky bottom bar overlap on mobile */}
-            <div className="h-6 sm:h-8" />
+            <div className="h-2" />
 
           </div>
         </div>
