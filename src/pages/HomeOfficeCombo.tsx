@@ -44,12 +44,12 @@ import combined1Img from '../assets/images/combined-1.png';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
 
-// TOP CAROUSEL ITEMS
-const TOP_CAROUSEL_ITEMS = [
-  { type: 'image', src: homeOffice1, alt: 'Home & Office Combo View 1' },
-  { type: 'image', src: homeOffice2, alt: 'Home & Office Combo View 2' },
-  { type: 'image', src: homeOffice3, alt: 'Home & Office Combo View 3' }
-];
+// TOP CAROUSEL ITEM INTERFACE
+interface TopCarouselItem {
+  type: 'video' | 'image';
+  src: string;
+  alt: string;
+}
 
 // CAR MODEL OPTIONS
 interface CarOption {
@@ -230,30 +230,30 @@ const TECHNICAL_SPECS = [
 ];
 
 const WHATS_IN_THE_BOX = [
-  '1x 25W Qi2 Fast Wireless Charging Pad / Dock',
-  '1x Precision-Fit / Universal Car Centre Console Dock',
-  '1x AC Air Vent Mount',
-  '1x Backseat Passenger Headrest Mount',
-  '1x Manual'
+  '1x 25W Fast Wireless Charging Pad / Dock',
+  '1x Wall Stand Mount',
+  '1x Table Stand Mount',
+  '1x USB Type-C Cable',
+  '1x User Manual'
 ];
 
-// FAQ matching the Car Combo 25W Wireless Charging Ecosystem
+// FAQ matching the Home & Office Combo 25W Wireless Charging Ecosystem
 const FAQ_ITEMS = [
   {
-    q: 'What is the Car Combo 25W Wireless Charger Ecosystem?',
-    a: 'The QicDock Car Combo features a 25W Wireless Charger + 3 versatile stands (AC Air Vent Mobile Stand, Rear Passenger Headrest Stand, and Universal Centre Console Dock) for flexible mounting across your car. Designed for magnetic-safe iPhone charging, it keeps compatible phones aligned and charged at 25W.'
+    q: 'What is the Home & Office Combo – 25W Wireless Charger?',
+    a: 'The QICDOCK Home & Office Combo features a 25W Magnetic Wireless Charger along with two practical mounting stands (Wall Stand and Table Stand). It gives you seamless flexibility to charge at your desk, bedside table, or wall with a neat, clutter-free setup.'
   },
   {
-    q: 'What comes in the box with the Car Combo?',
-    a: 'The package contains: (1) 25W Wireless Charging Pad, (2) AC Air Vent Mobile Stand, (3) Rear Passenger Headrest Stand, (4) Universal Centre Console Dock, and (5) User Manual.'
+    q: 'What comes in the box with the Home & Office Combo?',
+    a: 'The package contains: (1) 25W Wireless Charging Pad, (2) Wall Stand Mount, (3) Table Stand Mount, (4) USB Type-C Cable, and (5) User Manual.'
   },
   {
-    q: 'Will the custom console dock fit my specific car model?',
-    a: 'Yes! When configuring your combo, you select your car or choose universal. Each dock is precision-molded for your specific vehicle console or universal fit to drop snugly into place without adhesives or drilling.'
+    q: 'How does the Wall Stand work?',
+    a: 'The Wall Stand mounts easily onto any wall surface beside your desk or bedside table, giving you a dedicated vertical dock for effortless one-handed magnetic charging without cluttering tabletop space.'
   },
   {
     q: 'Which phone models are compatible?',
-    a: 'Supports Apple iPhones (12 through 18 Pro Max/Pro/Plus/mini/Air series), Samsung Galaxy, Google Pixel, and other Qi-standard compatible smartphones. Note: Some phones require an external magnetic case for optimal alignment.'
+    a: 'Supports Apple iPhones (12 through 16 Pro Max/Pro/Plus/mini series with MagSafe), Qi2 compatible phones, and other Qi-standard compatible smartphones with a magnetic ring or case.'
   }
 ];
 
@@ -274,17 +274,13 @@ export default function HomeOfficeCombo() {
   // State: Cart count from storage
   const [cartCount, setCartCount] = useState<number>(0);
 
-  // State: Car Vent Stand Video
-  const [ventVideoUrl, setVentVideoUrl] = useState<string>('/videos/car-vent-stand.mp4');
-  const [ventVideoError, setVentVideoError] = useState<boolean>(false);
+  // State: Wall Stand Video
+  const [wallVideoUrl, setWallVideoUrl] = useState<string>('/videos/wall-stand.mp4');
+  const [wallVideoError, setWallVideoError] = useState<boolean>(false);
 
-  // State: Rear Seat Stand Video
-  const [rearVideoUrl, setRearVideoUrl] = useState<string>('/videos/rear-seat-mount.mp4');
-  const [rearVideoError, setRearVideoError] = useState<boolean>(false);
-
-  // State: Vehicle Specific Tray Video
-  const [trayVideoUrl, setTrayVideoUrl] = useState<string>('/videos/vehicle-specific-tray.mp4');
-  const [trayVideoError, setTrayVideoError] = useState<boolean>(false);
+  // State: Table Stand Video
+  const [tableVideoUrl, setTableVideoUrl] = useState<string>('/videos/table-stand.mp4');
+  const [tableVideoError, setTableVideoError] = useState<boolean>(false);
 
   // State: Accordions
   const [openProductDetails, setOpenProductDetails] = useState<boolean>(false);
@@ -295,12 +291,20 @@ export default function HomeOfficeCombo() {
   const [showAllFaqs, setShowAllFaqs] = useState<boolean>(false);
 
   // State: Product Video
-  const [videoUrl, setVideoUrl] = useState<string>('/videos/car-combo-video.mp4');
+  const [videoUrl, setVideoUrl] = useState<string>('/videos/home-office-video.mp4');
   const [videoError, setVideoError] = useState<boolean>(false);
   const [isPastVideo, setIsPastVideo] = useState<boolean>(false);
   const [isVideoHovered, setIsVideoHovered] = useState<boolean>(false);
   const videoSectionRef = useRef<HTMLDivElement | null>(null);
   const mainVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  // Top Carousel items including the same video as slide 0
+  const topCarouselItems: TopCarouselItem[] = useMemo(() => [
+    { type: 'video', src: videoUrl, alt: 'QICDOCK Home & Office Combo Video' },
+    { type: 'image', src: homeOffice1, alt: 'Home & Office Combo View 1' },
+    { type: 'image', src: homeOffice2, alt: 'Home & Office Combo View 2' },
+    { type: 'image', src: homeOffice3, alt: 'Home & Office Combo View 3' }
+  ], [videoUrl]);
 
   // State & touch handlers for Top Image Carousel
   const [topCarouselIdx, setTopCarouselIdx] = useState<number>(0);
@@ -319,9 +323,9 @@ export default function HomeOfficeCombo() {
     if (touchStartXRef.current === null || touchEndXRef.current === null) return;
     const distance = touchStartXRef.current - touchEndXRef.current;
     if (distance > 40) {
-      setTopCarouselIdx((prev) => (prev + 1) % TOP_CAROUSEL_ITEMS.length);
+      setTopCarouselIdx((prev) => (prev + 1) % topCarouselItems.length);
     } else if (distance < -40) {
-      setTopCarouselIdx((prev) => (prev - 1 + TOP_CAROUSEL_ITEMS.length) % TOP_CAROUSEL_ITEMS.length);
+      setTopCarouselIdx((prev) => (prev - 1 + topCarouselItems.length) % topCarouselItems.length);
     }
     touchStartXRef.current = null;
     touchEndXRef.current = null;
@@ -380,30 +384,21 @@ export default function HomeOfficeCombo() {
     }
   };
 
-  const handleVentVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleWallVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      setVentVideoUrl(url);
-      setVentVideoError(false);
+      setWallVideoUrl(url);
+      setWallVideoError(false);
     }
   };
 
-  const handleRearVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTableVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      setRearVideoUrl(url);
-      setRearVideoError(false);
-    }
-  };
-
-  const handleTrayVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setTrayVideoUrl(url);
-      setTrayVideoError(false);
+      setTableVideoUrl(url);
+      setTableVideoError(false);
     }
   };
 
@@ -466,13 +461,13 @@ export default function HomeOfficeCombo() {
       .join(', ');
 
     addToCart({
-      id: `car-combo-${currentCar.id}-${selectedModuleIds.sort().join('-')}`,
-      name: `3-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands`,
+      id: `home-office-combo-${selectedModuleIds.sort().join('-')}`,
+      name: `Home & Office Combo – 25W Wireless Charger | Charging Pad + 2 Stands`,
       price: totalPrice,
       originalPrice: totalMrp,
-      image: currentCar.imgThumb,
+      image: homeOffice1,
       quantity: 1,
-      variant: `${currentCar.name} (${currentCar.brand}) with ${selectedNames || 'Standard Modules'}`
+      variant: selectedNames || 'Wall Stand & Table Stand'
     });
 
     setAddedToast(true);
@@ -486,7 +481,7 @@ export default function HomeOfficeCombo() {
       {addedToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:top-6 md:right-6 z-50 bg-[#0A1E3F] text-[#F4F0E6] px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 animate-fade-in text-sm font-semibold">
           <Check className="w-4 h-4 text-[#F4F0E6]" />
-          <span>Added Car Combo to your bag!</span>
+          <span>Added Home & Office Combo to your bag!</span>
         </div>
       )}
 
@@ -501,14 +496,14 @@ export default function HomeOfficeCombo() {
             ? '-translate-y-full opacity-0 pointer-events-none' 
             : 'translate-y-0 opacity-100'
         }`}>
-          
+        
           {/* Breadcrumb */}
           <div className="w-full px-3 py-1 text-[10px] font-medium text-[#0A1E3F]/70 flex items-center gap-1 bg-[#F4F0E6] border-b border-[#0A1E3F]/10 select-none">
             <span onClick={() => navigate('/')} className="hover:underline cursor-pointer">Home</span>
             <span>/</span>
             <span onClick={() => navigate('/category')} className="hover:underline cursor-pointer">Category</span>
             <span>/</span>
-            <span className="text-[#0A1E3F] font-semibold">CarCombo</span>
+            <span className="text-[#0A1E3F] font-semibold">Home & Office Combo</span>
           </div>
 
           {/* Product Image Stage Carousel (Includes all_in_1combo, Matte Black Hook, Minimalist Wall-Mount, combo image 1) */}
@@ -523,21 +518,48 @@ export default function HomeOfficeCombo() {
               className="w-full h-full flex transition-transform duration-300 ease-out"
               style={{ transform: `translateX(-${topCarouselIdx * 100}%)` }}
             >
-              {TOP_CAROUSEL_ITEMS.map((item, idx) => (
+              {topCarouselItems.map((item, idx) => (
                 <div key={idx} className="w-full h-full min-w-full shrink-0 flex items-center justify-center p-0 m-0">
                   {item.type === 'video' ? (
-                    <video
-                      className="w-full h-full object-contain block m-0 p-0 bg-[#F4F0E6] scale-110 transform transition-transform"
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="auto"
-                      disablePictureInPicture
-                    >
-                      <source src={item.src} type="video/mp4" />
-                      Your browser does not support video.
-                    </video>
+                    !videoError ? (
+                      <video
+                        key={item.src}
+                        className="w-full h-full object-contain block m-0 p-0 bg-[#F4F0E6] scale-105 transform transition-transform"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="auto"
+                        disablePictureInPicture
+                        onError={() => setVideoError(true)}
+                      >
+                        <source src={item.src} type="video/mp4" />
+                        <source src="/videos/home-office-video.mp4" type="video/mp4" />
+                        Your browser does not support video.
+                      </video>
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#0A1E3F] via-[#112D5E] to-[#0A1E3F] text-white text-center select-none">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-white mb-2 shadow-lg">
+                          <Play className="w-6 h-6 fill-white text-white translate-x-0.5" />
+                        </div>
+                        <h4 className="text-xs sm:text-sm font-bold text-white tracking-wider uppercase mt-1">
+                          Home & Office Combo in Action
+                        </h4>
+                        <span className="text-[10px] sm:text-[11px] text-gray-300 max-w-xs mt-0.5">
+                          Place video at <code className="bg-white/10 text-[#F4F0E6] px-1 py-0.5 rounded font-mono text-[10px]">public/videos/home-office-video.mp4</code>
+                        </span>
+                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-[#F4F0E6] text-[10px] font-bold uppercase tracking-wider rounded transition border border-white/20 mt-2.5">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Select Video File</span>
+                          <input 
+                            type="file" 
+                            accept="video/mp4,video/webm,video/*" 
+                            onChange={handleVideoUpload}
+                            className="hidden" 
+                          />
+                        </label>
+                      </div>
+                    )
                   ) : (
                     <img 
                       src={item.src}
@@ -553,7 +575,7 @@ export default function HomeOfficeCombo() {
             {/* Left Prev Arrow Button */}
             <button
               type="button"
-              onClick={() => setTopCarouselIdx((prev) => (prev - 1 + TOP_CAROUSEL_ITEMS.length) % TOP_CAROUSEL_ITEMS.length)}
+              onClick={() => setTopCarouselIdx((prev) => (prev - 1 + topCarouselItems.length) % topCarouselItems.length)}
               className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/80 hover:bg-white text-[#0A1E3F] shadow-sm flex items-center justify-center transition opacity-80 hover:opacity-100 z-10 cursor-pointer"
               aria-label="Previous image"
             >
@@ -563,7 +585,7 @@ export default function HomeOfficeCombo() {
             {/* Right Next Arrow Button */}
             <button
               type="button"
-              onClick={() => setTopCarouselIdx((prev) => (prev + 1) % TOP_CAROUSEL_ITEMS.length)}
+              onClick={() => setTopCarouselIdx((prev) => (prev + 1) % topCarouselItems.length)}
               className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/80 hover:bg-white text-[#0A1E3F] shadow-sm flex items-center justify-center transition opacity-80 hover:opacity-100 z-10 cursor-pointer"
               aria-label="Next image"
             >
@@ -572,7 +594,7 @@ export default function HomeOfficeCombo() {
 
             {/* Carousel Dot Indicators */}
             <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10 px-2 py-1 rounded-full bg-[#0A1E3F]/10 backdrop-blur-xs">
-              {TOP_CAROUSEL_ITEMS.map((_, idx) => (
+              {topCarouselItems.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
@@ -599,7 +621,7 @@ export default function HomeOfficeCombo() {
             {/* Header: Title & Pricing */}
             <div className="border-b border-[#0A1E3F]/15 pb-2 sm:pb-3">
               <h1 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1">
-                Home and Office Combo – 25W Wireless Charger | Charging Pad + 2 Stands
+                Home & Office Combo – 25W Wireless Charger | Charging Pad + 2 Stands
               </h1>
               
               {/* Pricing Row */}
@@ -634,7 +656,7 @@ export default function HomeOfficeCombo() {
                 </span>
               </div>
               <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed">
-                Simplify your everyday charging with the QICDOCK Home & Office Combo, featuring a 25W magnetic wireless charging pad and two practical mounting stands. Whether at your workstation, beside your bed, or on a wall, enjoy the flexibility of keeping your phone charged and within reach.
+                <strong className="font-bold text-[#0A1E3F]">One charger, two stands, multiple ways to charge.</strong> Keep your home and workspace organised with a 25W wireless charging pad that works seamlessly with both the Wall Stand and Table Stand, giving you convenient charging wherever you need it.
               </p>
 
               {/* Module Cards Stack */}
@@ -822,6 +844,7 @@ export default function HomeOfficeCombo() {
                     ref={mainVideoRef}
                     key={videoUrl}
                     className="w-full h-auto max-h-[85vh] min-h-[220px] object-cover sm:object-contain mx-auto block bg-black"
+                    autoPlay
                     muted
                     loop
                     playsInline
@@ -830,7 +853,7 @@ export default function HomeOfficeCombo() {
                     onError={() => setVideoError(true)}
                   >
                     <source src={videoUrl} type="video/mp4" />
-                    <source src="/videos/car-combo-video.mp4" type="video/mp4" />
+                    <source src="/videos/home-office-video.mp4" type="video/mp4" />
                     Your browser does not support HTML5 video.
                   </video>
                 </div>
@@ -840,17 +863,17 @@ export default function HomeOfficeCombo() {
                     <Video className="w-7 h-7" />
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-white tracking-wide">
-                    Car Combo – 25W Fast Wireless Charger in Action
+                    Home & Office Combo – 25W Fast Wireless Charger in Action
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-300 max-w-md mx-auto leading-relaxed">
                     Place your video file in the codebase at:{' '}
                     <code className="bg-white/10 text-[#F4F0E6] px-2 py-0.5 rounded font-mono text-[11px] sm:text-xs">
-                      public/videos/car-combo-video.mp4
+                      public/videos/home-office-video.mp4
                     </code>
                   </p>
                   <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#0A1E3F] hover:bg-[#152E58] border border-white/20 text-[#F4F0E6] text-xs font-bold uppercase tracking-wider rounded-md transition shadow mt-2">
                     <Upload className="w-4 h-4" />
-                    <span>Preview Local Video Now</span>
+                    <span>Select Video File</span>
                     <input 
                       type="file" 
                       accept="video/mp4,video/webm,video/*" 
@@ -866,10 +889,10 @@ export default function HomeOfficeCombo() {
             <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-4 sm:p-5 my-4 shadow-2xs">
               <div className="space-y-1.5 text-left">
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-[#0A1E3F] tracking-tight leading-snug my-0">
-                  QICDOCK Home & Office Combo – Streamlined Charging for Maximum Productivity
+                  QICDOCK Home & Office Combo – A Better Way to Charge, Wherever You Are
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed my-0">
-                  Elevate your professional workspace with the QICDOCK Home & Office Combo. Featuring a 25W magnetic wireless charging pad and versatile mounting options, this kit provides a streamlined charging solution designed to minimize desk clutter and maximize workflow efficiency. Keep your devices charged, visible, and organized for a sophisticated, distraction-free environment.
+                  Why limit charging to one spot? With QICDOCK's 25W Wireless Charging Pad and two versatile stands, keep your phone within reach wherever you need it. Enjoy a cleaner workspace, effortless magnetic charging, and a setup that fits your everyday routine.
                 </p>
               </div>
             </div>
@@ -883,6 +906,209 @@ export default function HomeOfficeCombo() {
                 loading="lazy"
               />
             </div>
+
+            {/* ======================================================== */}
+            {/* SECTION 1: WALL STAND                                    */}
+            {/* ======================================================== */}
+            <section className="pt-4 pb-3 border-t border-[#0A1E3F]/15 space-y-3">
+              {/* All texts left-aligned */}
+              <div className="space-y-1 text-left">
+                <h2 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1 text-left">
+                  Wall Stand
+                </h2>
+                <p className="text-xs sm:text-sm font-normal uppercase tracking-wider text-[#0A1E3F]/80 leading-snug my-0 text-left">
+                  SAVE SPACE. CHARGE SMARTER.
+                </p>
+                <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed pt-0.5 my-0 text-left">
+                  Keep your phone securely mounted on the wall while charging. QICDOCK's Wall Stand creates a dedicated charging spot without occupying valuable desk or table space.
+                </p>
+              </div>
+
+              {/* Video Placeholder for Wall Stand */}
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-[#0A1E3F] border border-[#0A1E3F]/20 shadow-md group">
+                {!wallVideoError ? (
+                  <div className="relative w-full h-full bg-[#0A1E3F] flex flex-col items-center justify-center">
+                    <video
+                      key={wallVideoUrl}
+                      className="w-full h-full object-cover mx-auto block bg-black"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      disablePictureInPicture
+                      onError={() => setWallVideoError(true)}
+                    >
+                      <source src={wallVideoUrl} type="video/mp4" />
+                      <source src="/videos/wall-stand.mp4" type="video/mp4" />
+                      Your browser does not support HTML5 video.
+                    </video>
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#0A1E3F] via-[#112D5E] to-[#0A1E3F] flex flex-col items-center justify-center p-4 text-center">
+                    <div className="w-12 h-12 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-[#F4F0E6] shadow-lg group-hover:scale-105 transition-transform duration-300">
+                      <Play className="w-5 h-5 fill-[#F4F0E6] text-[#F4F0E6] translate-x-0.5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F4F0E6] mt-2">
+                      Wall Stand in Action
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#F4F0E6]/70 max-w-xs mt-0.5">
+                      Place video file in codebase at <code className="text-[#F4F0E6] bg-white/10 px-1 py-0.5 rounded font-mono">public/videos/wall-stand.mp4</code>
+                    </span>
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-[#F4F0E6] text-[10px] font-bold uppercase tracking-wider rounded transition border border-white/20 mt-2.5">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Select Video File</span>
+                      <input 
+                        type="file" 
+                        accept="video/mp4,video/webm,video/*" 
+                        onChange={handleWallVideoUpload}
+                        className="hidden" 
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* Single div container holding all 3 features in a row */}
+              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+                <div className="px-2 sm:px-3 space-y-1 first:pl-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Space-Saving Design
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Free up your desk and bedside table by keeping your phone neatly mounted on the wall.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Easy Phone Access
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Keep your phone visible and within reach for notifications, calls, and everyday use.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1 last:pr-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    25W Wireless Charging
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Works with QICDOCK's 25W magnetic wireless charging pad for easy charging with compatible iPhones.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 2: TABLE STAND                                   */}
+            {/* ======================================================== */}
+            <section className="pt-4 pb-3 border-t border-[#0A1E3F]/15 space-y-3">
+              <div className="space-y-1 text-left">
+                <h2 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1 text-left">
+                  Table Stand
+                </h2>
+                <p className="text-xs sm:text-sm font-normal uppercase tracking-wider text-[#0A1E3F]/80 leading-snug my-0 text-left">
+                  WORK SMARTER. CHARGE EASIER.
+                </p>
+                <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed pt-0.5 my-0 text-left">
+                  Keep your phone upright and within easy reach while charging. QICDOCK's Table Stand creates a dedicated charging spot on your desk, bedside table, or workspace without interrupting your daily routine.
+                </p>
+              </div>
+
+              {/* Video Placeholder for Table Stand */}
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-[#0A1E3F] border border-[#0A1E3F]/20 shadow-md group">
+                {!tableVideoError ? (
+                  <div className="relative w-full h-full bg-[#0A1E3F] flex flex-col items-center justify-center">
+                    <video
+                      key={tableVideoUrl}
+                      className="w-full h-full object-cover mx-auto block bg-black"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      disablePictureInPicture
+                      onError={() => setTableVideoError(true)}
+                    >
+                      <source src={tableVideoUrl} type="video/mp4" />
+                      <source src="/videos/table-stand.mp4" type="video/mp4" />
+                      Your browser does not support HTML5 video.
+                    </video>
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#0A1E3F] via-[#112D5E] to-[#0A1E3F] flex flex-col items-center justify-center p-4 text-center">
+                    <div className="w-12 h-12 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-[#F4F0E6] shadow-lg group-hover:scale-105 transition-transform duration-300">
+                      <Play className="w-5 h-5 fill-[#F4F0E6] text-[#F4F0E6] translate-x-0.5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F4F0E6] mt-2">
+                      Table Stand in Action
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#F4F0E6]/70 max-w-xs mt-0.5">
+                      Place video file in codebase at <code className="text-[#F4F0E6] bg-white/10 px-1 py-0.5 rounded font-mono">public/videos/table-stand.mp4</code>
+                    </span>
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-[#F4F0E6] text-[10px] font-bold uppercase tracking-wider rounded transition border border-white/20 mt-2.5">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Select Video File</span>
+                      <input 
+                        type="file" 
+                        accept="video/mp4,video/webm,video/*" 
+                        onChange={handleTableVideoUpload}
+                        className="hidden" 
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* Single div container holding all 3 features in a row */}
+              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+                <div className="px-2 sm:px-3 space-y-1 first:pl-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Upright Viewing
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Keeps your phone at a comfortable angle for checking notifications, calls, and everyday use.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Desk-Friendly Design
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    A compact setup that fits neatly into your workspace while keeping your desk organised.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1 last:pr-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Hands-Free Accessibility
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Stay focused on your work while keeping your phone securely positioned and easy to view without constantly picking it up.
+                  </p>
+                </div>
+              </div>
+            </section>
             
             {/* ======================================================== */}
             {/* SECTION 7: FREQUENTLY ASKED QUESTIONS (BELOW VIDEO)      */}

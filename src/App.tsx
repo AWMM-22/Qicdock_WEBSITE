@@ -59,7 +59,11 @@ export default function App() {
               <Route path="/category/car-wireless-car-charger-combo" element={<CarCombo />} />
               <Route path="/category/car-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
               <Route path="/category/car-wireless-4-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
-              <Route path="/category/home-office" element={<HomeOfficeCombo />} />
+              <Route path="/category/home-and-office-combo-25W-wireless-charger" element={<HomeOfficeCombo />} />
+              <Route path="/category/home-and-office-combo–25W-wireless -charger" element={<HomeOfficeCombo />} />
+              <Route path="/category/home-and-office-combo–25W-wireless-charger" element={<HomeOfficeCombo />} />
+              <Route path="/category/home-and-office-combo-25W-wireless -charger" element={<HomeOfficeCombo />} />
+              <Route path="/category/home-office" element={<Navigate to="/category/home-and-office-combo-25W-wireless-charger" replace />} />
               <Route path="/category/individual" element={<IndividualChargers />} />
               <Route path="/category/vehicle-specific" element={<VehicleSpecific />} />
               <Route path="/product/:slug" element={<CarProductDetailPage />} />

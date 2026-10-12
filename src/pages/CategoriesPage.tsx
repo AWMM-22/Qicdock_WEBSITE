@@ -44,7 +44,7 @@ const categoriesData = [
     price: "From ₹2,247",
     savings: "Save ₹450",
     image: tableStandImg,
-    link: "/category/home-office"
+    link: "/category/home-and-office-combo-25W-wireless-charger"
   },
   {
     productId: "ultimate-kit",

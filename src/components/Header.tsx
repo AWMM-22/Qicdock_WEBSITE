@@ -80,7 +80,7 @@ export default function Header() {
 
   const categoryQuickLinks = [
     { name: 'Vehicle-Specific Docks', path: '/category/vehicle-specific', tag: 'OEM Fit' },
-    { name: 'Home & Office Combo', path: '/category/home-office', tag: 'Desk & Wall' },
+    { name: 'Home & Office Combo', path: '/category/home-and-office-combo-25W-wireless-charger', tag: 'Desk & Wall' },
     { name: 'All-In-One Combo', path: '/category/all-in-one', tag: 'Best Value' },
     { name: 'Car Combo Bundle', path: '/category/3-in-1-car-combo-25W-wireless-charger', tag: 'Automotive' },
     { name: 'Individual Setups', path: '/category/individual', tag: 'Modular' },

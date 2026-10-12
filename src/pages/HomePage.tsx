@@ -60,7 +60,7 @@ export default function HomePage() {
 
   const categoryTabs = [
     { id: 'vehicle-specific', name: 'Vehicle Specific Docks', path: '/category/vehicle-specific' },
-    { id: 'home-office', name: 'Home & Office Combo', path: '/category/home-office' },
+    { id: 'home-office', name: 'Home & Office Combo', path: '/category/home-and-office-combo-25W-wireless-charger' },
     { id: 'all-in-one', name: 'All In One Combo', path: '/category/all-in-one' },
     { id: 'car-combo', name: 'Car Combo Kit', path: '/category/3-in-1-car-combo-25W-wireless-charger' },
     { id: 'individual', name: 'Individual Chargers', path: '/category/individual' },
@@ -188,7 +188,7 @@ export default function HomePage() {
         originalPrice: '₹2,697',
         badge: 'Save ₹450',
         img: tableStandImg,
-        link: '/category/home-office',
+        link: '/category/home-and-office-combo-25W-wireless-charger',
         cta: 'Explore Workstation'
       },
       {
@@ -224,7 +224,7 @@ export default function HomePage() {
         originalPrice: '₹3,199',
         badge: 'Save ₹700',
         img: combinedImg,
-        link: '/category/home-office',
+        link: '/category/home-and-office-combo-25W-wireless-charger',
         cta: 'Explore Setup'
       }
     ],

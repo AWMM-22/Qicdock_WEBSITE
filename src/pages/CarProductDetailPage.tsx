@@ -118,7 +118,7 @@ export default function CarProductDetailPage() {
             <Link 
               to={
                 product.category === 'Home & Office' 
-                  ? '/category/home-office' 
+                  ? '/category/home-and-office-combo-25W-wireless-charger' 
                   : product.category === 'Car Specific' 
                   ? '/category/vehicle-specific' 
                   : '/category'

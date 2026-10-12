@@ -66,7 +66,7 @@ export const SEARCH_CATALOG: SearchItem[] = [
     oldPrice: '₹2,697',
     savings: 'Save ₹450',
     image: tableStandImg,
-    link: '/category/home-office',
+    link: '/category/home-and-office-combo-25W-wireless-charger',
     tags: ['workstation', 'desk', 'office', 'table stand', 'wall mount', 'bedside', 'nightstand'],
     compatibility: ['Desk', 'Wall', 'Home Office', 'Workstation', 'Nightstand']
   },
