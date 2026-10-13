@@ -314,17 +314,17 @@ export default function DesignedToDriveSection() {
         {/* ======================================================== */}
         {/* FOOTER: EXACT ACTION BUTTONS & SEGMENTED TABS ROW         */}
         {/* ======================================================== */}
-        <div className="w-full mt-2 sm:mt-2.5 space-y-2 font-['Oswald',sans-serif]">
+        <div className="w-full mt-1.5 space-y-1.5 font-['Oswald',sans-serif]">
           
           {/* Action Row: CART (3) • ₹1,699  |  CHECKOUT */}
-          <div className="flex items-center gap-2 sm:gap-2.5 w-full">
+          <div className="flex items-center gap-1.5 w-full">
             {/* Cart Button */}
             <button
               type="button"
               onClick={() => handleAddToCartAndCheckout(true)}
-              className="flex-1 bg-[#111C2E] hover:bg-[#18263E] active:scale-[0.98] text-white font-bold py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-md flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer font-['Oswald',sans-serif]"
+              className="flex-1 bg-[#111C2E] hover:bg-[#18263E] active:scale-[0.98] text-white font-bold py-1.5 sm:py-2 px-3 rounded-md flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer font-['Oswald',sans-serif]"
             >
-              <span className="text-xs sm:text-sm tracking-wider uppercase font-bold font-['Oswald',sans-serif]">
+              <span className="text-[11px] sm:text-xs tracking-wider uppercase font-bold font-['Oswald',sans-serif]">
                 CART ({activeDocks.length}) • ₹{currentPrice.toLocaleString('en-IN')}
               </span>
             </button>
@@ -333,14 +333,14 @@ export default function DesignedToDriveSection() {
             <button
               type="button"
               onClick={() => handleAddToCartAndCheckout(true)}
-              className="bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-2 sm:py-2.5 px-5 sm:px-7 rounded-md shadow-md shadow-[#2563EB]/25 transition-all cursor-pointer font-['Oswald',sans-serif]"
+              className="bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider py-1.5 sm:py-2 px-4 rounded-md shadow-sm shadow-[#2563EB]/25 transition-all cursor-pointer font-['Oswald',sans-serif]"
             >
               CHECKOUT
             </button>
           </div>
 
           {/* Segmented Switcher Tabs Row: 5-IN-1 | 3-IN-1 | 2-IN-1 | INDIVIDUAL | CUSTOMIZE - Floating Dock */}
-          <div className="sticky bottom-2 sm:bottom-3 z-30 bg-[#EAE4D7]/95 backdrop-blur-md rounded-md sm:rounded-lg p-1 sm:p-1.5 flex items-center justify-between gap-1 shadow-[0_8px_25px_rgba(0,0,0,0.18)] border-2 border-[#111C2E] font-['Oswald',sans-serif]">
+          <div className="fixed bottom-2 left-2 right-2 sm:static sm:mt-2 z-30 bg-[#EAE4D7]/95 backdrop-blur-md rounded-md sm:rounded-lg p-0.5 sm:p-1 flex items-center justify-between gap-0.5 shadow-[0_4px_15px_rgba(0,0,0,0.15)] border-2 border-[#111C2E] font-['Oswald',sans-serif]">
             {TAB_CONFIG.map((tab) => {
               const isSelected = activeTab === tab.id;
               return (
@@ -348,9 +348,9 @@ export default function DesignedToDriveSection() {
                   key={tab.id}
                   type="button"
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`flex-1 py-1.5 sm:py-2 px-1 sm:px-2 rounded-sm sm:rounded-sm text-[10.5px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer text-center font-['Oswald',sans-serif] ${
+                  className={`flex-1 py-1.5 px-0.5 rounded-sm text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer text-center font-['Oswald',sans-serif] ${
                     isSelected
-                      ? 'bg-[#111C2E] text-white shadow-md'
+                      ? 'bg-[#111C2E] text-white shadow-sm'
                       : 'text-[#111C2E]/75 hover:text-[#111C2E] hover:bg-[#DDD6C8]/60'
                   }`}
                 >
