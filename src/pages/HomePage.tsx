@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, User, ShoppingBag, ChevronDown, Car, Smartphone, Check, RefreshCw, Zap, Star, Eye, CreditCard, Wind, MonitorSmartphone, Lightbulb, Layers, Home, BatteryCharging, Plus, ArrowRight, Facebook, Twitter, Instagram, Truck, ShieldCheck, CheckCircle2, Sparkles, Play, Pause, ChevronLeft, ChevronRight, Wrench } from 'lucide-react';
+import { Search, User, ShoppingBag, ChevronDown, Car, Smartphone, Check, RefreshCw, Zap, Star, Eye, CreditCard, Wind, MonitorSmartphone, Lightbulb, Layers, Home, BatteryCharging, Plus, ArrowRight, Facebook, Twitter, Instagram, Truck, ShieldCheck, CheckCircle2, Sparkles, Play, Pause, ChevronLeft, ChevronRight, Wrench, Wifi, Laptop, Radio } from 'lucide-react';
 import { trackPageView } from '../lib/analytics';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import centerMountTransparentImg from '../assets/images/center-mount-transparent.webp';
@@ -23,6 +23,7 @@ import swiftDzireImg from '../assets/images/Dzire and Swift.webp';
 import threeXoImg from '../assets/images/3XO.webp';
 import universalPadImg from '../assets/images/Universal_.webp';
 import RotatingHeadline from '../components/RotatingHeadline';
+import DesignedToDriveSection from '../components/DesignedToDriveSection';
 
 interface CategoryItem {
   id: string;
@@ -62,9 +63,8 @@ export default function HomePage() {
     { id: 'vehicle-specific', name: 'Vehicle Specific Docks', path: '/category/vehicle-specific' },
     { id: 'home-office', name: 'Home & Office Combo', path: '/category/home-and-office-combo-25W-wireless-charger' },
     { id: 'all-in-one', name: 'All In One Combo', path: '/category/all-in-one' },
-    { id: 'car-combo', name: 'Car Combo Kit', path: '/category/3-in-1-car-combo-25W-wireless-charger' },
-    { id: 'individual', name: 'Individual Chargers', path: '/category/individual' },
-    { id: 'stand-alone', name: 'Stand-Alone Mounts', path: '/category/stand-alone' },
+    { id: 'car-combo', name: '3-in-1 Car Combo', path: '/category/3-in-1-car-combo-25W-wireless-charger' },
+    { id: '5-in-1', name: '5-in-1 Car Combo', path: '/category/5-in-1-car-combo' },
   ];
 
   const categoryProductsMap: Record<string, CategoryItem[]> = {
@@ -180,52 +180,16 @@ export default function HomePage() {
     ],
     'home-office': [
       {
-        id: 'ho-combo',
-        title: 'Desk & Wall Workstation Combo',
-        tag: 'Workstation Pack',
-        desc: 'Weighted metal desk stand + magnetic flush wall base bundle.',
-        price: 'From ₹2,247',
-        originalPrice: '₹2,697',
-        badge: 'Save ₹450',
+        id: 'ho-combo-single',
+        title: 'Home and Office Combo 25W Wireless Charger Charging Pad + 2 Stand',
+        tag: 'Workstation Combo',
+        desc: 'Charging Pad + 2 Stands for home & office workspace.',
+        price: '₹2,335',
+        originalPrice: '₹3,007',
+        badge: '22% OFF',
         img: tableStandImg,
         link: '/category/home-and-office-combo-25W-wireless-charger',
-        cta: 'Explore Workstation'
-      },
-      {
-        id: 'table-stand-prod',
-        title: 'QicDock Table Stand with 25W Charger',
-        tag: 'Desktop Setup',
-        desc: 'Upright desktop phone stand with 25W Qi2 rapid magnetic charging.',
-        price: '₹2,148',
-        originalPrice: '₹2,398',
-        badge: 'Best Seller',
-        img: tableStandImg,
-        link: '/product/table-stand',
-        cta: 'View Table Stand'
-      },
-      {
-        id: 'wall-stand-prod',
-        title: 'QicDock Wall Stand with 25W Charger',
-        tag: 'Bedside & Wall',
-        desc: 'Flush wall mount phone stand with 25W magnetic charging pad.',
-        price: '₹2,098',
-        originalPrice: '₹2,298',
-        badge: 'Space Saving',
-        img: wallStandImg,
-        link: '/product/wall-stand',
-        cta: 'View Wall Stand'
-      },
-      {
-        id: 'dual-room',
-        title: 'Dual Desk & Bedside Setup',
-        tag: 'Complete Room',
-        desc: 'Full home & office power ecosystem with multiple mounting bases.',
-        price: '₹2,499',
-        originalPrice: '₹3,199',
-        badge: 'Save ₹700',
-        img: combinedImg,
-        link: '/category/home-and-office-combo-25W-wireless-charger',
-        cta: 'Explore Setup'
+        cta: 'Go to Page'
       }
     ],
     'all-in-one': [
@@ -268,176 +232,30 @@ export default function HomePage() {
     ],
     'car-combo': [
       {
-        id: 'car-combo-3in1',
-        title: 'Car Combo 3-in-1 Bundle',
-        tag: 'Cockpit Ready',
-        desc: 'Console Pad + 360° Air Vent Clip + Rear Passenger Headrest Clamp.',
-        price: 'From ₹2,346',
-        originalPrice: '₹2,996',
-        badge: 'Save ₹650',
+        id: 'car-combo-single',
+        title: '3-in-1 Car Combo 25W Wireless Charger Charging Pad + 3 Stands',
+        tag: 'Car Combo',
+        desc: 'Charging Pad + 3 Stands for complete vehicle cockpit integration.',
+        price: '₹2,335',
+        originalPrice: '₹3,007',
+        badge: '22% OFF',
         img: centerMountImg,
         link: '/category/3-in-1-car-combo-25W-wireless-charger',
-        cta: 'Get Car Pack'
-      },
-      {
-        id: 'front-rear-pack',
-        title: 'Front & Rear Passenger Pack',
-        tag: 'Family Drive',
-        desc: 'Dual charging setup for front cockpit driver and rear seat entertainment.',
-        price: 'From ₹2,449',
-        originalPrice: '₹3,149',
-        badge: 'Save ₹700',
-        img: headrestMountImg,
-        link: '/category/3-in-1-car-combo-25W-wireless-charger',
-        cta: 'Get Passenger Pack'
-      },
-      {
-        id: 'vent-console-pack',
-        title: 'Air Vent + Console Dual Mount',
-        tag: 'Driver Pack',
-        desc: 'Switch effortlessly between AC vent eye-level navigation and console drop-in.',
-        price: 'From ₹2,199',
-        originalPrice: '₹2,799',
-        badge: 'Save ₹600',
-        img: airVentImg,
-        link: '/category/3-in-1-car-combo-25W-wireless-charger',
-        cta: 'Get Driver Pack'
+        cta: 'Go to Page'
       }
     ],
-    'individual': [
+    '5-in-1': [
       {
-        id: 'ind-wall',
-        title: 'QicDock Wall Stand with 25W Charger',
-        tag: 'Wall Stand',
-        desc: 'Charging Pad + Wall Mount Phone Stand | Space saving dock for home & office.',
-        price: '₹2,098',
-        originalPrice: '₹2,298',
-        badge: 'Space Saving',
-        img: wallStandImg,
-        link: '/product/wall-stand',
-        cta: 'View Wall Stand'
-      },
-      {
-        id: 'ind-table',
-        title: 'QicDock Table Stand with 25W Charger',
-        tag: 'Table Stand',
-        desc: 'Charging Pad + Desktop Phone Stand | Upright dock for work desk & bedside.',
-        price: '₹2,148',
-        originalPrice: '₹2,398',
-        badge: 'Desk Stand',
-        img: tableStandImg,
-        link: '/product/table-stand',
-        cta: 'View Table Stand'
-      },
-      {
-        id: 'ind-vent',
-        title: 'QicDock Air Vent Stand with 25W Charger',
-        tag: 'Car Vent Mount',
-        desc: 'Charging Pad + Car Vent Phone Mount | Wireless charging dock for car navigation.',
-        price: '₹2,098',
-        originalPrice: '₹2,298',
-        badge: 'For Navigation',
-        img: airVentImg,
-        link: '/product/air-vent-stand',
-        cta: 'View Air Vent Stand'
-      },
-      {
-        id: 'ind-rear',
-        title: 'QicDock Rear Passenger Seat Stand',
-        tag: 'Headrest Mount',
-        desc: 'Charging Pad + Back Seat Phone Mount | Car charging dock for rear passengers.',
-        price: '₹2,148',
-        originalPrice: '₹2,398',
-        badge: 'Back Seat',
-        img: headrestMountImg,
-        link: '/product/rear-passenger-stand',
-        cta: 'View Rear Stand'
-      },
-      {
-        id: 'ind-univ',
-        title: 'Universal Automotive Charging Pad',
-        tag: 'Universal Pad',
-        desc: 'High-grip anti-slip 25W wireless charging pad for any car console or dashboard.',
-        price: '₹2,098',
-        originalPrice: '₹3,299',
-        badge: 'Universal Fit',
-        img: universalPadImg,
-        link: '/product/universal',
-        cta: 'View Universal Pad'
-      }
-    ],
-    'stand-alone': [
-      {
-        id: 'sa-vent',
-        title: 'Air Vent 360° Holder Base',
-        tag: 'Vent Base',
-        desc: 'Steel-core vent blade clamp with lockable 360° rotating ball socket.',
-        price: '₹299',
-        originalPrice: '₹499',
-        badge: 'Dashboard',
-        img: airVentImg,
-        link: '/category/stand-alone',
-        cta: 'Buy Mount (₹299)'
-      },
-      {
-        id: 'sa-table',
-        title: 'Weighted Aluminum Table Stand Base',
-        tag: 'Workstation',
-        desc: 'Solid CNC aluminum desk pedestal with rubberized non-slip base.',
-        price: '₹399',
-        originalPrice: '₹599',
-        badge: 'Desk Base',
-        img: tableStandImg,
-        link: '/category/stand-alone',
-        cta: 'Buy Mount (₹399)'
-      },
-      {
-        id: 'sa-wall',
-        title: 'Flush Wall & Nightstand Magnetic Base',
-        tag: 'Wall Base',
-        desc: 'Low-profile magnetic dock plate with damage-free 3M VHB adhesive.',
-        price: '₹299',
-        originalPrice: '₹499',
-        badge: 'Bedside',
-        img: wallStandImg,
-        link: '/category/stand-alone',
-        cta: 'Buy Mount (₹299)'
-      },
-      {
-        id: 'sa-rear',
-        title: 'Rear Seat Headrest Clamp Base',
-        tag: 'Headrest Base',
-        desc: 'Dual-bracket headrest post mount giving rear passengers easy access.',
-        price: '₹399',
-        originalPrice: '₹599',
-        badge: 'Rear Row',
-        img: headrestMountImg,
-        link: '/category/stand-alone',
-        cta: 'Buy Mount (₹399)'
-      },
-      {
-        id: 'sa-pad',
-        title: 'Car Console Charging Pad Base',
-        tag: 'Pad Base',
-        desc: 'High-friction silicone console mat with cable guide channel.',
-        price: '₹299',
-        originalPrice: '₹499',
-        badge: 'Console Fit',
+        id: '5in1-car-combo-main',
+        title: '5-in-1 Full Car Ecosystem Combo',
+        tag: 'Complete 5-in-1',
+        desc: 'Console pad, dual air vents, and rear headrest mounts with 25W magnetic fast charging.',
+        price: 'From ₹3,499',
+        originalPrice: '₹4,699',
+        badge: 'Ultimate Pack',
         img: centerMountImg,
-        link: '/category/stand-alone',
-        cta: 'Buy Mount (₹299)'
-      },
-      {
-        id: 'sa-gan',
-        title: '45W GaN Dual USB-C Fast Car Charger',
-        tag: 'Power Adapter',
-        desc: 'High-density miniature 12V socket plug supporting PD 3.0 and PPS.',
-        price: '₹499',
-        originalPrice: '₹799',
-        badge: 'Fast Power',
-        img: centerMountImg,
-        link: '/category/stand-alone',
-        cta: 'Buy Charger (₹499)'
+        link: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands',
+        cta: 'View 5-in-1 Ecosystem'
       }
     ]
   };
@@ -449,7 +267,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <main className="relative flex flex-col justify-center items-center overflow-hidden min-h-[calc(100svh-4.5rem)] sm:min-h-[calc(100vh-5rem)] pt-3 pb-16 sm:pt-6 sm:pb-12 md:pt-8 md:pb-14">
+      <main className="relative flex flex-col justify-start items-center overflow-hidden min-h-[calc(100svh-4.5rem)] sm:min-h-[calc(100vh-5rem)] pt-0.5 sm:pt-1 pb-2 sm:pb-3 md:pb-4">
         
         {/* Abstract Background Curves */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-[0.04]">
@@ -466,113 +284,26 @@ export default function HomePage() {
           </svg>
         </div>
 
-        {/* Foreground Content - Centered Layout with tight spacing */}
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 flex flex-col items-center justify-center text-center">
-          
-          {/* Centered Headline in 1 line with dynamic rotating words - positioned more upward */}
-          <div className="flex flex-col items-center justify-center text-center w-full -mt-2 sm:-mt-4 md:-mt-6 mb-3 sm:mb-5 md:mb-6 px-2 z-20">
-            <RotatingHeadline
-              layout="inline"
-              align="center"
-              staticText="Designed to"
-              words={['Charge', 'Mount', 'Drive', 'Adapt', 'Align', 'Power']}
-              staticTextClassName="text-[9.5vw] xs:text-[48px] sm:text-[64px] md:text-[80px] lg:text-[96px] xl:text-[108px] leading-[1.0] font-['Anton'] text-[#0A1E3F] tracking-tight uppercase whitespace-nowrap text-center"
-              dynamicTextClassName="text-[9.5vw] xs:text-[48px] sm:text-[64px] md:text-[80px] lg:text-[96px] xl:text-[108px] leading-[1.0] font-['Anton'] tracking-tight whitespace-nowrap text-center"
-              gradientClassName="text-[#0A1E3F]"
-            />
-          </div>
-
-          {/* Redesigned Bento Card Theme Grid */}
-          <div className="w-full max-w-[460px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[680px] mx-auto grid grid-cols-2 gap-2.5 sm:gap-3.5 relative z-30 mt-1 sm:mt-2 mb-4 sm:mb-6">
-            
-            {/* Card 1: PRODUCT CLOSEUP (Span 2 Columns - Edge-to-Edge Flush Cover) */}
-            <Link
-              to="/product/pad-base"
-              className="col-span-2 relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[2.1/1] sm:aspect-[2.2/1] p-0 m-0 block cursor-pointer"
-            >
-              <img 
-                src={m3Webp} 
-                alt="Product Closeup" 
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out select-none" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1E3F]/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-            </Link>
-
-            {/* Card 2: HEADREST MOUNT (Middle Left) */}
-            <Link
-              to="/product/rear-passenger-stand"
-              className="col-span-1 relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[4/3] sm:aspect-square block cursor-pointer"
-            >
-              <img 
-                src={headrestMountJpg} 
-                alt="Headrest Mount" 
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out select-none" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1E3F]/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </Link>
-
-            {/* Card 3: DESK & HOME SETUP (Middle Right) */}
-            <Link
-              to="/product/table-stand"
-              className="col-span-1 relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[4/3] sm:aspect-square block cursor-pointer"
-            >
-              <img 
-                src={tableStandJpg} 
-                alt="Desk & Home Setup" 
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out select-none" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1E3F]/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </Link>
-
-            {/* Card 4: DASHBOARD MOUNT (Bottom Left) */}
-            <Link
-              to="/product/universal"
-              className="col-span-1 relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[4/3] sm:aspect-square block cursor-pointer"
-            >
-              <img 
-                src={wallStandJpg} 
-                alt="Dashboard Mount" 
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out select-none" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1E3F]/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </Link>
-
-            {/* Card 5: IN-CAR VENT MOUNT (Bottom Right) */}
-            <Link
-              to="/product/air-vent-stand"
-              className="col-span-1 relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[4/3] sm:aspect-square block cursor-pointer"
-            >
-              <img 
-                src={airVentJpg} 
-                alt="In-Car Vent Mount" 
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out select-none" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1E3F]/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </Link>
-          </div>
-
-          {/* Centered Action Button with clear margin so it never collides with floating buttons */}
-          <div className="flex flex-col items-center justify-center text-center mt-3 sm:mt-5 mb-2 sm:mb-4 z-30 w-full px-4">
-            <Link
-              to="/category"
-              className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#FAF7F0] font-bold text-xs sm:text-sm uppercase tracking-widest px-8 sm:px-10 py-3.5 sm:py-4 rounded-full shadow-xl shadow-[#0A1E3F]/25 transition-all hover:scale-105 active:scale-95 inline-flex items-center justify-center cursor-pointer border border-[#FAF7F0]/20"
-            >
-              Explore Categories
-            </Link>
-          </div>
-
+        {/* Headline below nav bar matching image */}
+        <div className="relative z-10 w-full max-w-4xl mx-auto px-4 flex flex-col items-center justify-center text-center mt-0.5 sm:mt-1 mb-1.5 sm:mb-2">
+          <RotatingHeadline
+            staticText="DESIGNED TO"
+            words={['ADAPT', 'POWER', 'DRIVE', 'CHARGE', 'MOUNT']}
+            layout="inline"
+            align="center"
+            className="justify-center items-center"
+            staticTextClassName="font-display font-['Oswald','Barlow_Condensed',sans-serif] text-[26px] leading-tight font-extrabold tracking-tight text-[#0F1B2D] uppercase m-0"
+            dynamicTextClassName="font-display font-['Oswald','Barlow_Condensed',sans-serif] text-[26px] leading-tight font-extrabold tracking-tight text-[#0F1B2D] uppercase m-0"
+            gradientClassName="text-[#0F1B2D]"
+            intervalMs={2200}
+          />
         </div>
+
+        {/* Interactive DESIGNED TO DRIVE Slanted Grid Section */}
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto">
+          <DesignedToDriveSection />
+        </div>
+
       </main>
 
       {/* Shop By Categories Section with halved top padding */}
@@ -607,14 +338,14 @@ export default function HomePage() {
                   <button
                     onClick={() => toggleCategory(tab.id)}
                     aria-expanded={isOpen}
-                    className={`w-full flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 rounded-none border-2 transition-all duration-300 text-left group cursor-pointer shadow-sm ${
+                    className={`w-full flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 rounded-none border-2 transition-all duration-300 text-left group cursor-pointer shadow-sm font-['Oswald'] ${
                       isOpen
                         ? 'bg-[#0A1E3F] text-[#FAF7F0] border-[#0A1E3F] shadow-[0_8px_25px_rgba(10,30,63,0.25)]'
-                        : 'bg-[#FAF7F0] text-[#0A1E3F] border-[#D6CDB8] hover:border-[#0A1E3F] hover:bg-[#FAF7F0]'
+                        : 'bg-[#FAF7F0] text-[#0A1E3F] border-[#0A1E3F]/40 hover:border-[#0A1E3F] hover:bg-[#FAF7F0]'
                     }`}
                   >
                     <div className="flex items-center gap-2 sm:gap-4 flex-nowrap shrink-0 min-w-0">
-                      <span className="font-bold text-xs sm:text-base md:text-lg uppercase tracking-wider font-['Ubuntu'] whitespace-nowrap">
+                      <span className="font-bold text-xs sm:text-base md:text-lg uppercase tracking-wider font-['Oswald'] whitespace-nowrap">
                         {tab.name}
                       </span>
                       <span className={`text-[9px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-none uppercase tracking-wider whitespace-nowrap shrink-0 ${
@@ -628,7 +359,7 @@ export default function HomePage() {
 
                     {/* Right Side Arrow Button - Rotates Down when Open, Right when Closed */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline opacity-80">
+                      <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline opacity-80 font-['Oswald']">
                         {isOpen ? 'Close' : 'View Docks'}
                       </span>
                       <span

@@ -23,23 +23,22 @@ export interface RotatingHeadlineProps {
 }
 
 const DEFAULT_WORDS = [
-  'Charge',
-  'Mount',
-  'Drive',
-  'Adapt',
-  'Align',
-  'Power',
+  'ADAPT',
+  'POWER',
+  'DRIVE',
+  'CHARGE',
+  'MOUNT',
 ];
 
 export default function RotatingHeadline({
-  staticText = 'Designed to ',
+  staticText = 'DESIGNED TO',
   words = DEFAULT_WORDS,
-  layout = 'stacked',
-  align = 'left',
+  layout = 'inline',
+  align = 'center',
   className = '',
   staticTextClassName = '',
   dynamicTextClassName = '',
-  gradientClassName = 'text-[#0A1E3F]',
+  gradientClassName = 'text-[#0F1B2D]',
   intervalMs = 2200,
 }: RotatingHeadlineProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -111,13 +110,13 @@ export default function RotatingHeadline({
       className={`select-none ${
         layout === 'stacked'
           ? `flex flex-col gap-2 sm:gap-3 md:gap-4 ${alignmentClasses}`
-          : `inline-flex flex-nowrap items-baseline gap-x-1.5 sm:gap-x-2 md:gap-x-2.5 whitespace-nowrap ${alignmentClasses}`
+          : `inline-flex flex-nowrap items-center gap-x-2 sm:gap-x-2.5 md:gap-x-3 whitespace-nowrap ${alignmentClasses}`
       } ${className}`}
     >
       {/* Static Text */}
       <span
         id="rotating-headline-static"
-        className={`tracking-tight shrink-0 ${staticTextClassName}`}
+        className={`shrink-0 ${staticTextClassName}`}
       >
         {cleanStaticText}
       </span>
@@ -127,11 +126,11 @@ export default function RotatingHeadline({
         id="rotating-headline-dynamic-wrapper"
         className={`relative inline-flex items-center ${dynamicJustifyClasses} overflow-visible ${
           layout === 'stacked' ? 'mt-1 sm:mt-1.5 md:mt-2' : ''
-        } h-[1.18em] leading-[1.05]`}
+        } h-[1.25em] leading-tight`}
       >
         {/* Hidden phantom placeholder to mathematically lock width to longest word & eliminate jitter */}
         <span
-          className={`opacity-0 pointer-events-none select-none invisible uppercase tracking-tight ${dynamicTextClassName}`}
+          className={`opacity-0 pointer-events-none select-none invisible uppercase ${dynamicTextClassName}`}
           aria-hidden="true"
         >
           {longestWord}
@@ -153,7 +152,7 @@ export default function RotatingHeadline({
             <span
               className={`inline-block ${gradientClassName} ${
                 isGradient ? 'bg-clip-text text-transparent' : ''
-              } uppercase tracking-tight ${dynamicTextClassName}`}
+              } uppercase ${dynamicTextClassName}`}
               style={
                 isGradient
                   ? {

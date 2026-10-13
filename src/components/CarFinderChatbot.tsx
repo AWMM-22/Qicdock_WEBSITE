@@ -598,12 +598,12 @@ export default function CarFinderChatbot() {
 
   return (
     <>
-      {/* Floating Trigger Button (Positioned down near bottom edge initially on mobile so it doesn't overlap Explore Categories, and moves up smoothly above BottomNav when user scrolls) */}
+      {/* Floating Trigger Button: appears only when bottom bar appears (isBottomNavActive) or when opened, hidden at start */}
       <div 
-        className={`fixed right-3 sm:right-6 z-40 md:z-50 pointer-events-none transition-all duration-300 ease-out ${
-          isBottomNavActive 
-            ? 'bottom-[76px] sm:bottom-[84px] md:bottom-6' 
-            : 'bottom-3 sm:bottom-4 md:bottom-6'
+        className={`fixed right-3 sm:right-6 z-40 md:z-50 transition-all duration-300 ease-out ${
+          isBottomNavActive || isOpen
+            ? 'opacity-100 translate-y-0 pointer-events-auto bottom-[76px] sm:bottom-[84px] md:bottom-6' 
+            : 'opacity-0 translate-y-8 pointer-events-none bottom-3 sm:bottom-4 md:bottom-6'
         }`}
       >
         <button
