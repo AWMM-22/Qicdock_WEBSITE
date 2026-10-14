@@ -58,7 +58,7 @@ export const SEARCH_CATALOG: SearchItem[] = [
   },
   {
     id: 'combo-home-office',
-    name: 'Home & Office Workstation Combo',
+    name: '2-in-1 Home and Office Combo',
     category: 'Combos & Bundles',
     type: 'Combo',
     description: 'Workstation wireless charging package with weighted CNC aluminum table stand and damage-free magnetic wall base.',
@@ -67,7 +67,7 @@ export const SEARCH_CATALOG: SearchItem[] = [
     savings: 'Save ₹450',
     image: tableStandImg,
     link: '/category/home-and-office-combo-25W-wireless-charger',
-    tags: ['workstation', 'desk', 'office', 'table stand', 'wall mount', 'bedside', 'nightstand'],
+    tags: ['2-in-1 home and office combo', 'home & office combo', 'workstation', 'desk', 'office', 'table stand', 'wall mount', 'bedside', 'nightstand'],
     compatibility: ['Desk', 'Wall', 'Home Office', 'Workstation', 'Nightstand']
   },
   {

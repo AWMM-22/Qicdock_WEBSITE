@@ -237,14 +237,14 @@ const WHATS_IN_THE_BOX = [
   '1x User Manual'
 ];
 
-// FAQ matching the Home & Office Combo 25W Wireless Charging Ecosystem
+// FAQ matching the 2-in-1 Home and Office Combo 25W Wireless Charging Ecosystem
 const FAQ_ITEMS = [
   {
-    q: 'What is the Home & Office Combo – 25W Wireless Charger?',
-    a: 'The QICDOCK Home & Office Combo features a 25W Magnetic Wireless Charger along with two practical mounting stands (Wall Stand and Table Stand). It gives you seamless flexibility to charge at your desk, bedside table, or wall with a neat, clutter-free setup.'
+    q: 'What is the 2-in-1 Home and Office Combo – 25W Wireless Charger?',
+    a: 'The QICDOCK 2-in-1 Home and Office Combo features a 25W Magnetic Wireless Charger along with two practical mounting stands (Wall Stand and Table Stand). It gives you seamless flexibility to charge at your desk, bedside table, or wall with a neat, clutter-free setup.'
   },
   {
-    q: 'What comes in the box with the Home & Office Combo?',
+    q: 'What comes in the box with the 2-in-1 Home and Office Combo?',
     a: 'The package contains: (1) 25W Wireless Charging Pad, (2) Wall Stand Mount, (3) Table Stand Mount, (4) USB Type-C Cable, and (5) User Manual.'
   },
   {
@@ -300,10 +300,10 @@ export default function HomeOfficeCombo() {
 
   // Top Carousel items including the same video as slide 0
   const topCarouselItems: TopCarouselItem[] = useMemo(() => [
-    { type: 'video', src: videoUrl, alt: 'QICDOCK Home & Office Combo Video' },
-    { type: 'image', src: homeOffice1, alt: 'Home & Office Combo View 1' },
-    { type: 'image', src: homeOffice2, alt: 'Home & Office Combo View 2' },
-    { type: 'image', src: homeOffice3, alt: 'Home & Office Combo View 3' }
+    { type: 'video', src: videoUrl, alt: 'QICDOCK 2-in-1 Home and Office Combo Video' },
+    { type: 'image', src: homeOffice1, alt: '2-in-1 Home and Office Combo View 1' },
+    { type: 'image', src: homeOffice2, alt: '2-in-1 Home and Office Combo View 2' },
+    { type: 'image', src: homeOffice3, alt: '2-in-1 Home and Office Combo View 3' }
   ], [videoUrl]);
 
   // State & touch handlers for Top Image Carousel
@@ -462,7 +462,7 @@ export default function HomeOfficeCombo() {
 
     addToCart({
       id: `home-office-combo-${selectedModuleIds.sort().join('-')}`,
-      name: `Home & Office Combo – 25W Wireless Charger | Charging Pad + 2 Stands`,
+      name: `2-in-1 Home and Office Combo – 25W Wireless Charger | Charging Pad + 2 Stands`,
       price: totalPrice,
       originalPrice: totalMrp,
       image: homeOffice1,
@@ -481,7 +481,7 @@ export default function HomeOfficeCombo() {
       {addedToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:top-6 md:right-6 z-50 bg-[#0A1E3F] text-[#F4F0E6] px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 animate-fade-in text-sm font-semibold">
           <Check className="w-4 h-4 text-[#F4F0E6]" />
-          <span>Added Home & Office Combo to your bag!</span>
+          <span>Added 2-in-1 Home and Office Combo to your bag!</span>
         </div>
       )}
 
@@ -503,7 +503,7 @@ export default function HomeOfficeCombo() {
             <span>/</span>
             <span onClick={() => navigate('/category')} className="hover:underline cursor-pointer">Category</span>
             <span>/</span>
-            <span className="text-[#0A1E3F] font-semibold">Home & Office Combo</span>
+            <span className="text-[#0A1E3F] font-semibold">2-in-1 Home and Office Combo</span>
           </div>
 
           {/* Product Image Stage Carousel (Includes all_in_1combo, Matte Black Hook, Minimalist Wall-Mount, combo image 1) */}
@@ -543,7 +543,7 @@ export default function HomeOfficeCombo() {
                           <Play className="w-6 h-6 fill-white text-white translate-x-0.5" />
                         </div>
                         <h4 className="text-xs sm:text-sm font-bold text-white tracking-wider uppercase mt-1">
-                          Home & Office Combo in Action
+                          2-in-1 Home and Office Combo in Action
                         </h4>
                         <span className="text-[10px] sm:text-[11px] text-gray-300 max-w-xs mt-0.5">
                           Place video at <code className="bg-white/10 text-[#F4F0E6] px-1 py-0.5 rounded font-mono text-[10px]">public/videos/home-office-video.mp4</code>
@@ -621,7 +621,7 @@ export default function HomeOfficeCombo() {
             {/* Header: Title & Pricing */}
             <div className="border-b border-[#0A1E3F]/15 pb-2 sm:pb-3">
               <h1 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1">
-                Home & Office Combo – 25W Wireless Charger | Charging Pad + 2 Stands
+                2-in-1 Home and Office Combo – 25W Wireless Charger | Charging Pad + 2 Stands
               </h1>
               
               {/* Pricing Row */}
@@ -671,10 +671,10 @@ export default function HomeOfficeCombo() {
                   return (
                     <div
                       key={mod.id}
-                      className={`w-full p-2.5 sm:p-3 rounded-lg transition-all bg-[#FAF7F2] shadow-2xs flex items-center gap-2.5 sm:gap-3 ${
+                      className={`w-full p-2.5 sm:p-3 rounded-lg transition-all bg-[#FAF7F2] shadow-2xs flex items-center gap-2.5 sm:gap-3 border-2 border-[#0A1E3F] ${
                         isSelected 
-                          ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
-                          : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
+                          ? 'bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
+                          : 'hover:bg-[#0A1E3F]/5'
                       }`}
                     >
                       {/* Left Thumbnail Box */}
@@ -863,7 +863,7 @@ export default function HomeOfficeCombo() {
                     <Video className="w-7 h-7" />
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-white tracking-wide">
-                    Home & Office Combo – 25W Fast Wireless Charger in Action
+                    2-in-1 Home and Office Combo – 25W Fast Wireless Charger in Action
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-300 max-w-md mx-auto leading-relaxed">
                     Place your video file in the codebase at:{' '}
@@ -889,7 +889,7 @@ export default function HomeOfficeCombo() {
             <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-4 sm:p-5 my-4 shadow-2xs">
               <div className="space-y-1.5 text-left">
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-[#0A1E3F] tracking-tight leading-snug my-0">
-                  QICDOCK Home & Office Combo – A Better Way to Charge, Wherever You Are
+                  QICDOCK 2-in-1 Home and Office Combo – A Better Way to Charge, Wherever You Are
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed my-0">
                   Why limit charging to one spot? With QICDOCK's 25W Wireless Charging Pad and two versatile stands, keep your phone within reach wherever you need it. Enjoy a cleaner workspace, effortless magnetic charging, and a setup that fits your everyday routine.
@@ -901,7 +901,7 @@ export default function HomeOfficeCombo() {
             <div className="w-screen relative left-1/2 -translate-x-1/2 m-0 p-0 overflow-hidden select-none bg-black">
               <img
                 src={homeOffice3}
-                alt="Home & Office Combo Overview"
+                alt="2-in-1 Home and Office Combo Overview"
                 className="w-full h-auto object-cover"
                 loading="lazy"
               />
@@ -970,7 +970,7 @@ export default function HomeOfficeCombo() {
               </div>
 
               {/* Single div container holding all 3 features in a row */}
-              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+              <div className="bg-[#FAF7F2] border-2 border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
                 <div className="px-2 sm:px-3 space-y-1 first:pl-0">
                   <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
                     <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1071,7 +1071,7 @@ export default function HomeOfficeCombo() {
               </div>
 
               {/* Single div container holding all 3 features in a row */}
-              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+              <div className="bg-[#FAF7F2] border-2 border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
                 <div className="px-2 sm:px-3 space-y-1 first:pl-0">
                   <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
                     <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

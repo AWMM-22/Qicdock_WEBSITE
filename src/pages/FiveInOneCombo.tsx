@@ -80,8 +80,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Console Fit',
     imgThumb: dzireSwiftPng,
     plateImg: dzireSwiftPng,
-    price: 2335,
-    mrp: 3007
+    price: 2634,
+    mrp: 3455
   },
   {
     id: 'fronx',
@@ -91,8 +91,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   },
   {
     id: 'baleno',
@@ -102,8 +102,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   },
   {
     id: 'swift',
@@ -113,8 +113,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   },
   {
     id: 'dzire',
@@ -124,8 +124,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   },
   {
     id: 'ertiga',
@@ -135,8 +135,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Cup-Holder Slot',
     imgThumb: ertigaImg,
     plateImg: ertigaImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   },
   {
     id: 'taisor',
@@ -146,8 +146,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   },
   {
     id: 'glanza',
@@ -157,8 +157,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   },
   {
     id: '3xo',
@@ -168,8 +168,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'XUV Tray Fit',
     imgThumb: xuv3xoImg,
     plateImg: xuv3xoImg,
-    price: 2571,
-    mrp: 3255
+    price: 2870,
+    mrp: 3703
   }
 ];
 
@@ -330,8 +330,8 @@ export default function FiveInOneCombo() {
   // State: selected car (defaults to Universal)
   const [selectedCarId, setSelectedCarId] = useState<string>('universal');
 
-  // State: selected modules (default: all 3 modules selected)
-  const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>(['vent', 'rear', 'tray']);
+  // State: selected modules (default: all 5 modules selected in 5-in-1 combo)
+  const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>(['vent', 'rear', 'tray', 'wall', 'table']);
 
   // State: "See it in action" toggle
   const [seeInAction, setSeeInAction] = useState<boolean>(false);
@@ -820,18 +820,23 @@ export default function FiveInOneCombo() {
               <div className="flex flex-col space-y-2.5 sm:space-y-3 w-full">
                 {MODULE_OPTIONS.map(mod => {
                   const isSelected = selectedModuleIds.includes(mod.id);
+                  const isWallOrTable = mod.id === 'wall' || mod.id === 'table';
                   const moduleDesc = 
                     mod.id === 'vent' ? 'Keep your phone easily visible and within reach at the front of the car. The vent-mounted design makes it convenient for everyday driving and navigation.' :
                     mod.id === 'rear' ? 'Give rear passengers their own convenient charging position, keeping a phone accessible and charged during longer drives and road trips.' :
-                    'Designed to fit a wide range of car centre consoles with easy one-hand operation. Use it docked or simply pull up and slide right to undock the charger for handheld use.';
+                    mod.id === 'tray' ? 'Designed to fit a wide range of car centre consoles with easy one-hand operation. Use it docked or simply pull up and slide right to undock the charger for handheld use.' :
+                    mod.id === 'wall' ? 'Keep your phone securely mounted on the wall while charging, creating a dedicated charging spot without occupying desk or table space.' :
+                    'Place on your desk, bedside table or workspace for a convenient upright charging setup that keeps your phone visible and accessible.';
 
                   return (
                     <div
                       key={mod.id}
                       className={`w-full p-2.5 sm:p-3 rounded-lg transition-all bg-[#FAF7F2] shadow-2xs flex items-center gap-2.5 sm:gap-3 ${
-                        isSelected 
-                          ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
-                          : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
+                        isWallOrTable
+                          ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]'
+                          : isSelected 
+                            ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
+                            : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
                       }`}
                     >
                       {/* Left Thumbnail Box */}
@@ -1395,18 +1400,41 @@ export default function FiveInOneCombo() {
                   </div>
                 )}
               </div>
-              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5 gap-2">
-                <div className="px-2 sm:px-3 space-y-1">
-                   <h3 className="text-xs font-bold text-[#0A1E3F]">Space-Saving Design</h3>
-                   <p className="text-[10px] text-[#0A1E3F]/75">Free up your desk and bedside table by keeping your phone neatly mounted on the wall.</p>
+              <div className="bg-[#FAF7F2] border-2 border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+                <div className="px-2 sm:px-3 space-y-1 first:pl-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Space-Saving Design
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Free up your desk and bedside table by keeping your phone neatly mounted on the wall.
+                  </p>
                 </div>
+
                 <div className="px-2 sm:px-3 space-y-1">
-                   <h3 className="text-xs font-bold text-[#0A1E3F]">Easy Phone Access</h3>
-                   <p className="text-[10px] text-[#0A1E3F]/75">Keep your phone visible and within reach for notifications, calls, and everyday use.</p>
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Easy Phone Access
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Keep your phone visible and within reach for notifications, calls, and everyday use.
+                  </p>
                 </div>
-                <div className="px-2 sm:px-3 space-y-1">
-                   <h3 className="text-xs font-bold text-[#0A1E3F]">25W Wireless Charging</h3>
-                   <p className="text-[10px] text-[#0A1E3F]/75">Works with QICDOCK's 25W magnetic wireless charging pad for easy charging with compatible iPhones.</p>
+
+                <div className="px-2 sm:px-3 space-y-1 last:pr-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    25W Wireless Charging
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Works with QICDOCK's 25W magnetic wireless charging pad for easy charging with compatible iPhones.
+                  </p>
                 </div>
               </div>
             </section>
@@ -1457,18 +1485,41 @@ export default function FiveInOneCombo() {
                   </div>
                 )}
               </div>
-              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5 gap-2">
-                <div className="px-2 sm:px-3 space-y-1">
-                   <h3 className="text-xs font-bold text-[#0A1E3F]">Upright Viewing</h3>
-                   <p className="text-[10px] text-[#0A1E3F]/75">Keeps your phone at a comfortable angle for checking notifications, calls, and everyday use.</p>
+              <div className="bg-[#FAF7F2] border-2 border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+                <div className="px-2 sm:px-3 space-y-1 first:pl-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Upright Viewing
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Keeps your phone at a comfortable angle for checking notifications, calls, and everyday use.
+                  </p>
                 </div>
+
                 <div className="px-2 sm:px-3 space-y-1">
-                   <h3 className="text-xs font-bold text-[#0A1E3F]">Desk-Friendly Design</h3>
-                   <p className="text-[10px] text-[#0A1E3F]/75">A compact setup that fits neatly into your workspace while keeping your desk organised.</p>
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Desk-Friendly Design
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    A compact setup that fits neatly into your workspace while keeping your desk organised.
+                  </p>
                 </div>
-                <div className="px-2 sm:px-3 space-y-1">
-                   <h3 className="text-xs font-bold text-[#0A1E3F]">Hands-Free Accessibility</h3>
-                   <p className="text-[10px] text-[#0A1E3F]/75">Stay focused on your work while keeping your phone securely positioned and easy to view without constantly picking it up.</p>
+
+                <div className="px-2 sm:px-3 space-y-1 last:pr-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Hands-Free Accessibility
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Stay focused on your work while keeping your phone securely positioned and easy to view without constantly picking it up.
+                  </p>
                 </div>
               </div>
             </section>

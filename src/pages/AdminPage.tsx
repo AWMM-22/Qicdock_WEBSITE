@@ -7,7 +7,7 @@ const ALL_PRODUCTS = [
   // Combos
   { id: 'ultimate-kit', name: 'Ultimate All-in-One Kit', category: 'Combos' },
   { id: 'car-combo', name: 'Car Essentials Combo', category: 'Combos' },
-  { id: 'home-office-combo', name: 'Home & Office Combo', category: 'Combos' },
+  { id: 'home-office-combo', name: '2-in-1 Home and Office Combo', category: 'Combos' },
   
   // Individual Chargers / Single Setups
   { id: 'core-charger', name: 'Magnetic Core Charger', category: 'Individual Chargers' },

@@ -17,6 +17,7 @@ import m3Webp from '../assets/images/m3.webp';
 import leftCarMountImg from '../assets/images/left_car_mount_1788721155876.webp';
 import rightCarMountImg from '../assets/images/right_car_mount_1788721169113.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
+import homeOfficeImg from '../assets/images/homeoffice1.jpeg';
 import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import swiftDzireImg from '../assets/images/Dzire and Swift.webp';
@@ -58,8 +59,8 @@ export default function HomePage() {
     {
       id: '2-in-1',
       line1: '2-IN-1',
-      line2: 'CAR COMBO',
-      img: tableStandImg,
+      line2: 'HOME & OFFICE',
+      img: homeOfficeImg,
       path: '/category/home-and-office-combo-25W-wireless-charger'
     },
     {
@@ -95,9 +96,8 @@ export default function HomePage() {
   const categoryTabs = [
     { id: '5-in-1-combo', name: '5-in-1 Car Combo', path: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands' },
     { id: 'car-combo', name: '3-in-1 Car Combo', path: '/category/3-in-1-car-combo-25W-wireless-charger' },
-    { id: 'home-office', name: 'Home & Office Combo', path: '/category/home-and-office-combo-25W-wireless-charger' },
-    { id: 'vehicle-specific', name: 'Vehicle Specific Docks', path: '/category/vehicle-specific' },
-    { id: 'all-in-one', name: 'All In One Combo', path: '/category/all-in-one' },
+    { id: 'home-office', name: '2-in-1 Home and Office Combo', path: '/category/home-and-office-combo-25W-wireless-charger' },
+    { id: 'vehicle-specific', name: 'Car Specific Dock', path: '/category/vehicle-specific' },
   ];
 
   const categoryProductsMap: Record<string, CategoryItem[]> = {
@@ -214,77 +214,39 @@ export default function HomePage() {
     'home-office': [
       {
         id: 'ho-combo',
-        title: 'Home and Office Combo 25V Wireless Charger Charging Pad + 2 Stand',
+        title: '2-in-1 Home and Office Combo 25 Watt Wireless Charging Pad + 3 Stands',
         tag: 'Workstation Pack',
-        desc: 'Home and Office Combo 25V Wireless Charger Charging Pad + 2 Stand',
+        desc: '',
         price: '₹2,335',
         originalPrice: '₹3,007',
         badge: '22% off',
-        img: tableStandImg,
-        link: '/category/home-and-office-combo',
+        img: homeOfficeImg,
+        link: '/category/home-and-office-combo-25W-wireless-charger',
         cta: 'Go to page'
-      }
-    ],
-    'all-in-one': [
-      {
-        id: 'ultimate-kit',
-        title: 'Ultimate All-in-One Kit',
-        tag: 'Flagship Bundle',
-        desc: '1x 25W Qi2 Core Charger + 5 Mounts for Car, Desk & Bedside.',
-        price: 'From ₹2,594',
-        originalPrice: '₹3,694',
-        badge: 'Save ₹1,100',
-        img: combinedImg,
-        link: '/category/all-in-one',
-        cta: 'Get Ultimate Kit'
-      },
-      {
-        id: 'dual-charger-pack',
-        title: 'Dual Charger Mega Pack',
-        tag: 'Mega Bundle',
-        desc: '2x 25W Qi2 Core Chargers + All 5 Universal Mount Bases.',
-        price: 'From ₹4,293',
-        originalPrice: '₹5,693',
-        badge: 'Save ₹1,400',
-        img: combinedImg,
-        link: '/category/all-in-one',
-        cta: 'Get Mega Bundle'
-      },
-      {
-        id: 'travel-ecosystem',
-        title: 'Complete Modular Travel Kit',
-        tag: 'Travel Pack',
-        desc: 'Seamless wireless transition between vehicle cockpit, office desk and hotel room.',
-        price: 'From ₹2,899',
-        originalPrice: '₹3,999',
-        badge: 'Save ₹1,100',
-        img: centerMountImg,
-        link: '/category/all-in-one',
-        cta: 'Explore Kit'
       }
     ],
     'car-combo': [
       {
         id: 'car-combo-3in1',
-        title: 'Three-in-One Car Combo 25V Wireless Charger Charging Pad + 3 Stands',
+        title: '3-in-1 Car Combo 25 Watt Wireless Charging Pad + 3 Stands',
         tag: 'Cockpit Ready',
-        desc: 'Three-in-One Car Combo 25V Wireless Charger Charging Pad + 3 Stands',
+        desc: '',
         price: '₹2,335',
         originalPrice: '₹3,007',
         badge: '22% off',
         img: combinedImg,
-        link: '/category/three-in-one-car-combo',
+        link: '/category/3-in-1-car-combo-25W-wireless-charger',
         cta: 'Go to page'
       }
     ],
     '5-in-1-combo': [
       {
         id: 'car-combo-5in1',
-        title: '5-in-1 Car Combo',
+        title: '5-in-1 Car Combo 25 Watt Wireless Charging Pad + 4 Stands',
         tag: 'New Arrival',
-        desc: '5-in-1 Car Combo with 4 stands',
-        price: '₹2,599',
-        originalPrice: '₹3,599',
+        desc: '',
+        price: '₹2,634',
+        originalPrice: '₹3,455',
         badge: 'New',
         img: combinedImg,
         link: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands',
@@ -300,7 +262,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <main className="relative flex flex-col justify-between items-center overflow-hidden min-h-screen pt-3 pb-6 sm:pt-6 sm:pb-8 md:pt-8 md:pb-10">
+      <main className="relative flex flex-col items-center overflow-hidden pt-2 pb-5 sm:pt-4 sm:pb-6 md:pt-5 md:pb-7">
         
         {/* Abstract Background Curves */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-[0.04]">
@@ -321,7 +283,7 @@ export default function HomePage() {
         <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 flex flex-col items-center justify-center text-center">
           
           {/* Centered Headline in 1 line with dynamic rotating words - positioned more upward */}
-          <div className="flex flex-col items-center justify-center text-center w-full -mt-2 sm:-mt-4 md:-mt-6 mb-3 sm:mb-5 md:mb-6 px-2 z-20">
+          <div className="flex flex-col items-center justify-center text-center w-full -mt-1 sm:-mt-2 md:-mt-3 mb-2 sm:mb-3 md:mb-4 px-2 z-20">
             <RotatingHeadline
               layout="inline"
               align="center"
@@ -334,7 +296,7 @@ export default function HomePage() {
           </div>
 
           {/* Hero Section Main Image */}
-          <div className="w-full max-w-[760px] mx-auto relative z-30 mt-1 mb-3">
+          <div className="w-full max-w-[760px] mx-auto relative z-30 mt-0.5 mb-2 sm:mb-3">
             <Link
               to={currentHeroTab.path}
               className="relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[2.1/2.6] sm:aspect-[2.1/2] p-0 m-0 block cursor-pointer"
@@ -352,16 +314,16 @@ export default function HomePage() {
           </div>
 
           {/* Hero Section Action Bar */}
-          <div className="flex flex-col items-center justify-center text-center mt-1 mb-2 z-30 w-full max-w-[760px] px-4 gap-2.5">
+          <div className="flex flex-col items-center justify-center text-center mt-1 mb-1 z-30 w-full max-w-[760px] px-4 gap-2">
             <div className="flex w-full gap-2">
               <button 
                 onClick={() => navigate(currentHeroTab.path)}
-                className="flex-1 bg-[#0A1E3F] text-[#FAF7F0] font-bold text-sm sm:text-base uppercase tracking-wider px-4 py-3.5 rounded-md flex items-center justify-center cursor-pointer hover:bg-[#152B52] transition font-['Anton'] shadow-md"
+                className="flex-1 bg-[#0A1E3F] text-[#FAF7F0] font-bold text-sm sm:text-base uppercase tracking-wider px-4 py-3 sm:py-3.5 rounded-md flex items-center justify-center cursor-pointer hover:bg-[#152B52] transition font-['Anton'] shadow-md"
               >
                 KNOW MORE
               </button>
             </div>
-            <div className="w-full bg-[#EBE5D9] rounded-md p-2 grid grid-cols-4 gap-2 text-[#0A1E3F] font-bold uppercase tracking-wider border-2 border-[#0A1E3F]">
+            <div className="w-full bg-[#EBE5D9] rounded-md p-1.5 sm:p-2 grid grid-cols-4 gap-1.5 sm:gap-2 text-[#0A1E3F] font-bold uppercase tracking-wider border-2 border-[#0A1E3F]">
               {HERO_TABS.map((tab) => {
                 const isActive = activeHeroTabId === tab.id;
                 return (
@@ -369,7 +331,7 @@ export default function HomePage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveHeroTabId(tab.id)}
-                    className={`py-2.5 sm:py-3 px-1 sm:px-2 rounded-md font-['Anton'] cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center text-center w-full ${
+                    className={`py-2 sm:py-2.5 px-1 sm:px-2 rounded-md font-['Anton'] cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center text-center w-full ${
                       isActive 
                         ? 'bg-[#0A1E3F] text-[#FAF7F0] shadow-sm' 
                         : 'bg-transparent text-[#0A1E3F] hover:bg-[#0A1E3F]/10 opacity-90 hover:opacity-100'
@@ -386,12 +348,12 @@ export default function HomePage() {
         </div>
       </main>
 
-      {/* Shop By Categories Section with halved top padding */}
-      <section className="bg-[#EBE5D9] w-full pt-8 sm:pt-10 md:pt-12 pb-16 md:pb-24 border-t border-[#0A1E3F]/20 relative overflow-hidden">
+      {/* Shop By Categories Section with optimized spacing */}
+      <section className="bg-[#EBE5D9] w-full pt-6 sm:pt-8 md:pt-9 pb-8 sm:pb-10 md:pb-12 border-t border-[#0A1E3F]/20 relative overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 md:px-10">
           {/* Header */}
-          <div className="text-center space-y-3 mb-10 md:mb-14 flex flex-col items-center">
-            <h2 className="text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase mt-2">
+          <div className="text-center space-y-1.5 sm:space-y-2 mb-5 sm:mb-6 md:mb-7 flex flex-col items-center">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase mt-1">
               Shop By <span className="text-[#0A1E3F] relative inline-block">
                 Categories
                 <span className="absolute -bottom-1 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#0A1E3F]/40 to-transparent" />
@@ -403,7 +365,7 @@ export default function HomePage() {
           </div>
 
           {/* Six Horizontal Category Accordion List */}
-          <div className="flex flex-col gap-4 max-w-5xl mx-auto">
+          <div className="flex flex-col gap-2.5 sm:gap-3 max-w-5xl mx-auto">
             {categoryTabs.map((tab) => {
               const isOpen = openCategoryId === tab.id;
               const products = categoryProductsMap[tab.id] || [];
@@ -418,32 +380,25 @@ export default function HomePage() {
                   <button
                     onClick={() => toggleCategory(tab.id)}
                     aria-expanded={isOpen}
-                    className={`w-full flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 rounded-none border-2 transition-all duration-300 text-left group cursor-pointer shadow-sm ${
+                    className={`w-full flex items-center justify-between px-6 sm:px-9 py-5 sm:py-6 md:py-7 rounded-none border-2 transition-all duration-300 text-left group cursor-pointer shadow-sm ${
                       isOpen
                         ? 'bg-[#0A1E3F] text-[#FAF7F0] border-[#0A1E3F] shadow-[0_8px_25px_rgba(10,30,63,0.25)]'
                         : 'bg-[#FAF7F0] text-[#0A1E3F] border-[#D6CDB8] hover:border-[#0A1E3F] hover:bg-[#FAF7F0]'
                     }`}
                   >
                     <div className="flex items-center gap-2 sm:gap-4 flex-nowrap shrink-0 min-w-0">
-                      <span className="font-['Anton'] font-bold text-sm sm:text-lg md:text-xl uppercase tracking-wider whitespace-nowrap">
+                      <span className="font-['Anton'] font-bold text-base sm:text-xl md:text-2xl uppercase tracking-wider whitespace-nowrap">
                         {tab.name}
-                      </span>
-                      <span className={`text-[9px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-none uppercase tracking-wider whitespace-nowrap shrink-0 ${
-                        isOpen 
-                          ? 'bg-[#FAF7F0]/15 text-[#FAF7F0] border border-[#FAF7F0]/30' 
-                          : 'bg-[#0A1E3F]/10 text-[#0A1E3F] border border-[#0A1E3F]/15'
-                      }`}>
-                        {products.length} Items
                       </span>
                     </div>
 
                     {/* Right Side Arrow Button - Rotates Down when Open, Right when Closed */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline opacity-80">
+                      <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline opacity-80">
                         {isOpen ? 'Close' : 'View Docks'}
                       </span>
                       <span
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 border transition-transform duration-300 ease-in-out ${
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 border transition-transform duration-300 ease-in-out ${
                           isOpen
                             ? 'bg-[#FAF7F0] text-[#0A1E3F] border-[#FAF7F0] shadow-sm rotate-90'
                             : 'bg-[#0A1E3F]/10 text-[#0A1E3F] border-[#0A1E3F]/20 group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] group-hover:border-[#0A1E3F] rotate-0 group-hover:translate-x-0.5'
@@ -456,61 +411,100 @@ export default function HomePage() {
 
                   {/* Horizontal Animation Drawer - Appears Directly Below the Clicked Button */}
                   {isOpen && (
-                    <div className="bg-[#FAF7F0] border-2 border-t-0 border-[#0A1E3F] p-4 sm:p-6 shadow-xl animate-drawer-expand origin-top">
+                    <div className="bg-[#FAF7F0] border-2 border-t-0 border-[#0A1E3F] p-5 sm:p-8 shadow-xl animate-drawer-expand origin-top">
                       {/* Control Bar inside Drawer */}
-                      <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-[#E2DAC8]">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0A1E3F]">
-                          <span className="w-2 h-2 rounded-full bg-[#0A1E3F] animate-pulse" />
+                      <div className="flex items-center justify-between gap-3 mb-6 pb-3.5 border-b border-[#E2DAC8]">
+                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F]">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#0A1E3F] animate-pulse" />
                           <span>{tab.name} Catalog</span>
                         </div>
 
-                        {/* Drawer Carousel Controls */}
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => togglePlay(tab.id)}
-                            className="p-1.5 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
-                            title={isPlaying ? "Pause Motion" : "Play Motion"}
-                            aria-label={isPlaying ? "Pause Motion" : "Play Motion"}
-                          >
-                            {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-                          </button>
+                        {/* Drawer Carousel Controls (only if multiple items) */}
+                        {products.length > 1 && (
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              onClick={() => togglePlay(tab.id)}
+                              className="p-2 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
+                              title={isPlaying ? "Pause Motion" : "Play Motion"}
+                              aria-label={isPlaying ? "Pause Motion" : "Play Motion"}
+                            >
+                              {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+                            </button>
 
-                          <button
-                            onClick={() => handleScrollDrawer(tab.id, 'left')}
-                            className="p-1.5 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
-                            title="Scroll Left"
-                            aria-label="Scroll Left"
-                          >
-                            <ChevronLeft className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleScrollDrawer(tab.id, 'right')}
-                            className="p-1.5 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
-                            title="Scroll Right"
-                            aria-label="Scroll Right"
-                          >
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                            <button
+                              onClick={() => handleScrollDrawer(tab.id, 'left')}
+                              className="p-2 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
+                              title="Scroll Left"
+                              aria-label="Scroll Left"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleScrollDrawer(tab.id, 'right')}
+                              className="p-2 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
+                              title="Scroll Right"
+                              aria-label="Scroll Right"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       {/* Horizontal Moving Marquee Track for This Category */}
                       <div className="relative w-full overflow-hidden">
                         {products.length === 1 ? (
-                          <div className="py-3 px-1 sm:px-2">
+                          <div className="py-4 px-1 sm:px-2 flex justify-center">
                              <Link
                                 to={products[0].link}
-                                className="w-full bg-[#F4F0E6] rounded-none p-4 md:p-5 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 group shadow-sm hover:shadow-[0_15px_35px_rgba(10,30,63,0.18)] border border-[#D6CDB8] hover:border-[#0A1E3F] block"
+                                className="w-full max-w-[480px] bg-[#F4F0E6] rounded-none p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 group shadow-sm hover:shadow-[0_15px_35px_rgba(10,30,63,0.18)] border border-[#D6CDB8] hover:border-[#0A1E3F] block min-h-[500px]"
                              >
-                                <h3 className="text-lg font-bold text-[#0A1E3F] mb-2">{products[0].title}</h3>
-                                <p className="text-sm text-[#1A2C4F] mb-4">{products[0].desc}</p>
-                                <div className="flex items-baseline justify-between mb-2">
-                                  <span className="text-xl font-['Anton'] text-[#0A1E3F]">{products[0].price}</span>
-                                  {products[0].originalPrice && <span className="text-gray-500 line-through text-xs">{products[0].originalPrice}</span>}
-                                  <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[9px] font-bold px-2 py-1 rounded-none uppercase tracking-wider">{products[0].badge}</span>
+                                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#0A1E3F] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+                                <div className="relative z-10 flex flex-col">
+                                  <div className="mb-4">
+                                    <span className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-none mb-2.5 inline-block bg-[#0A1E3F]/10 border border-[#0A1E3F]/20 text-[#0A1E3F]">
+                                      {products[0].tag}
+                                    </span>
+                                    <h3 className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] uppercase tracking-wide leading-tight group-hover:text-[#0A1E3F] transition-colors">
+                                      {products[0].title}
+                                    </h3>
+                                  </div>
+
+                                  {/* Product Image */}
+                                  <div className="w-full h-56 sm:h-64 bg-transparent rounded-none border border-[#E2DAC8] mb-4 flex items-center justify-center overflow-hidden p-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
+                                    <img 
+                                      src={products[0].img} 
+                                      alt={products[0].title} 
+                                      loading="lazy" 
+                                      decoding="async" 
+                                      className="w-full h-full object-cover rounded-none group-hover:scale-105 transition-transform duration-500" 
+                                    />
+                                  </div>
                                 </div>
-                                <div className="w-full bg-[#0A1E3F] text-[#FAF7F0] py-3 rounded-none font-bold uppercase tracking-wider text-xs flex items-center justify-center">
-                                  {products[0].cta}
+
+                                <div className="mt-auto pt-4 border-t border-[#E2DAC8] relative z-10">
+                                  <div className="flex items-baseline justify-between mb-3.5">
+                                    <div>
+                                      {products[0].originalPrice && (
+                                        <span className="text-gray-500 line-through text-xs sm:text-sm block font-medium">
+                                          {products[0].originalPrice}
+                                        </span>
+                                      )}
+                                      <span className="text-2xl sm:text-3xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">
+                                        {products[0].price}
+                                      </span>
+                                    </div>
+                                    <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[10px] sm:text-xs font-bold px-3 py-1 rounded-none uppercase tracking-wider">
+                                      {products[0].badge}
+                                    </span>
+                                  </div>
+                                  <div 
+                                    className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-3.5 rounded-none font-bold uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
+                                  >
+                                    <span>{products[0].cta}</span>
+                                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                  </div>
                                 </div>
                              </Link>
                           </div>
@@ -521,10 +515,10 @@ export default function HomePage() {
 
                             <div 
                               ref={(el) => (marqueeRefs.current[tab.id] = el)}
-                              className="overflow-x-auto no-scrollbar py-3 px-1 sm:px-2 cursor-grab active:cursor-grabbing snap-x snap-mandatory"
+                              className="overflow-x-auto no-scrollbar py-4 px-1 sm:px-2 cursor-grab active:cursor-grabbing snap-x snap-mandatory"
                             >
                               <div 
-                                className={`flex gap-3 sm:gap-5 w-max ${isPlaying ? 'animate-combo-marquee' : ''}`}
+                                className={`flex gap-4 sm:gap-6 w-max ${isPlaying ? 'animate-combo-marquee' : ''}`}
                                 onMouseEnter={() => {
                                   if (isPlaying) togglePlay(tab.id);
                                 }}
@@ -533,22 +527,22 @@ export default function HomePage() {
                                   <Link
                                     key={`${product.id}-${idx}`}
                                     to={product.link}
-                                    className="w-[74vw] max-w-[270px] sm:w-[285px] md:w-[305px] shrink-0 bg-[#F4F0E6] rounded-none p-4 md:p-5 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 group shadow-sm hover:shadow-[0_15px_35px_rgba(10,30,63,0.18)] border border-[#D6CDB8] hover:border-[#0A1E3F] block snap-start"
+                                    className="w-[78vw] max-w-[290px] sm:w-[310px] md:w-[330px] shrink-0 bg-[#F4F0E6] rounded-none p-5 md:p-6 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 group shadow-sm hover:shadow-[0_15px_35px_rgba(10,30,63,0.18)] border border-[#D6CDB8] hover:border-[#0A1E3F] block snap-start min-h-[460px] sm:min-h-[490px]"
                                   >
                                     <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#0A1E3F] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                                     <div className="relative z-10 flex flex-col">
-                                      <div className="mb-3">
-                                        <span className="text-[9px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-none mb-1.5 inline-block bg-[#0A1E3F]/10 border border-[#0A1E3F]/20 text-[#0A1E3F]">
+                                      <div className="mb-4">
+                                        <span className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-none mb-2 inline-block bg-[#0A1E3F]/10 border border-[#0A1E3F]/20 text-[#0A1E3F]">
                                           {product.tag}
                                         </span>
-                                        <h3 className="text-sm sm:text-base font-bold text-[#0A1E3F] leading-snug group-hover:text-[#0A1E3F] transition-colors line-clamp-2">
+                                        <h3 className="text-base sm:text-lg font-bold text-[#0A1E3F] leading-snug group-hover:text-[#0A1E3F] transition-colors line-clamp-2">
                                           {product.title}
                                         </h3>
-                                        <p className="text-[#1A2C4F] text-[11px] font-medium line-clamp-2 mt-1">{product.desc}</p>
+                                        <p className="text-[#1A2C4F] text-xs font-medium line-clamp-2 mt-1.5">{product.desc}</p>
                                       </div>
 
-                                      <div className="w-full h-44 bg-transparent rounded-none border border-[#E2DAC8] mb-3.5 flex items-center justify-center overflow-hidden p-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
+                                      <div className="w-full h-52 sm:h-56 bg-transparent rounded-none border border-[#E2DAC8] mb-4 flex items-center justify-center overflow-hidden p-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
                                         <img 
                                           src={product.img} 
                                           alt={product.title} 
@@ -559,20 +553,20 @@ export default function HomePage() {
                                       </div>
                                     </div>
 
-                                    <div className="mt-auto pt-3 border-t border-[#E2DAC8] relative z-10">
-                                      <div className="flex items-baseline justify-between mb-2.5">
+                                    <div className="mt-auto pt-4 border-t border-[#E2DAC8] relative z-10">
+                                      <div className="flex items-baseline justify-between mb-3">
                                         <div>
                                           {product.originalPrice && (
                                             <span className="text-gray-500 line-through text-xs block font-medium">{product.originalPrice}</span>
                                           )}
-                                          <span className="text-xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">{product.price}</span>
+                                          <span className="text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">{product.price}</span>
                                         </div>
-                                        <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[9px] font-bold px-2 py-1 rounded-none uppercase tracking-wider">
+                                        <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[10px] font-bold px-2.5 py-1 rounded-none uppercase tracking-wider">
                                           {product.badge}
                                         </span>
                                       </div>
                                       <div 
-                                        className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-2.5 rounded-none font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-1.5 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
+                                        className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-3 rounded-none font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-1.5 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
                                       >
                                         <span>{product.cta}</span>
                                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -604,10 +598,10 @@ export default function HomePage() {
           </div>
 
           {/* Master Categories Page Link */}
-          <div className="mt-12 text-center flex justify-center px-4 relative z-10">
+          <div className="mt-6 sm:mt-8 text-center flex justify-center px-4 relative z-10">
             <Link
               to="/category"
-              className="inline-flex items-center justify-center gap-3 bg-[#0A1E3F] hover:bg-[#152B52] active:scale-95 text-[#FAF7F0] font-bold text-xs sm:text-sm uppercase tracking-widest px-8 sm:px-10 py-4 rounded-none shadow-xl shadow-[#0A1E3F]/20 transition-all group"
+              className="inline-flex items-center justify-center gap-3 bg-[#0A1E3F] hover:bg-[#152B52] active:scale-95 text-[#FAF7F0] font-bold text-xs sm:text-sm uppercase tracking-widest px-8 sm:px-10 py-3.5 sm:py-4 rounded-none shadow-xl shadow-[#0A1E3F]/20 transition-all group"
             >
               <span>Find your Qicdock</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
@@ -617,16 +611,12 @@ export default function HomePage() {
       </section>
 
       {/* Vehicle Compatibility & Car Assistant Section */}
-      <section id="compatibility" className="bg-[#F4F0E6] w-full py-8 md:py-12 px-4 md:px-10">
+      <section id="compatibility" className="bg-[#F4F0E6] w-full py-5 sm:py-6 md:py-8 px-4 md:px-10">
         <div className="max-w-[1400px] mx-auto">
           {/* Interactive Assistant Launch Banner */}
-          <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-none p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
-            <div className="space-y-2 text-center md:text-left z-10">
-              <div className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-[11px] font-bold px-3 py-1 rounded-none uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                AI-Guided Model Matcher
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-['Anton'] text-[#0A1E3F] uppercase">
+          <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-none p-5 sm:p-6 md:p-7 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 shadow-xl relative overflow-hidden">
+            <div className="space-y-1.5 sm:space-y-2 text-center md:text-left z-10">
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-['Anton'] text-[#0A1E3F] uppercase">
                 Need help matching your Qicdock Wireless Dock?
               </h3>
               <p className="text-gray-600 text-xs sm:text-sm max-w-xl">
@@ -638,7 +628,7 @@ export default function HomePage() {
               onClick={() => {
                 window.dispatchEvent(new CustomEvent('openCarFinderChatbot'));
               }}
-              className="z-10 whitespace-nowrap bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-6 py-4 rounded-none text-xs sm:text-sm font-bold tracking-widest uppercase transition-all shadow-md flex items-center gap-2.5 cursor-pointer transform hover:scale-105"
+              className="z-10 whitespace-nowrap bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-6 py-3.5 sm:py-4 rounded-none text-xs sm:text-sm font-bold tracking-widest uppercase transition-all shadow-md flex items-center gap-2.5 cursor-pointer transform hover:scale-105"
             >
               <span>Launch Car Assistant</span>
             </button>
@@ -647,8 +637,8 @@ export default function HomePage() {
       </section>
 
       {/* About Us Highlight Section */}
-      <section className="bg-[#FAF7F0] w-full py-16 md:py-20 px-4 md:px-10 border-t border-[#0A1E3F]/20">
-        <div className="max-w-[1400px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 md:gap-12">
+      <section className="bg-[#FAF7F0] w-full py-7 sm:py-9 md:py-11 px-4 md:px-10 border-t border-[#0A1E3F]/20">
+        <div className="max-w-[1400px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-6 md:gap-8">
           <div className="space-y-4 max-w-2xl text-center lg:text-left">
             <span className="text-[#0A1E3F] text-xs font-bold tracking-[0.2em] uppercase bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 px-3.5 py-1.5 rounded-none inline-block">
               ABOUT QICDOCK
@@ -675,7 +665,7 @@ export default function HomePage() {
               </div>
               <div className="flex items-center gap-2 text-xs font-bold text-[#0A1E3F]">
                 <CheckCircle2 className="w-4 h-4 text-[#0A1E3F]" />
-                <span>1-Year Instant Replacement</span>
+                <span>6-Month Warranty</span>
               </div>
             </div>
           </div>
@@ -693,44 +683,44 @@ export default function HomePage() {
       </section>
 
       {/* Integrated Solutions Section (Clean, without side image) - Positioned below About QicDock */}
-      <section className="bg-[#F4F0E6] text-[#0A1E3F] w-full py-16 md:py-20 px-4 sm:px-6 lg:px-10 border-t border-[#0A1E3F]/15">
+      <section className="bg-[#F4F0E6] text-[#0A1E3F] w-full py-8 sm:py-10 md:py-12 px-4 sm:px-6 lg:px-10 border-t border-[#0A1E3F]/15">
         <div className="max-w-[1400px] mx-auto">
-          <div className="text-center space-y-3 mb-12 max-w-3xl mx-auto">
-            <h2 className="text-3xl md:text-5xl leading-tight font-['Anton'] tracking-tight text-[#0A1E3F] uppercase">
+          <div className="text-center space-y-2 mb-6 sm:mb-8 max-w-3xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl leading-tight font-['Anton'] tracking-tight text-[#0A1E3F] uppercase">
               Integrated Solutions for <span className="text-[#0A1E3F]">Every Space</span>
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {/* Feature 1 */}
-            <div className="space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
-              <div className="w-12 h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-2">
-                <Smartphone className="w-6 h-6 stroke-[2]" />
+            <div className="space-y-2.5 sm:space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-5 sm:p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-1.5 sm:mb-2">
+                <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
               </div>
-              <h3 className="text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Home + Office Versatility</h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
+              <h3 className="text-base sm:text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Home + Office Versatility</h3>
+              <p className="text-gray-600 leading-relaxed text-xs sm:text-sm">
                 Designed for both home and office setups. Switch QICDOCK between the wall mount and desk stand for convenient wireless charging wherever you work, relax or unwind.
               </p>
             </div>
 
             {/* Feature 2 */}
-            <div className="space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
-              <div className="w-12 h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-2">
-                <Car className="w-6 h-6 stroke-[2]" />
+            <div className="space-y-2.5 sm:space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-5 sm:p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-1.5 sm:mb-2">
+                <Car className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
               </div>
-              <h3 className="text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Seamless Automotive Fit</h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
+              <h3 className="text-base sm:text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Seamless Automotive Fit</h3>
+              <p className="text-gray-600 leading-relaxed text-xs sm:text-sm">
                 Take the same QICDOCK charger on the road. Switch between the AC vent, console dock and rear-seat mount for a setup that fits every journey.
               </p>
             </div>
 
             {/* Feature 3 */}
-            <div className="space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
-              <div className="w-12 h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-2">
-                <Zap className="w-6 h-6 stroke-[2]" />
+            <div className="space-y-2.5 sm:space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-5 sm:p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-1.5 sm:mb-2">
+                <Zap className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
               </div>
-              <h3 className="text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Smarter Thermal Design</h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
+              <h3 className="text-base sm:text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Smarter Thermal Design</h3>
+              <p className="text-gray-600 leading-relaxed text-xs sm:text-sm">
                 Designed for better heat management, QICDOCK places the PCB circuitry in the end connector rather than inside the main charging body, helping reduce heat around the charging pad during use.
               </p>
             </div>
@@ -739,14 +729,14 @@ export default function HomePage() {
       </section>
 
       {/* How It Works Section */}
-      <section className="bg-[#F4F0E6] w-full py-24 px-4 md:px-10 border-t border-[#111]">
+      <section className="bg-[#F4F0E6] w-full py-8 sm:py-10 md:py-12 px-4 md:px-10 border-t border-[#111]">
         <div className="max-w-[1400px] mx-auto">
           {/* Header */}
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
+          <div className="text-center space-y-2 mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
               How <span className="text-[#0A1E3F]">QICDOCK</span> Works
             </h2>
-            <p className="text-gray-600 text-sm md:text-base font-medium max-w-2xl mx-auto">
+            <p className="text-gray-600 text-xs sm:text-sm md:text-base font-medium max-w-2xl mx-auto">
               Four simple steps from selection to effortless daily wireless charging.
             </p>
           </div>
@@ -823,19 +813,19 @@ export default function HomePage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="bg-[#F4F0E6] w-full py-24 px-4 md:px-10 border-t border-[#111]">
+      <section className="bg-[#F4F0E6] w-full py-8 sm:py-10 md:py-12 px-4 md:px-10 border-t border-[#111]">
         <div className="max-w-[800px] mx-auto">
           {/* Header */}
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
+          <div className="text-center space-y-2 mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
               Got Questions? <span className="text-[#0A1E3F]">We Have Answers.</span>
             </h2>
-            <p className="text-gray-600 text-sm md:text-base font-medium max-w-2xl mx-auto">
+            <p className="text-gray-600 text-xs sm:text-sm md:text-base font-medium max-w-2xl mx-auto">
               Everything you need to know about compatibility, installation, and delivery.
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {[
               {
                 q: "Which cars are compatible with QICDOCK?",
@@ -859,13 +849,13 @@ export default function HomePage() {
               }
             ].map((faq, i) => (
               <details key={i} className="bg-[#FAF7F0] border-2 border-[#0A1E3F]/40 rounded-none group overflow-hidden transition-colors hover:border-[#0A1E3F] [&_summary::-webkit-details-marker]:hidden">
-                <summary className="p-6 flex justify-between items-center cursor-pointer list-none">
-                  <h3 className="text-[#0A1E3F] font-medium text-[15px] group-hover:text-[#0A1E3F] transition-colors pr-8">{faq.q}</h3>
+                <summary className="p-4 sm:p-6 flex justify-between items-center cursor-pointer list-none">
+                  <h3 className="text-[#0A1E3F] font-medium text-sm sm:text-[15px] group-hover:text-[#0A1E3F] transition-colors pr-6 sm:pr-8">{faq.q}</h3>
                   <div className="relative w-5 h-5 flex-shrink-0 flex items-center justify-center text-gray-600 group-hover:text-[#0A1E3F] transition-colors">
                     <Plus className="w-5 h-5 absolute transition-transform duration-300 group-open:rotate-45" />
                   </div>
                 </summary>
-                <div className="px-6 pb-6 text-gray-600 text-sm leading-relaxed border-t border-[#E2DAC8] pt-4 mt-2">
+                <div className="px-4 sm:px-6 pb-4 sm:pb-6 text-gray-600 text-xs sm:text-sm leading-relaxed border-t border-[#E2DAC8] pt-3 sm:pt-4 mt-2">
                   {faq.a}
                 </div>
               </details>
@@ -879,28 +869,28 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-luminosity"></div>
         <div className="absolute inset-0 bg-gradient-to-t from-[#F4F0E6] via-[#F4F0E6]/80 to-transparent"></div>
         
-        <div className="max-w-[1400px] mx-auto py-16 md:py-24 px-4 md:px-10 relative z-10">
+        <div className="max-w-[1400px] mx-auto py-8 sm:py-10 md:py-12 px-4 md:px-10 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <span className="text-[#0A1E3F] font-bold tracking-[0.2em] text-xs md:text-sm uppercase mb-4 block">
+            <span className="text-[#0A1E3F] font-bold tracking-[0.2em] text-xs md:text-sm uppercase mb-3 block">
               Automotive Interior
             </span>
-            <p className="text-gray-600 text-sm md:text-base mb-8 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-gray-600 text-xs sm:text-sm md:text-base mb-5 sm:mb-6 max-w-2xl mx-auto leading-relaxed">
               Find a charging solution engineered specifically around the way you drive. Zero messy cables, zero compromise.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <button 
                 onClick={() => {
                   window.dispatchEvent(new CustomEvent('openCarFinderChatbot'));
                 }}
-                className="bg-[#0A1E3F] text-[#F4F0E6] px-8 py-4 rounded-full font-bold uppercase tracking-widest text-[13px] hover:bg-[#152B52] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                className="bg-[#0A1E3F] text-[#F4F0E6] px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-bold uppercase tracking-widest text-xs sm:text-[13px] hover:bg-[#152B52] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg"
               >
                 FIND YOUR CAR
                 <ArrowRight className="w-4 h-4" />
               </button>
               <Link 
                 to="/category" 
-                className="bg-transparent border border-[#0A1E3F] text-[#0A1E3F] px-8 py-4 rounded-full font-bold uppercase tracking-widest text-[13px] hover:bg-[#152B52] hover:text-[#F4F0E6] transition-colors flex items-center justify-center gap-2"
+                className="bg-transparent border border-[#0A1E3F] text-[#0A1E3F] px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-bold uppercase tracking-widest text-xs sm:text-[13px] hover:bg-[#152B52] hover:text-[#F4F0E6] transition-colors flex items-center justify-center gap-2"
               >
                 SHOP UNIVERSAL
                 <ArrowRight className="w-4 h-4" />
@@ -910,27 +900,27 @@ export default function HomePage() {
         </div>
 
         {/* Badges strip */}
-        <div className="border-t border-b border-[#E2DAC8] bg-[#FAF7F0] py-6 relative z-10">
-          <div className="max-w-[1400px] mx-auto px-4 flex flex-col md:flex-row justify-center gap-8 md:gap-20">
+        <div className="border-t border-b border-[#E2DAC8] bg-[#FAF7F0] py-4 sm:py-5 relative z-10">
+          <div className="max-w-[1400px] mx-auto px-4 flex flex-col md:flex-row justify-center gap-6 md:gap-16">
             <div className="flex items-center gap-3 justify-center">
-              <Truck className="w-6 h-6 text-[#0A1E3F]" />
+              <Truck className="w-5 h-5 sm:w-6 sm:h-6 text-[#0A1E3F]" />
               <div className="text-left">
-                <p className="text-[#0A1E3F] font-bold text-sm">Free Express Shipping</p>
-                <p className="text-gray-600 text-xs">On all India orders above ₹999</p>
+                <p className="text-[#0A1E3F] font-bold text-xs sm:text-sm">Free Express Shipping</p>
+                <p className="text-gray-600 text-[11px] sm:text-xs">On all India orders above ₹999</p>
               </div>
             </div>
             <div className="flex items-center gap-3 justify-center">
-              <ShieldCheck className="w-6 h-6 text-[#0A1E3F]" />
+              <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[#0A1E3F]" />
               <div className="text-left">
-                <p className="text-[#0A1E3F] font-bold text-sm">1 Year Warranty</p>
-                <p className="text-gray-600 text-xs">Instant hardware replacement guarantee</p>
+                <p className="text-[#0A1E3F] font-bold text-xs sm:text-sm">6-Month Warranty</p>
+                <p className="text-gray-600 text-[11px] sm:text-xs">Reliable hardware warranty protection</p>
               </div>
             </div>
             <div className="flex items-center gap-3 justify-center">
-              <CheckCircle2 className="w-6 h-6 text-[#0A1E3F]" />
+              <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#0A1E3F]" />
               <div className="text-left">
-                <p className="text-[#0A1E3F] font-bold text-sm">100% Fit Guarantee</p>
-                <p className="text-gray-600 text-xs">Guaranteed vehicle compatibility</p>
+                <p className="text-[#0A1E3F] font-bold text-xs sm:text-sm">100% Fit Guarantee</p>
+                <p className="text-gray-600 text-[11px] sm:text-xs">Guaranteed vehicle compatibility</p>
               </div>
             </div>
           </div>

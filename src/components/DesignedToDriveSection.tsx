@@ -107,7 +107,7 @@ export default function DesignedToDriveSection() {
           : activeTab === '5-in-1'
           ? '5-in-1 Complete Car & Home Ecosystem'
           : activeTab === '2-in-1'
-          ? 'Home & Office Combo – 25W Wireless Charger'
+          ? '2-in-1 Home and Office Combo – 25W Wireless Charger'
           : 'Custom Modular Dock Setup',
       price: currentPrice,
       originalPrice: Math.round(currentPrice * 1.3),

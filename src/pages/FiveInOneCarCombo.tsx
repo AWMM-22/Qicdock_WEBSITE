@@ -81,8 +81,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Console Fit',
     imgThumb: dzireSwiftPng,
     plateImg: dzireSwiftPng,
-    price: 3499,
-    mrp: 4699
+    price: 2634,
+    mrp: 3455
   },
   {
     id: 'fronx',
@@ -615,9 +615,11 @@ export default function FiveInOneCarCombo() {
                     <div
                       key={mod.id}
                       className={`w-full p-2.5 sm:p-3 rounded-lg transition-all bg-[#FAF7F2] shadow-2xs flex items-center gap-2.5 sm:gap-3 ${
-                        isSelected 
-                          ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
-                          : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
+                        (mod.id === 'wall' || mod.id === 'table')
+                          ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]'
+                          : isSelected 
+                            ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
+                            : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
                       }`}
                     >
                       {/* Left Thumbnail Box */}
@@ -933,7 +935,7 @@ export default function FiveInOneCarCombo() {
               </div>
 
               {/* Single div container holding all 3 features in a row */}
-              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+              <div className="bg-[#FAF7F2] border-2 border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
                 <div className="px-2 sm:px-3 space-y-1 first:pl-0">
                   <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
                     <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1017,7 +1019,7 @@ export default function FiveInOneCarCombo() {
               </div>
 
               {/* Single div container holding all 3 features in a row */}
-              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+              <div className="bg-[#FAF7F2] border-2 border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
                 <div className="px-2 sm:px-3 space-y-1 first:pl-0">
                   <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
                     <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

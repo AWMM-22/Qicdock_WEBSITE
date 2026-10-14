@@ -1,36 +1,33 @@
-import { ShieldCheck, Wrench, Magnet, Layers, MonitorSmartphone, Car, ArrowRight, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, Layers, MonitorSmartphone, Car, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useInventory } from '../context/InventoryContext';
-import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import centerMountTransparentImg from '../assets/images/center-mount-transparent.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
-import headrestMountImg from '../assets/images/headrest_mount.webp';
 import tableStandImg from '../assets/images/table_stand_mount.webp';
-import wallStandImg from '../assets/images/wall_stand_mount.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
 
 const categoriesData = [
   {
-    productId: "vehicle-specific",
-    badgeText: "OEM INTEGRATION",
-    badgeIcon: ShieldCheck,
-    title: "VEHICLE SPECIFIC DOCKS",
-    subtitle: "Precision Molded For Your Car",
-    description: "Custom-fit wireless charging docks engineered specifically for Fronx, Baleno, Glanza, Ertiga, Swift, and more.",
-    price: "₹2,098 Flat",
-    savings: "100% Fit Guarantee",
-    image: centerMountTransparentImg,
-    link: "/category/vehicle-specific"
+    productId: "five-in-one-combo",
+    badgeText: "ULTIMATE BUNDLE",
+    badgeIcon: Layers,
+    title: "5 IN 1 CAR COMBO",
+    subtitle: "Complete 5-Module Setup",
+    description: "Universal 25W wireless charging pad with four versatile stands: AC vent, rear seat headrest, center console dock, and multi-position mounts.",
+    price: "₹2,634 Flat",
+    savings: "Save ₹821",
+    image: combinedImg,
+    link: "/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands"
   },
   {
     productId: "car-combo",
     badgeText: "COCKPIT READY",
     badgeIcon: Car,
-    title: "3-IN-1 CAR COMBO",
+    title: "3 IN 1 CAR COMBO",
     subtitle: "Front & Rear Passenger Charging",
     description: "Tailored automotive bundle including center console pad, 360° air vent clip, and rear passenger headrest bracket.",
-    price: "From ₹2,048",
-    savings: "Save ₹1,648",
+    price: "₹2,335 Flat",
+    savings: "Save ₹672",
     image: airVentImg,
     link: "/category/3-in-1-car-combo-25W-wireless-charger"
   },
@@ -38,49 +35,25 @@ const categoriesData = [
     productId: "home-office-combo",
     badgeText: "WORKSTATION",
     badgeIcon: MonitorSmartphone,
-    title: "HOME & OFFICE COMBO",
+    title: "2-IN-1 HOME AND OFFICE COMBO",
     subtitle: "Desk Stand & Wall Mount",
-    description: "High-stability weighted aluminum desktop dock paired with an ultra-slim flush wall bracket for clutter-free charging.",
-    price: "From ₹2,247",
-    savings: "Save ₹450",
+    description: "High-stability weighted desktop dock paired with an ultra-slim flush wall bracket for clutter-free 25W fast wireless charging.",
+    price: "₹2,335 Flat",
+    savings: "Save ₹672",
     image: tableStandImg,
     link: "/category/home-and-office-combo-25W-wireless-charger"
   },
   {
-    productId: "ultimate-kit",
-    badgeText: "MOST POPULAR",
-    badgeIcon: Layers,
-    title: "ALL IN ONE COMBO",
-    subtitle: "Car, Desk & Wall Ecosystem",
-    description: "Complete modular charger solution for effortless transition between your vehicle cockpit, office desk, and bedside wall.",
-    price: "From ₹2,594",
-    savings: "Save ₹1,100",
-    image: combinedImg,
-    link: "/category/all-in-one"
-  },
-  {
-    productId: "individual",
-    badgeText: "MODULAR SETUPS",
-    badgeIcon: Magnet,
-    title: "INDIVIDUAL CHARGERS",
-    subtitle: "Single Environment Setups",
-    description: "Select your dedicated 25W Qi2 charger pre-bundled with your preferred mounting base for car, table, or wall.",
-    price: "From ₹2,098",
-    savings: "Special Pricing",
-    image: headrestMountImg,
-    link: "/category/individual"
-  },
-  {
-    productId: "stand-alone",
-    badgeText: "MODULAR EXPANSION",
-    badgeIcon: Wrench,
-    title: "STAND-ALONE MOUNTS",
-    subtitle: "Bases & Additional Brackets",
-    description: "Already own a Qicdock 25W magnetic core module? Expand your setup with standalone brackets and mounting bases.",
-    price: "From ₹299",
-    savings: "Add-on Pricing",
-    image: wallStandImg,
-    link: "/category/stand-alone"
+    productId: "vehicle-specific",
+    badgeText: "OEM INTEGRATION",
+    badgeIcon: ShieldCheck,
+    title: "CAR SPECIFIC",
+    subtitle: "Precision Molded For Your Car",
+    description: "Custom-fit wireless charging docks engineered specifically for Fronx, Baleno, Glanza, Ertiga, Swift, and more.",
+    price: "₹2,098 Flat",
+    savings: "100% Fit Guarantee",
+    image: centerMountTransparentImg,
+    link: "/category/vehicle-specific"
   }
 ];
 
@@ -111,13 +84,13 @@ export default function CategoriesPage() {
             Shop By <span className="text-[#0A1E3F]">Categories</span>
           </h1>
           <p className="text-gray-600 text-xs sm:text-sm font-normal max-w-2xl mx-auto leading-relaxed">
-            Choose from all-in-one multi-environment bundles, car-specific docks, or modular mounting accessories engineered with 25W fast wireless charging.
+            Choose from specialized 25W wireless charging combos and car-specific docks engineered for seamless automotive and workstation power.
           </p>
 
         </div>
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+        {/* Categories Grid (4 Category Divs) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {categoriesData.map((cat, idx) => {
             const soldOut = cat.productId ? isSoldOut(cat.productId) : false;
             return (
