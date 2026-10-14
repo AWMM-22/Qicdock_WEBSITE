@@ -18,7 +18,7 @@ import OrdersPage from "./pages/OrdersPage";
 import AdminPage from './pages/AdminPage';
 import CarProductDetailPage from './pages/CarProductDetailPage';
 import CarCombo from './pages/CarCombo';
-import FiveInOneCarCombo from './pages/FiveInOneCarCombo';
+import FiveInOneCombo from './pages/FiveInOneCombo';
 import CarFinderChatbot from './components/CarFinderChatbot';
 import { AuthProvider } from './context/AuthContext';
 import { InventoryProvider } from './context/InventoryContext';
@@ -55,8 +55,7 @@ export default function App() {
               <Route path="/categories" element={<Navigate to="/category" replace />} />
               <Route path="/category/all-in-one" element={<AllInOneCombo />} />
               <Route path="/category/3-in-1-car-combo-25W-wireless-charger" element={<CarCombo />} />
-              <Route path="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands" element={<FiveInOneCarCombo />} />
-              <Route path="/category/5-in-1-car-combo" element={<Navigate to="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands" replace />} />
+              <Route path="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands" element={<FiveInOneCombo />} />
               <Route path="/category/car-wireless-three-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
               <Route path="/category/car-wireless-four-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
               <Route path="/category/car-wireless-car-charger-combo" element={<CarCombo />} />
