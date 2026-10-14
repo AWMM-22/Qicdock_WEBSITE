@@ -334,10 +334,10 @@ export default function HomePage() {
           </div>
 
           {/* Hero Section Main Image */}
-          <div className="w-full max-w-[680px] mx-auto relative z-30 mt-1 mb-2 sm:mb-3">
+          <div className="w-full max-w-[760px] mx-auto relative z-30 mt-1 mb-3">
             <Link
               to={currentHeroTab.path}
-              className="relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[2.1/2.7] sm:aspect-[2.1/2] p-0 m-0 block cursor-pointer"
+              className="relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[2.1/2.6] sm:aspect-[2.1/2] p-0 m-0 block cursor-pointer"
             >
               <img 
                 src={currentHeroTab.img} 
@@ -352,16 +352,16 @@ export default function HomePage() {
           </div>
 
           {/* Hero Section Action Bar */}
-          <div className="flex flex-col items-center justify-center text-center mt-1 mb-2 z-30 w-full max-w-[680px] px-4 gap-2">
+          <div className="flex flex-col items-center justify-center text-center mt-1 mb-2 z-30 w-full max-w-[760px] px-4 gap-2.5">
             <div className="flex w-full gap-2">
               <button 
                 onClick={() => navigate(currentHeroTab.path)}
-                className="flex-1 bg-[#0A1E3F] text-[#FAF7F0] font-bold text-xs sm:text-sm uppercase tracking-wider px-4 py-3 rounded-md flex items-center justify-center cursor-pointer hover:bg-[#152B52] transition font-['Anton']"
+                className="flex-1 bg-[#0A1E3F] text-[#FAF7F0] font-bold text-sm sm:text-base uppercase tracking-wider px-4 py-3.5 rounded-md flex items-center justify-center cursor-pointer hover:bg-[#152B52] transition font-['Anton'] shadow-md"
               >
                 KNOW MORE
               </button>
             </div>
-            <div className="w-full bg-[#EBE5D9] rounded-md p-1.5 flex items-center justify-between gap-1.5 text-[#0A1E3F] text-[10px] sm:text-xs font-bold uppercase tracking-wider border-2 border-[#0A1E3F]">
+            <div className="w-full bg-[#EBE5D9] rounded-md p-2 grid grid-cols-4 gap-2 text-[#0A1E3F] font-bold uppercase tracking-wider border-2 border-[#0A1E3F]">
               {HERO_TABS.map((tab) => {
                 const isActive = activeHeroTabId === tab.id;
                 return (
@@ -369,14 +369,14 @@ export default function HomePage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveHeroTabId(tab.id)}
-                    className={`py-1.5 px-1 sm:px-2 rounded-md font-['Anton'] cursor-pointer transition-all duration-300 ease-in-out flex flex-col items-center justify-center text-center ${
+                    className={`py-2.5 sm:py-3 px-1 sm:px-2 rounded-md font-['Anton'] cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center text-center w-full ${
                       isActive 
-                        ? 'bg-[#0A1E3F] text-[#FAF7F0] flex-[2.2] sm:flex-[2.5] shadow-md scale-[1.02]' 
-                        : 'bg-transparent text-[#0A1E3F] hover:bg-[#0A1E3F]/10 flex-[1] scale-100 opacity-90 hover:opacity-100'
+                        ? 'bg-[#0A1E3F] text-[#FAF7F0] shadow-sm' 
+                        : 'bg-transparent text-[#0A1E3F] hover:bg-[#0A1E3F]/10 opacity-90 hover:opacity-100'
                     }`}
                   >
-                    <span className="text-[10px] sm:text-xs leading-tight">{tab.line1}</span>
-                    <span className="text-[8.5px] sm:text-[10px] leading-tight opacity-90">{tab.line2}</span>
+                    <span className="text-xs sm:text-sm leading-tight">{tab.line1}</span>
+                    <span className="text-[10px] sm:text-xs leading-tight opacity-95">{tab.line2}</span>
                   </button>
                 );
               })}
