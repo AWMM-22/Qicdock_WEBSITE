@@ -17,13 +17,13 @@ import m3Webp from '../assets/images/m3.webp';
 import leftCarMountImg from '../assets/images/left_car_mount_1788721155876.webp';
 import rightCarMountImg from '../assets/images/right_car_mount_1788721169113.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
+import comboImage1Img from '../assets/images/combo image 1.png';
 import homeOfficeImg from '../assets/images/homeoffice1.jpeg';
 import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import swiftDzireImg from '../assets/images/Dzire and Swift.webp';
 import threeXoImg from '../assets/images/3XO.webp';
 import universalPadImg from '../assets/images/Universal_.webp';
-import RotatingHeadline from '../components/RotatingHeadline';
 
 interface CategoryItem {
   id: string;
@@ -53,7 +53,7 @@ export default function HomePage() {
       id: '3-in-1',
       line1: '3-IN-1',
       line2: 'CAR COMBO',
-      img: combinedImg,
+      img: comboImage1Img,
       path: '/category/3-in-1-car-combo-25W-wireless-charger'
     },
     {
@@ -234,7 +234,7 @@ export default function HomePage() {
         price: '₹2,335',
         originalPrice: '₹3,007',
         badge: '22% off',
-        img: combinedImg,
+        img: comboImage1Img,
         link: '/category/3-in-1-car-combo-25W-wireless-charger',
         cta: 'Go to page'
       }
@@ -262,7 +262,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <main className="relative flex flex-col items-center overflow-hidden pt-2 pb-5 sm:pt-4 sm:pb-6 md:pt-5 md:pb-7">
+      <main className="relative flex flex-col items-center overflow-hidden pt-1 pb-5 sm:pt-2 sm:pb-6 md:pt-3 md:pb-7">
         
         {/* Abstract Background Curves */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-[0.04]">
@@ -281,22 +281,9 @@ export default function HomePage() {
 
         {/* Foreground Content - Centered Layout with tight spacing */}
         <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 flex flex-col items-center justify-center text-center">
-          
-          {/* Centered Headline in 1 line with dynamic rotating words - positioned more upward */}
-          <div className="flex flex-col items-center justify-center text-center w-full -mt-1 sm:-mt-2 md:-mt-3 mb-2 sm:mb-3 md:mb-4 px-2 z-20">
-            <RotatingHeadline
-              layout="inline"
-              align="center"
-              staticText="Designed to"
-              words={['Charge', 'Mount', 'Drive', 'Adapt', 'Align', 'Power']}
-              staticTextClassName="text-[9.5vw] xs:text-[48px] sm:text-[64px] md:text-[80px] lg:text-[96px] xl:text-[108px] leading-[1.0] font-['Anton'] text-[#0A1E3F] tracking-tight uppercase whitespace-nowrap text-center"
-              dynamicTextClassName="text-[9.5vw] xs:text-[48px] sm:text-[64px] md:text-[80px] lg:text-[96px] xl:text-[108px] leading-[1.0] font-['Anton'] tracking-tight whitespace-nowrap text-center"
-              gradientClassName="text-[#0A1E3F]"
-            />
-          </div>
 
           {/* Hero Section Main Image */}
-          <div className="w-full max-w-[760px] mx-auto relative z-30 mt-0.5 mb-2 sm:mb-3">
+          <div className="w-full max-w-[760px] mx-auto relative z-30 mt-0 mb-2 sm:mb-3">
             <Link
               to={currentHeroTab.path}
               className="relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[2.1/2.6] sm:aspect-[2.1/2] p-0 m-0 block cursor-pointer"
@@ -380,7 +367,7 @@ export default function HomePage() {
                   <button
                     onClick={() => toggleCategory(tab.id)}
                     aria-expanded={isOpen}
-                    className={`w-full flex items-center justify-between px-6 sm:px-9 py-5 sm:py-6 md:py-7 rounded-none border-2 transition-all duration-300 text-left group cursor-pointer shadow-sm ${
+                    className={`w-full flex items-center justify-between px-5 sm:px-8 py-3.5 sm:py-4.5 md:py-5 rounded-none border-2 transition-all duration-300 text-left group cursor-pointer shadow-sm ${
                       isOpen
                         ? 'bg-[#0A1E3F] text-[#FAF7F0] border-[#0A1E3F] shadow-[0_8px_25px_rgba(10,30,63,0.25)]'
                         : 'bg-[#FAF7F0] text-[#0A1E3F] border-[#D6CDB8] hover:border-[#0A1E3F] hover:bg-[#FAF7F0]'
@@ -398,7 +385,7 @@ export default function HomePage() {
                         {isOpen ? 'Close' : 'View Docks'}
                       </span>
                       <span
-                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 border transition-transform duration-300 ease-in-out ${
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 border transition-transform duration-300 ease-in-out ${
                           isOpen
                             ? 'bg-[#FAF7F0] text-[#0A1E3F] border-[#FAF7F0] shadow-sm rotate-90'
                             : 'bg-[#0A1E3F]/10 text-[#0A1E3F] border-[#0A1E3F]/20 group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] group-hover:border-[#0A1E3F] rotate-0 group-hover:translate-x-0.5'
@@ -411,96 +398,90 @@ export default function HomePage() {
 
                   {/* Horizontal Animation Drawer - Appears Directly Below the Clicked Button */}
                   {isOpen && (
-                    <div className="bg-[#FAF7F0] border-2 border-t-0 border-[#0A1E3F] p-5 sm:p-8 shadow-xl animate-drawer-expand origin-top">
-                      {/* Control Bar inside Drawer */}
-                      <div className="flex items-center justify-between gap-3 mb-6 pb-3.5 border-b border-[#E2DAC8]">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F]">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#0A1E3F] animate-pulse" />
-                          <span>{tab.name} Catalog</span>
-                        </div>
-
-                        {/* Drawer Carousel Controls (only if multiple items) */}
-                        {products.length > 1 && (
-                          <div className="flex items-center gap-2.5">
+                    <div className="bg-[#FAF7F0] border-2 border-t-0 border-[#0A1E3F] p-2.5 sm:p-4 shadow-xl animate-drawer-expand origin-top">
+                      {/* Controls inside Drawer (only if multiple items, like Car Specific) */}
+                      {products.length > 1 && (
+                        <div className="flex items-center justify-end gap-2 mb-2 pb-1.5 border-b border-[#E2DAC8]">
+                          <div className="flex items-center gap-2">
                             <button
                               onClick={() => togglePlay(tab.id)}
-                              className="p-2 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
+                              className="p-1.5 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
                               title={isPlaying ? "Pause Motion" : "Play Motion"}
                               aria-label={isPlaying ? "Pause Motion" : "Play Motion"}
                             >
-                              {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+                              {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
                             </button>
 
                             <button
                               onClick={() => handleScrollDrawer(tab.id, 'left')}
-                              className="p-2 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
+                              className="p-1.5 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
                               title="Scroll Left"
                               aria-label="Scroll Left"
                             >
-                              <ChevronLeft className="w-4 h-4" />
+                              <ChevronLeft className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleScrollDrawer(tab.id, 'right')}
-                              className="p-2 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
+                              className="p-1.5 rounded-none bg-[#F4F0E6] border border-[#D6CDB8] hover:border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] transition-all duration-200 shadow-sm cursor-pointer"
                               title="Scroll Right"
                               aria-label="Scroll Right"
                             >
-                              <ChevronRight className="w-4 h-4" />
+                              <ChevronRight className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
 
-                      {/* Horizontal Moving Marquee Track for This Category */}
+                      {/* Moving Marquee or Single Showcase Track */}
                       <div className="relative w-full overflow-hidden">
                         {products.length === 1 ? (
-                          <div className="py-4 px-1 sm:px-2 flex justify-center">
+                          <div className="py-1 px-1 flex justify-center">
                              <Link
                                 to={products[0].link}
-                                className="w-full max-w-[480px] bg-[#F4F0E6] rounded-none p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 group shadow-sm hover:shadow-[0_15px_35px_rgba(10,30,63,0.18)] border border-[#D6CDB8] hover:border-[#0A1E3F] block min-h-[500px]"
+                                className="w-full max-w-[420px] bg-[#F4F0E6] rounded-none p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1 group shadow-sm hover:shadow-[0_12px_28px_rgba(10,30,63,0.16)] border border-[#D6CDB8] hover:border-[#0A1E3F] block"
                              >
                                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#0A1E3F] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                                 <div className="relative z-10 flex flex-col">
-                                  <div className="mb-4">
-                                    <span className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-none mb-2.5 inline-block bg-[#0A1E3F]/10 border border-[#0A1E3F]/20 text-[#0A1E3F]">
+                                  <div className="mb-2">
+                                    <span className="text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-none mb-1 inline-block bg-[#0A1E3F]/10 border border-[#0A1E3F]/20 text-[#0A1E3F]">
                                       {products[0].tag}
                                     </span>
-                                    <h3 className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] uppercase tracking-wide leading-tight group-hover:text-[#0A1E3F] transition-colors">
+                                    <h3 className="text-base sm:text-lg font-['Anton'] text-[#0A1E3F] uppercase tracking-wide leading-tight group-hover:text-[#0A1E3F] transition-colors">
                                       {products[0].title}
                                     </h3>
                                   </div>
 
                                   {/* Product Image */}
-                                  <div className="w-full h-56 sm:h-64 bg-transparent rounded-none border border-[#E2DAC8] mb-4 flex items-center justify-center overflow-hidden p-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
+                                  <div className="w-full h-40 sm:h-48 bg-white/40 rounded-none border border-[#E2DAC8] mb-2.5 flex items-center justify-center overflow-hidden p-1 relative group-hover:border-[#0A1E3F]/40 transition-colors">
                                     <img 
                                       src={products[0].img} 
                                       alt={products[0].title} 
                                       loading="lazy" 
                                       decoding="async" 
-                                      className="w-full h-full object-cover rounded-none group-hover:scale-105 transition-transform duration-500" 
+                                      className="w-full h-full object-contain rounded-none group-hover:scale-105 transition-transform duration-500" 
                                     />
                                   </div>
                                 </div>
 
-                                <div className="mt-auto pt-4 border-t border-[#E2DAC8] relative z-10">
-                                  <div className="flex items-baseline justify-between mb-3.5">
+                                <div className="mt-auto pt-2.5 border-t border-[#E2DAC8] relative z-10">
+                                  <div className="flex items-baseline justify-between mb-2">
                                     <div>
                                       {products[0].originalPrice && (
-                                        <span className="text-gray-500 line-through text-xs sm:text-sm block font-medium">
+                                        <span className="text-gray-500 line-through text-xs block font-medium leading-none mb-0.5">
                                           {products[0].originalPrice}
                                         </span>
                                       )}
-                                      <span className="text-2xl sm:text-3xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">
+                                      <span className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">
                                         {products[0].price}
                                       </span>
                                     </div>
-                                    <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[10px] sm:text-xs font-bold px-3 py-1 rounded-none uppercase tracking-wider">
+                                    <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-none uppercase tracking-wider">
                                       {products[0].badge}
                                     </span>
                                   </div>
                                   <div 
-                                    className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-3.5 rounded-none font-bold uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
+                                    className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-2.5 rounded-none font-bold uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
                                   >
                                     <span>{products[0].cta}</span>
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -515,10 +496,10 @@ export default function HomePage() {
 
                             <div 
                               ref={(el) => (marqueeRefs.current[tab.id] = el)}
-                              className="overflow-x-auto no-scrollbar py-4 px-1 sm:px-2 cursor-grab active:cursor-grabbing snap-x snap-mandatory"
+                              className="overflow-x-auto no-scrollbar py-1.5 px-1 cursor-grab active:cursor-grabbing snap-x snap-mandatory"
                             >
                               <div 
-                                className={`flex gap-4 sm:gap-6 w-max ${isPlaying ? 'animate-combo-marquee' : ''}`}
+                                className={`flex gap-3 sm:gap-4 w-max ${isPlaying ? 'animate-combo-marquee' : ''}`}
                                 onMouseEnter={() => {
                                   if (isPlaying) togglePlay(tab.id);
                                 }}
@@ -527,22 +508,22 @@ export default function HomePage() {
                                   <Link
                                     key={`${product.id}-${idx}`}
                                     to={product.link}
-                                    className="w-[78vw] max-w-[290px] sm:w-[310px] md:w-[330px] shrink-0 bg-[#F4F0E6] rounded-none p-5 md:p-6 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 group shadow-sm hover:shadow-[0_15px_35px_rgba(10,30,63,0.18)] border border-[#D6CDB8] hover:border-[#0A1E3F] block snap-start min-h-[460px] sm:min-h-[490px]"
+                                    className="w-[72vw] max-w-[260px] sm:w-[270px] md:w-[280px] shrink-0 bg-[#F4F0E6] rounded-none p-3 sm:p-3.5 flex flex-col justify-between relative overflow-hidden transition-all duration-300 hover:-translate-y-1 group shadow-sm hover:shadow-[0_12px_28px_rgba(10,30,63,0.16)] border border-[#D6CDB8] hover:border-[#0A1E3F] block snap-start"
                                   >
                                     <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#0A1E3F] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                                     <div className="relative z-10 flex flex-col">
-                                      <div className="mb-4">
-                                        <span className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-none mb-2 inline-block bg-[#0A1E3F]/10 border border-[#0A1E3F]/20 text-[#0A1E3F]">
+                                      <div className="mb-2">
+                                        <span className="text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-none mb-1 inline-block bg-[#0A1E3F]/10 border border-[#0A1E3F]/20 text-[#0A1E3F]">
                                           {product.tag}
                                         </span>
-                                        <h3 className="text-base sm:text-lg font-bold text-[#0A1E3F] leading-snug group-hover:text-[#0A1E3F] transition-colors line-clamp-2">
+                                        <h3 className="text-sm sm:text-base font-bold text-[#0A1E3F] leading-snug group-hover:text-[#0A1E3F] transition-colors line-clamp-1">
                                           {product.title}
                                         </h3>
-                                        <p className="text-[#1A2C4F] text-xs font-medium line-clamp-2 mt-1.5">{product.desc}</p>
+                                        <p className="text-[#1A2C4F] text-[11px] font-medium line-clamp-1 mt-0.5">{product.desc}</p>
                                       </div>
 
-                                      <div className="w-full h-52 sm:h-56 bg-transparent rounded-none border border-[#E2DAC8] mb-4 flex items-center justify-center overflow-hidden p-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
+                                      <div className="w-full h-32 sm:h-36 bg-transparent rounded-none border border-[#E2DAC8] mb-2 flex items-center justify-center overflow-hidden p-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
                                         <img 
                                           src={product.img} 
                                           alt={product.title} 
@@ -553,20 +534,20 @@ export default function HomePage() {
                                       </div>
                                     </div>
 
-                                    <div className="mt-auto pt-4 border-t border-[#E2DAC8] relative z-10">
-                                      <div className="flex items-baseline justify-between mb-3">
+                                    <div className="mt-auto pt-2 border-t border-[#E2DAC8] relative z-10">
+                                      <div className="flex items-baseline justify-between mb-2">
                                         <div>
                                           {product.originalPrice && (
-                                            <span className="text-gray-500 line-through text-xs block font-medium">{product.originalPrice}</span>
+                                            <span className="text-gray-500 line-through text-[11px] block font-medium leading-none mb-0.5">{product.originalPrice}</span>
                                           )}
-                                          <span className="text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">{product.price}</span>
+                                          <span className="text-lg sm:text-xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">{product.price}</span>
                                         </div>
-                                        <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[10px] font-bold px-2.5 py-1 rounded-none uppercase tracking-wider">
+                                        <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-none uppercase tracking-wider">
                                           {product.badge}
                                         </span>
                                       </div>
                                       <div 
-                                        className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-3 rounded-none font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-1.5 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
+                                        className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-2 rounded-none font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-1.5 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
                                       >
                                         <span>{product.cta}</span>
                                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -578,17 +559,6 @@ export default function HomePage() {
                             </div>
                           </>
                         )}
-                      </div>
-
-                      {/* Direct Explore Link Button */}
-                      <div className="mt-5 pt-4 border-t border-[#E2DAC8] text-center flex justify-center">
-                        <Link
-                          to={tab.path}
-                          className="inline-flex items-center justify-center gap-2.5 bg-[#0A1E3F] hover:bg-[#152B52] active:scale-95 text-[#FAF7F0] font-bold text-xs uppercase tracking-widest px-6 py-3 rounded-none shadow-md transition-all group"
-                        >
-                          <span>Explore All in {tab.name}</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                        </Link>
                       </div>
                     </div>
                   )}

@@ -29,9 +29,7 @@ import {
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
 
-// Real asset imports
-import allInOneComboImg from '../assets/images/all_in_1combo.png';
-import comboImage1Img from '../assets/images/combo image 1.png';
+import fiveInOneImage from '../assets/images/5in1image.jpeg';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
@@ -48,15 +46,18 @@ import mainCarousel6 from '../assets/images/main carousel 6.png';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
 import homeOffice3 from '../assets/images/homeoffice3.jpeg';
+import wallStand1Img from '../assets/images/wallstand_1.jpeg';
+import tableStand1Img from '../assets/images/tablestand_1.jpeg';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
-  { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK 5-in-1 Car Combo Video' },
-  { type: 'image', src: comboImage1Img, alt: 'QICDOCK 5-in-1 Car Combo All-in-One Kit' },
-  { type: 'image', src: allInOneComboImg, alt: '5-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 4 Stands' },
+  { type: 'video', src: '/videos/5-in1-video.mp4', alt: 'QICDOCK 5-in-1 Car Combo Video' },
+  { type: 'image', src: fiveInOneImage, alt: '5-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 5 Stands' },
   { type: 'image', src: mainCarousel4, alt: 'QICDOCK 5-in-1 Car Combo View 4' },
   { type: 'image', src: mainCarousel5, alt: 'QICDOCK 5-in-1 Car Combo View 5' },
-  { type: 'image', src: mainCarousel6, alt: 'QICDOCK 5-in-1 Car Combo View 6' }
+  { type: 'image', src: mainCarousel6, alt: 'QICDOCK 5-in-1 Car Combo View 6' },
+  { type: 'image', src: wallStand1Img, alt: '5-in-1 Car Combo Wall Stand' },
+  { type: 'image', src: tableStand1Img, alt: '5-in-1 Car Combo Table Stand' }
 ];
 
 // CAR MODEL OPTIONS
@@ -552,7 +553,7 @@ export default function FiveInOneCarCombo() {
             <section className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
-                  Choose <span className="text-[#0A1E3F]">Console</span> Dock Type
+                  Choose <span className="text-[#0A1E3F]">Car Console</span> Dock Type
                 </h2>
                 <button type="button" onClick={() => carScrollRef.current?.scrollBy({ left: 240, behavior: 'smooth' })} className="w-7 h-7 flex items-center justify-center rounded-full bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F]/20 transition cursor-pointer">
                   <ChevronRight className="w-4 h-4" />

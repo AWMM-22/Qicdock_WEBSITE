@@ -120,7 +120,7 @@ export default function StandAloneMounts() {
           </Link>
           <span className="text-gray-400">/</span>
           <Link to="/category" className="hover:text-[#0A1E3F] transition-colors">
-            Categories
+            Category
           </Link>
           <span className="text-gray-400">/</span>
           <span className="text-[#0A1E3F] font-bold">Stand-Alone Mounts</span>

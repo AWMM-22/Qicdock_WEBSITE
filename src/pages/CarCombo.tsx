@@ -652,7 +652,7 @@ export default function CarCombo() {
             <section className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
-                  Choose <span className="text-[#0A1E3F]">Console</span> Dock Type
+                  Choose <span className="text-[#0A1E3F]">Car Console</span> Dock Type
                 </h2>
                 <button
                   type="button"
@@ -662,7 +662,7 @@ export default function CarCombo() {
                     }
                   }}
                   className="w-7 h-7 flex items-center justify-center rounded-full bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F]/20 transition cursor-pointer"
-                  aria-label="Next console dock type"
+                  aria-label="Next car console dock type"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

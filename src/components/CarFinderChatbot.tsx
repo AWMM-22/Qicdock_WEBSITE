@@ -220,7 +220,8 @@ interface ChatMessage {
 
 export default function CarFinderChatbot() {
   const location = useLocation();
-  if (location.pathname === '/category/3-in-1-car-combo-25W-wireless-charger' || location.pathname === '/category/car-wireless-three-charger-combo') {
+  // Do not render Find Your Car Assistant on any content pages; only active on landing page ('/')
+  if (location.pathname !== '/') {
     return null;
   }
 

@@ -43,6 +43,8 @@ import headrestMountImg from '../assets/images/headrest_mount.webp';
 import combined1Img from '../assets/images/combined-1.png';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
+import wallStand1Img from '../assets/images/wallstand_1.jpeg';
+import tableStand1Img from '../assets/images/tablestand_1.jpeg';
 
 // TOP CAROUSEL ITEM INTERFACE
 interface TopCarouselItem {
@@ -195,6 +197,7 @@ const MODULE_OPTIONS: ModuleOption[] = [
       '2. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
     ],
     galleryImages: [
+      wallStand1Img,
       wallStandImg,
       homeOffice3
     ]
@@ -213,6 +216,7 @@ const MODULE_OPTIONS: ModuleOption[] = [
       '2. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
     ],
     galleryImages: [
+      tableStand1Img,
       tableStandImg,
       homeOffice3
     ]
@@ -302,8 +306,10 @@ export default function HomeOfficeCombo() {
   const topCarouselItems: TopCarouselItem[] = useMemo(() => [
     { type: 'video', src: videoUrl, alt: 'QICDOCK 2-in-1 Home and Office Combo Video' },
     { type: 'image', src: homeOffice1, alt: '2-in-1 Home and Office Combo View 1' },
-    { type: 'image', src: homeOffice2, alt: '2-in-1 Home and Office Combo View 2' },
-    { type: 'image', src: homeOffice3, alt: '2-in-1 Home and Office Combo View 3' }
+    { type: 'image', src: homeOffice3, alt: '2-in-1 Home and Office Combo View 2' },
+    { type: 'image', src: wallStand1Img, alt: '2-in-1 Home and Office Combo Wall Stand' },
+    { type: 'image', src: tableStand1Img, alt: '2-in-1 Home and Office Combo Table Stand' },
+    { type: 'image', src: homeOffice2, alt: '2-in-1 Home and Office Combo View 3' }
   ], [videoUrl]);
 
   // State & touch handlers for Top Image Carousel

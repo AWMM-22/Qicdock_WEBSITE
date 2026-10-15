@@ -29,9 +29,7 @@ import {
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
 
-// Real asset imports
-import allInOneComboImg from '../assets/images/all_in_1combo.png';
-import comboImage1Img from '../assets/images/combo image 1.png';
+import fiveInOneImage from '../assets/images/5in1image.jpeg';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
@@ -47,15 +45,18 @@ import mainCarousel5 from '../assets/images/main carousel 5.png';
 import mainCarousel6 from '../assets/images/main carousel 6.png';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
+import wallStand1Img from '../assets/images/wallstand_1.jpeg';
+import tableStand1Img from '../assets/images/tablestand_1.jpeg';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
-  { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK Car Combo Video' },
-  { type: 'image', src: comboImage1Img, alt: 'QICDOCK Car Combo All-in-One Kit' },
-  { type: 'image', src: allInOneComboImg, alt: '5-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 5 Stands' },
+  { type: 'video', src: '/videos/5-in1-video.mp4', alt: 'QICDOCK 5-in-1 Car Combo Video' },
+  { type: 'image', src: fiveInOneImage, alt: '5-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 5 Stands' },
   { type: 'image', src: mainCarousel4, alt: 'QICDOCK Car Combo View 4' },
   { type: 'image', src: mainCarousel5, alt: 'QICDOCK Car Combo View 5' },
-  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' }
+  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' },
+  { type: 'image', src: wallStand1Img, alt: '5-in-1 Car Combo Wall Stand' },
+  { type: 'image', src: tableStand1Img, alt: '5-in-1 Car Combo Table Stand' }
 ];
 
 // CAR MODEL OPTIONS
@@ -369,7 +370,7 @@ export default function FiveInOneCombo() {
   const [showAllFaqs, setShowAllFaqs] = useState<boolean>(false);
 
   // State: Product Video
-  const [videoUrl, setVideoUrl] = useState<string>('/videos/car-combo-video.mp4');
+  const [videoUrl, setVideoUrl] = useState<string>('/videos/5-in1-video.mp4');
   const [videoError, setVideoError] = useState<boolean>(false);
   const [isPastVideo, setIsPastVideo] = useState<boolean>(false);
   const [isVideoHovered, setIsVideoHovered] = useState<boolean>(false);
@@ -717,7 +718,7 @@ export default function FiveInOneCombo() {
             <section className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
-                  Choose <span className="text-[#0A1E3F]">Console</span> Dock Type
+                  Choose <span className="text-[#0A1E3F]">Car Console</span> Dock Type
                 </h2>
                 <button
                   type="button"
@@ -727,7 +728,7 @@ export default function FiveInOneCombo() {
                     }
                   }}
                   className="w-7 h-7 flex items-center justify-center rounded-full bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F]/20 transition cursor-pointer"
-                  aria-label="Next console dock type"
+                  aria-label="Next car console dock type"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1014,7 +1015,7 @@ export default function FiveInOneCombo() {
                     onError={() => setVideoError(true)}
                   >
                     <source src={videoUrl} type="video/mp4" />
-                    <source src="/videos/car-combo-video.mp4" type="video/mp4" />
+                    <source src="/videos/5-in1-video.mp4" type="video/mp4" />
                     Your browser does not support HTML5 video.
                   </video>
                 </div>
@@ -1024,12 +1025,12 @@ export default function FiveInOneCombo() {
                     <Video className="w-7 h-7" />
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-white tracking-wide">
-                    Car Combo – 25W Fast Wireless Charger in Action
+                    5-in-1 Car Combo – 25W Fast Wireless Charger in Action
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-300 max-w-md mx-auto leading-relaxed">
                     Place your video file in the codebase at:{' '}
                     <code className="bg-white/10 text-[#F4F0E6] px-2 py-0.5 rounded font-mono text-[11px] sm:text-xs">
-                      public/videos/car-combo-video.mp4
+                      public/videos/5-in1-video.mp4
                     </code>
                   </p>
                   <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#0A1E3F] hover:bg-[#152E58] border border-white/20 text-[#F4F0E6] text-xs font-bold uppercase tracking-wider rounded-md transition shadow mt-2">
@@ -1056,6 +1057,16 @@ export default function FiveInOneCombo() {
                   The QicDock All-in-One Combo features a 25W Wireless Charging Pad with five dedicated stands for convenient phone placement across your daily routine. From in-car charging to your home and office setup, enjoy greater flexibility with one charger designed to work across multiple mounting options.
                 </p>
               </div>
+            </div>
+
+            {/* 5-in-1 Ecosystem Image (Fit No Padding) */}
+            <div className="w-full my-4 rounded-lg overflow-hidden border border-[#0A1E3F]/20 shadow-md p-0">
+              <img 
+                src={fiveInOneImage} 
+                alt="QicDock 5-in-1 Ecosystem - Charge Across Your Day" 
+                className="w-full h-auto object-cover block m-0 p-0"
+                loading="lazy"
+              />
             </div>
 
 

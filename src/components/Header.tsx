@@ -79,12 +79,26 @@ export default function Header() {
   ];
 
   const categoryQuickLinks = [
-    { name: 'Car Specific Dock', path: '/category/vehicle-specific', tag: 'OEM Fit' },
-    { name: '2-in-1 Home and Office Combo', path: '/category/home-and-office-combo-25W-wireless-charger', tag: 'Desk & Wall' },
-    { name: 'All-In-One Combo', path: '/category/all-in-one', tag: 'Best Value' },
-    { name: 'Car Combo Bundle', path: '/category/3-in-1-car-combo-25W-wireless-charger', tag: 'Automotive' },
-    { name: 'Individual Setups', path: '/category/individual', tag: 'Modular' },
-    { name: 'Stand-Alone Bases', path: '/category/stand-alone', tag: 'Mounts' },
+    { 
+      name: '5-in-1 Car Combo', 
+      path: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands', 
+      tag: '5-in-1' 
+    },
+    { 
+      name: '3-in-1 Car Combo', 
+      path: '/category/3-in-1-car-combo-25W-wireless-charger', 
+      tag: '3-in-1' 
+    },
+    { 
+      name: '2-in-1 Home and Office Combo', 
+      path: '/category/home-and-office-combo-25W-wireless-charger', 
+      tag: 'Desk & Wall' 
+    },
+    { 
+      name: 'Car Specific Dock', 
+      path: '/category/vehicle-specific', 
+      tag: 'OEM Fit' 
+    },
   ];
 
   const popularSearches = ['Fronx', 'Wireless Charger', 'All in One', 'Air Vent', 'Table Stand', 'Ertiga', 'Swift'];
@@ -379,13 +393,16 @@ export default function Header() {
       )}
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu / Sidebar */}
       {mobileMenuOpen && (
-        <div className={`pointer-events-auto md:hidden bg-[#FAF7F0] shadow-2xl transition-all animate-fadeIn px-5 py-6 max-h-[80vh] overflow-y-auto ${
-          isScrolled ? 'mt-2 border-2 border-[#D6CDB8] rounded-2xl max-w-[1360px] mx-auto' : 'border-b border-[#E2DAC8]'
-        }`}>
+        <div 
+          className={`pointer-events-auto xl:hidden bg-[#FAF7F0] shadow-2xl transition-all animate-fadeIn px-5 py-6 max-h-[85vh] overflow-y-auto font-['Anton'] ${
+            isScrolled ? 'mt-2 border-2 border-[#D6CDB8] rounded-2xl max-w-[1360px] mx-auto' : 'border-b border-[#E2DAC8]'
+          }`}
+          style={{ fontFamily: "'Anton', sans-serif" }}
+        >
           {/* Main Mobile Navigation */}
-          <div className="space-y-1 pb-5 border-b border-[#E2DAC8]">
+          <div className="space-y-1.5 pb-5 border-b border-[#E2DAC8]">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
@@ -403,34 +420,42 @@ export default function Header() {
                     }
                   }
                 }}
-                className={`flex items-center justify-between px-3 py-3 rounded-xl text-sm font-bold tracking-wider uppercase transition-colors ${
+                className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-base tracking-wider uppercase transition-colors font-['Anton'] ${
                   location.pathname === link.path 
                     ? 'bg-[#0A1E3F]/10 text-[#0A1E3F]' 
-                    : 'text-gray-800 hover:bg-[#152B52]/5 hover:text-[#0A1E3F]'
+                    : 'text-[#0A1E3F] hover:bg-[#152B52]/5 hover:text-[#0A1E3F]'
                 }`}
+                style={{ fontFamily: "'Anton', sans-serif" }}
               >
-                <span>{link.name}</span>
-                <ChevronRight className="w-4 h-4 opacity-60" />
+                <span className="font-['Anton'] tracking-wider">{link.name}</span>
+                <ChevronRight className="w-4 h-4 opacity-60 text-[#0A1E3F]" />
               </Link>
             ))}
           </div>
 
           {/* Categories Quick Access inside Mobile Menu */}
           <div className="pt-5 pb-2">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-600 px-3 mb-2.5 flex items-center gap-1.5">
+            <p 
+              className="text-xs sm:text-sm font-['Anton'] uppercase tracking-widest text-[#0A1E3F] px-3 mb-2.5 flex items-center gap-1.5"
+              style={{ fontFamily: "'Anton', sans-serif" }}
+            >
               <Zap className="w-3.5 h-3.5 text-[#0A1E3F]" />
-              Quick Category Configs
+              Shop By Categories
             </p>
-            <div className="grid grid-cols-1 gap-1.5">
+            <div className="grid grid-cols-1 gap-2">
               {categoryQuickLinks.map((cat) => (
                 <Link
                   key={cat.name}
                   to={cat.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium text-gray-700 hover:text-[#0A1E3F] hover:bg-[#152B52]/5 transition-colors"
+                  className="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm text-[#0A1E3F] hover:text-[#0A1E3F] hover:bg-[#152B52]/10 transition-colors bg-[#F4F0E6]/60 border border-[#E2DAC8] font-['Anton'] tracking-wide uppercase"
+                  style={{ fontFamily: "'Anton', sans-serif" }}
                 >
-                  <span>{cat.name}</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0A1E3F]/15 text-[#0A1E3F] border border-[#0A1E3F]/30">
+                  <span className="font-['Anton'] tracking-wide">{cat.name}</span>
+                  <span 
+                    className="text-[11px] font-['Anton'] px-2.5 py-0.5 rounded-full bg-[#0A1E3F]/15 text-[#0A1E3F] border border-[#0A1E3F]/30 uppercase tracking-wider"
+                    style={{ fontFamily: "'Anton', sans-serif" }}
+                  >
                     {cat.tag}
                   </span>
                 </Link>
@@ -446,7 +471,8 @@ export default function Header() {
                   <Link
                     to="/orders"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors shadow-md"
+                    className="w-full flex items-center justify-center gap-2 bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-3 rounded-xl text-sm font-['Anton'] uppercase tracking-widest transition-colors shadow-md"
+                    style={{ fontFamily: "'Anton', sans-serif" }}
                   >
                     <Package className="w-4 h-4" />
                     My Orders
@@ -456,7 +482,8 @@ export default function Header() {
                       signOut();
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors"
+                    className="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 py-3 rounded-xl text-sm font-['Anton'] uppercase tracking-widest transition-colors"
+                    style={{ fontFamily: "'Anton', sans-serif" }}
                   >
                     <LogOut className="w-4 h-4" />
                     Sign Out
@@ -466,7 +493,8 @@ export default function Header() {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors shadow-md"
+                  className="w-full flex items-center justify-center gap-2 bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-3 rounded-xl text-sm font-['Anton'] uppercase tracking-widest transition-colors shadow-md"
+                  style={{ fontFamily: "'Anton', sans-serif" }}
                 >
                   <User className="w-4 h-4" />
                   Sign In / Register
@@ -474,15 +502,19 @@ export default function Header() {
               )}
             </div>
             
-            <div className="flex items-center justify-between text-xs text-gray-600 px-2">
+            <div 
+              className="flex items-center justify-between text-xs text-[#0A1E3F] px-2 font-['Anton'] tracking-wider uppercase"
+              style={{ fontFamily: "'Anton', sans-serif" }}
+            >
               <div className="flex items-center gap-1.5">
                 <Shield className="w-4 h-4 text-[#0A1E3F]" />
-                <span>1-Year Replacement Warranty</span>
+                <span className="font-['Anton'] tracking-wider">1-Year Replacement Warranty</span>
               </div>
               <Link 
                 to="/#compatibility" 
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-[#0A1E3F] font-semibold hover:underline"
+                className="text-[#0A1E3F] font-['Anton'] tracking-wider hover:underline"
+                style={{ fontFamily: "'Anton', sans-serif" }}
               >
                 Fit Check →
               </Link>

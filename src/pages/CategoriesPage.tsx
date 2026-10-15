@@ -2,9 +2,9 @@ import { ShieldCheck, Layers, MonitorSmartphone, Car, ArrowRight, ArrowLeft } fr
 import { Link } from 'react-router-dom';
 import { useInventory } from '../context/InventoryContext';
 import centerMountTransparentImg from '../assets/images/center-mount-transparent.webp';
-import airVentImg from '../assets/images/air_vent_mount.webp';
-import tableStandImg from '../assets/images/table_stand_mount.webp';
-import combinedImg from '../assets/images/3in1 copy.webp';
+import fiveInOneImage from '../assets/images/5in1image.jpeg';
+import comboImage1Img from '../assets/images/combo image 1.png';
+import homeOffice1 from '../assets/images/homeoffice1.jpeg';
 
 const categoriesData = [
   {
@@ -12,11 +12,10 @@ const categoriesData = [
     badgeText: "ULTIMATE BUNDLE",
     badgeIcon: Layers,
     title: "5 IN 1 CAR COMBO",
-    subtitle: "Complete 5-Module Setup",
-    description: "Universal 25W wireless charging pad with four versatile stands: AC vent, rear seat headrest, center console dock, and multi-position mounts.",
+    description: "One charger, 5 stands, complete vehicle and workspace ecosystem. Keep your car, desk and home organised with a dedicated charging setup.",
     price: "₹2,634 Flat",
     savings: "Save ₹821",
-    image: combinedImg,
+    image: fiveInOneImage,
     link: "/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands"
   },
   {
@@ -24,11 +23,10 @@ const categoriesData = [
     badgeText: "COCKPIT READY",
     badgeIcon: Car,
     title: "3 IN 1 CAR COMBO",
-    subtitle: "Front & Rear Passenger Charging",
-    description: "Tailored automotive bundle including center console pad, 360° air vent clip, and rear passenger headrest bracket.",
+    description: "One charger, three stands, multiple ways to charge. Keep your car more organised with a dedicated charging setup instead of loose cables and chargers moving around the cabin.",
     price: "₹2,335 Flat",
     savings: "Save ₹672",
-    image: airVentImg,
+    image: comboImage1Img,
     link: "/category/3-in-1-car-combo-25W-wireless-charger"
   },
   {
@@ -36,11 +34,10 @@ const categoriesData = [
     badgeText: "WORKSTATION",
     badgeIcon: MonitorSmartphone,
     title: "2-IN-1 HOME AND OFFICE COMBO",
-    subtitle: "Desk Stand & Wall Mount",
-    description: "High-stability weighted desktop dock paired with an ultra-slim flush wall bracket for clutter-free 25W fast wireless charging.",
+    description: "One charger, two stands, multiple ways to charge. Keep your home and workspace organised with a 25W wireless charging pad that works seamlessly with both the Wall Stand and Table Stand, giving you convenient charging wherever you need it.",
     price: "₹2,335 Flat",
     savings: "Save ₹672",
-    image: tableStandImg,
+    image: homeOffice1,
     link: "/category/home-and-office-combo-25W-wireless-charger"
   },
   {
@@ -48,7 +45,6 @@ const categoriesData = [
     badgeText: "OEM INTEGRATION",
     badgeIcon: ShieldCheck,
     title: "CAR SPECIFIC",
-    subtitle: "Precision Molded For Your Car",
     description: "Custom-fit wireless charging docks engineered specifically for Fronx, Baleno, Glanza, Ertiga, Swift, and more.",
     price: "₹2,098 Flat",
     savings: "100% Fit Guarantee",
@@ -70,16 +66,13 @@ export default function CategoriesPage() {
               Home
             </Link>
             <span className="text-gray-400">/</span>
-            <span className="text-[#0A1E3F] font-bold">Categories</span>
+            <span className="text-[#0A1E3F] font-bold">Category</span>
           </nav>
 
         </div>
 
         {/* Header */}
         <div className="text-center space-y-2 mb-6 md:mb-8">
-          <span className="text-[#0A1E3F] text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase block">
-            Automotive & Desk Charging Architecture
-          </span>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
             Shop By <span className="text-[#0A1E3F]">Categories</span>
           </h1>
@@ -89,8 +82,8 @@ export default function CategoriesPage() {
 
         </div>
 
-        {/* Categories Grid (4 Category Divs) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        {/* Categories Grid (4 Category Divs - Adjusted for 1:1 Square Images & Tight Text Spacing) */}
+        <div className="max-w-[1180px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5">
           {categoriesData.map((cat, idx) => {
             const soldOut = cat.productId ? isSoldOut(cat.productId) : false;
             return (
@@ -101,8 +94,8 @@ export default function CategoriesPage() {
                   soldOut ? 'border-red-300 opacity-90' : 'border-[#0A1E3F]/40 hover:border-[#0A1E3F]'
                 }`}
               >
-                {/* Product Image Stage (Edge-to-Edge) */}
-                <div className="w-full h-48 sm:h-56 bg-transparent border-b border-[#E2DAC8] p-0 flex items-center justify-center overflow-hidden relative">
+                {/* Product Image Stage (Edge-to-Edge 1:1 Aspect Ratio) */}
+                <div className="w-full aspect-square bg-transparent border-b border-[#E2DAC8] p-0 flex items-center justify-center overflow-hidden relative">
                   <img 
                     src={cat.image} 
                     alt={cat.title} 
@@ -112,34 +105,31 @@ export default function CategoriesPage() {
                   />
                   
                   {soldOut && (
-                    <div className="absolute top-3 right-3">
-                      <span className="text-[10px] font-bold tracking-wider uppercase text-red-700 bg-red-100 px-2 py-1 rounded-none border border-red-300">
+                    <div className="absolute top-2.5 right-2.5">
+                      <span className="text-[10px] font-bold tracking-wider uppercase text-red-700 bg-red-100 px-2 py-0.5 rounded-none border border-red-300">
                         Sold Out
                       </span>
                     </div>
                   )}
                 </div>
 
-                {/* Content Section */}
-                <div className="relative z-10 flex flex-col flex-1 justify-between p-4 sm:p-6">
+                {/* Content Section (Tight Spacing, No Extra Gaps) */}
+                <div className="relative z-10 flex flex-col flex-1 justify-between p-3 sm:p-3.5">
                   <div>
-                    <p className="text-[#0A1E3F] text-[10px] sm:text-xs font-semibold tracking-wider uppercase mb-1">
-                      {cat.subtitle}
-                    </p>
-                    <h2 className="text-base sm:text-xl font-['Anton'] text-[#0A1E3F] uppercase tracking-wide group-hover:text-[#152B52] transition-colors mb-2 leading-tight">
+                    <h2 className="text-sm sm:text-base font-['Anton'] text-[#0A1E3F] uppercase tracking-wide group-hover:text-[#152B52] transition-colors mb-1 leading-snug">
                       {cat.title}
                     </h2>
-                    <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4 line-clamp-2">
+                    <p className="text-gray-600 text-[11px] sm:text-xs leading-normal mb-2.5">
                       {cat.description}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[#E2DAC8] mt-auto flex flex-col gap-2.5">
+                  <div className="pt-2 border-t border-[#E2DAC8] mt-auto flex flex-col gap-1.5">
                     <div className="flex justify-between items-baseline">
-                      <span className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider block">Starting at</span>
-                      <span className="text-base sm:text-lg font-['Anton'] text-[#0A1E3F] tracking-wide">{cat.price}</span>
+                      <span className="text-[10px] sm:text-[11px] text-gray-600 uppercase tracking-wider block">Starting at</span>
+                      <span className="text-sm sm:text-base font-['Anton'] text-[#0A1E3F] tracking-wide">{cat.price}</span>
                     </div>
-                    <span className={`w-full text-center py-2.5 px-4 rounded-none font-bold text-xs uppercase tracking-widest transition-all ${
+                    <span className={`w-full text-center py-2 px-3 rounded-none font-bold text-[11px] sm:text-xs uppercase tracking-widest transition-all ${
                       soldOut 
                         ? 'bg-red-100 text-red-700 hover:bg-red-200' 
                         : 'bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6]'
