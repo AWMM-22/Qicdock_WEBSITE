@@ -94,11 +94,6 @@ export default function Header() {
       path: '/category/home-and-office-combo-25W-wireless-charger', 
       tag: 'Desk & Wall' 
     },
-    { 
-      name: 'Car Specific Dock', 
-      path: '/category/vehicle-specific', 
-      tag: 'OEM Fit' 
-    },
   ];
 
   const popularSearches = ['Fronx', 'Wireless Charger', 'All in One', 'Air Vent', 'Table Stand', 'Ertiga', 'Swift'];

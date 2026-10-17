@@ -25,9 +25,12 @@ import {
   ThermometerSnowflake,
   Smartphone,
   Layers,
-  Award
+  Award,
+  SlidersHorizontal
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
+import CompareModal from '../components/CompareModal';
+import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 import fiveInOneImage from '../assets/images/5in1image.jpeg';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
@@ -35,14 +38,13 @@ import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
 import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp';
 import dzireSwiftImg from '../assets/images/Dzire and Swift.webp';
-import dzireSwiftPng from '../assets/images/Dzire and Swift.png';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
-import combined1Img from '../assets/images/combined-1.png';
+import combined1Img from '../assets/images/homeoffice1.jpeg';
 import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
-import mainCarousel5 from '../assets/images/main carousel 5.png';
-import mainCarousel6 from '../assets/images/main carousel 6.png';
+import mainCarousel5 from '../assets/images/homeoffice3.jpeg';
+import mainCarousel6 from '../assets/images/wallstand_1.jpeg';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
 import wallStand1Img from '../assets/images/wallstand_1.jpeg';
@@ -79,8 +81,8 @@ const CAR_OPTIONS: CarOption[] = [
     brand: 'Universal Fit',
     yearRange: 'All Cars & Models',
     trayFit: 'Center Console Fit',
-    imgThumb: dzireSwiftPng,
-    plateImg: dzireSwiftPng,
+    imgThumb: dzireSwiftImg,
+    plateImg: dzireSwiftImg,
     price: 2634,
     mrp: 3455
   },
@@ -232,8 +234,8 @@ const MODULE_OPTIONS: ModuleOption[] = [
     name: 'Universal Centre Console Dock',
     price: 500,
     mrp: 899,
-    thumbImg: dzireSwiftPng,
-    stageImg: dzireSwiftPng,
+    thumbImg: dzireSwiftImg,
+    stageImg: dzireSwiftImg,
     slotStyles: { left: '300px', top: '510px', width: '220px', height: '220px', zIndex: 98 },
     description: 'Precision molded charging base engineered for the lower center console with non-slip silicone backing and factory OEM dashboard finish.',
     features: [
@@ -243,7 +245,7 @@ const MODULE_OPTIONS: ModuleOption[] = [
       'Includes stealth low-profile Type-C power connector for clean cabin wiring'
     ],
     galleryImages: [
-      dzireSwiftPng,
+      dzireSwiftImg,
       combinedImg
     ]
   },
@@ -503,6 +505,7 @@ export default function FiveInOneCombo() {
   // State: Modal for "View more"
   const [activeModalModule, setActiveModalModule] = useState<ModuleOption | null>(null);
   const [activeModalImageIdx, setActiveModalImageIdx] = useState<number>(0);
+  const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);
 
   // Notification for added to cart
   const [addedToast, setAddedToast] = useState<boolean>(false);
@@ -601,7 +604,7 @@ export default function FiveInOneCombo() {
             <span>/</span>
             <span onClick={() => navigate('/category')} className="hover:underline cursor-pointer">Category</span>
             <span>/</span>
-            <span className="text-[#0A1E3F] font-semibold">CarCombo</span>
+            <span className="text-[#0A1E3F] font-semibold">5-in-1 Car Combo</span>
           </div>
 
           {/* Product Image Stage Carousel (Includes all_in_1combo, Matte Black Hook, Minimalist Wall-Mount, combo image 1) */}
@@ -871,8 +874,16 @@ export default function FiveInOneCombo() {
               </div>
             </section>
 
-            {/* Desktop-only Add to Cart Button */}
-            <div className="hidden lg:block pt-1.5">
+            {/* Desktop-only Add to Cart Button & Compare Button */}
+            <div className="hidden lg:block pt-1.5 space-y-2">
+              <button
+                type="button"
+                onClick={() => setIsCompareOpen(true)}
+                className="w-full h-[42px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded-md transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span>Compare Combos</span>
+              </button>
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -1057,16 +1068,6 @@ export default function FiveInOneCombo() {
                   The QicDock All-in-One Combo features a 25W Wireless Charging Pad with five dedicated stands for convenient phone placement across your daily routine. From in-car charging to your home and office setup, enjoy greater flexibility with one charger designed to work across multiple mounting options.
                 </p>
               </div>
-            </div>
-
-            {/* 5-in-1 Ecosystem Image (Fit No Padding) */}
-            <div className="w-full my-4 rounded-lg overflow-hidden border border-[#0A1E3F]/20 shadow-md p-0">
-              <img 
-                src={fiveInOneImage} 
-                alt="QicDock 5-in-1 Ecosystem - Charge Across Your Day" 
-                className="w-full h-auto object-cover block m-0 p-0"
-                loading="lazy"
-              />
             </div>
 
 
@@ -1582,19 +1583,32 @@ export default function FiveInOneCombo() {
         </div>
 
         {/* ======================================================== */}
-        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button)              */}
-        {/* ======================================================== */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)]">
+        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button) */}
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)] flex gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCompareOpen(true)}
+            className="flex-1 h-[46px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Compare</span>
+          </button>
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-2 transition shadow cursor-pointer"
+            className="flex-[2] h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow cursor-pointer"
           >
             <span>ADD TO CART</span>
             <span>-</span>
             <span>₹{totalPrice.toLocaleString('en-IN')}</span>
           </button>
         </div>
+
+        {/* WhatsApp Floating Chat Button */}
+        <WhatsAppChatButton />
+
+        {/* Comparison Modal */}
+        <CompareModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
 
       </div>
 

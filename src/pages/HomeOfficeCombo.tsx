@@ -25,22 +25,24 @@ import {
   ThermometerSnowflake,
   Smartphone,
   Layers,
-  Award
+  Award,
+  SlidersHorizontal
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
+import CompareModal from '../components/CompareModal';
+import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 import homeOffice1 from '../assets/images/homeoffice1.jpeg';
 import homeOffice2 from '../assets/images/homeoffice2.jpeg';
 import homeOffice3 from '../assets/images/homeoffice3.jpeg';
 import dzireSwiftImg from '../assets/images/Dzire and Swift.webp';
-import dzireSwiftPng from '../assets/images/Dzire and Swift.png';
 import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
-import combined1Img from '../assets/images/combined-1.png';
+import combined1Img from '../assets/images/homeoffice1.jpeg';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
 import wallStand1Img from '../assets/images/wallstand_1.jpeg';
@@ -73,8 +75,8 @@ const CAR_OPTIONS: CarOption[] = [
     brand: 'Universal Fit',
     yearRange: 'All Cars & Models',
     trayFit: 'Center Console Fit',
-    imgThumb: dzireSwiftPng,
-    plateImg: dzireSwiftPng,
+    imgThumb: dzireSwiftImg,
+    plateImg: dzireSwiftImg,
     price: 2335,
     mrp: 3007
   },
@@ -244,20 +246,48 @@ const WHATS_IN_THE_BOX = [
 // FAQ matching the 2-in-1 Home and Office Combo 25W Wireless Charging Ecosystem
 const FAQ_ITEMS = [
   {
-    q: 'What is the 2-in-1 Home and Office Combo – 25W Wireless Charger?',
-    a: 'The QICDOCK 2-in-1 Home and Office Combo features a 25W Magnetic Wireless Charger along with two practical mounting stands (Wall Stand and Table Stand). It gives you seamless flexibility to charge at your desk, bedside table, or wall with a neat, clutter-free setup.'
+    q: '1. Why should I buy the Home & Office Combo instead of a regular wireless charger?',
+    a: 'QICDOCK offers two charging locations using a single 25W wireless charging pad. Switch between your desk and wall setup while keeping your space organised and reducing cable clutter.'
   },
   {
-    q: 'What comes in the box with the 2-in-1 Home and Office Combo?',
-    a: 'The package contains: (1) 25W Wireless Charging Pad, (2) Wall Stand Mount, (3) Table Stand Mount, (4) USB Type-C Cable, and (5) User Manual.'
+    q: '2. What is included in the QICDOCK Home & Office Combo?',
+    a: 'The combo includes one 25W magnetic wireless charging pad, one Wall Stand, and one Table Stand. Both stands work with the same interchangeable charging pad.'
   },
   {
-    q: 'How does the Wall Stand work?',
-    a: 'The Wall Stand mounts easily onto any wall surface beside your desk or bedside table, giving you a dedicated vertical dock for effortless one-handed magnetic charging without cluttering tabletop space.'
+    q: '3. Do I need to drill holes to install the Wall Stand?',
+    a: 'No. The Wall Stand uses an adhesive mounting system that can be installed on a suitable clean, dry, and smooth surface without drilling holes.'
   },
   {
-    q: 'Which phone models are compatible?',
-    a: 'Supports Apple iPhones (12 through 16 Pro Max/Pro/Plus/mini series with MagSafe), Qi2 compatible phones, and other Qi-standard compatible smartphones with a magnetic ring or case.'
+    q: '4. Can I use my phone while it is charging on the Table Stand?',
+    a: 'Yes, you can check notifications and attend calls while charging. However, heavy usage like gaming or streaming may generate additional heat and reduce charging speed.'
+  },
+  {
+    q: '5. Can I keep the Wall Stand and Table Stand installed in different locations?',
+    a: 'Yes! Keep the Wall Stand near your bedside and the Table Stand on your work desk. Simply slide the same charging pad between them whenever needed.'
+  },
+  {
+    q: '6. Will the Wall Stand damage my wall when removed?',
+    a: 'The adhesive may leave residue or affect delicate paint and wallpaper, depending on the surface. For best results, install it on a suitable smooth, clean, and dry surface.'
+  },
+  {
+    q: '7. Will my phone stay securely attached to the Wall Stand?',
+    a: 'QICDOCK uses magnetic alignment to hold compatible phones securely. For better grip, use a MagSafe-compatible iPhone or a suitable magnetic case, and ensure the stand is properly installed.'
+  },
+  {
+    q: '8. Does the Table Stand require any installation?',
+    a: 'No drilling or permanent installation is needed. Simply place the Table Stand on a stable, flat surface, slide in the charging pad, and connect it to power.'
+  },
+  {
+    q: '9. Will I face heating-related issues while charging?',
+    a: 'Some heating is normal. Temperatures above 28°C, heavy phone usage, and poor ventilation may increase heat and reduce charging speed.'
+  },
+  {
+    q: '10. Does QICDOCK deliver 25W charging to every phone?',
+    a: "QICDOCK supports up to 25W charging. Actual speed depends on your phone's compatibility, power adapter, battery level, and temperature."
+  },
+  {
+    q: '11. Should I use my phone while charging?',
+    a: 'Avoid heavy phone usage, such as gaming or streaming, while charging. It generates additional heat and may slow down charging speed.'
   }
 ];
 
@@ -411,6 +441,7 @@ export default function HomeOfficeCombo() {
   // State: Modal for "View more"
   const [activeModalModule, setActiveModalModule] = useState<ModuleOption | null>(null);
   const [activeModalImageIdx, setActiveModalImageIdx] = useState<number>(0);
+  const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);
 
   // Notification for added to cart
   const [addedToast, setAddedToast] = useState<boolean>(false);
@@ -714,8 +745,16 @@ export default function HomeOfficeCombo() {
               </div>
             </section>
 
-            {/* Desktop-only Add to Cart Button */}
-            <div className="hidden lg:block pt-1.5">
+            {/* Desktop-only Add to Cart Button & Compare Button */}
+            <div className="hidden lg:block pt-1.5 space-y-2">
+              <button
+                type="button"
+                onClick={() => setIsCompareOpen(true)}
+                className="w-full h-[42px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded-md transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span>Compare Combos</span>
+              </button>
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -1158,20 +1197,32 @@ export default function HomeOfficeCombo() {
           </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button)              */}
-        {/* ======================================================== */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)]">
+        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button) */}
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)] flex gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCompareOpen(true)}
+            className="flex-1 h-[46px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Compare</span>
+          </button>
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-2 transition shadow cursor-pointer"
+            className="flex-[2] h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow cursor-pointer"
           >
             <span>ADD TO CART</span>
             <span>-</span>
             <span>₹{totalPrice.toLocaleString('en-IN')}</span>
           </button>
         </div>
+
+        {/* WhatsApp Floating Chat Button */}
+        <WhatsAppChatButton />
+
+        {/* Comparison Modal */}
+        <CompareModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
 
       </div>
 

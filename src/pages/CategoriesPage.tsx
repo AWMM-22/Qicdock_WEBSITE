@@ -1,9 +1,8 @@
 import { ShieldCheck, Layers, MonitorSmartphone, Car, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useInventory } from '../context/InventoryContext';
-import centerMountTransparentImg from '../assets/images/center-mount-transparent.webp';
 import fiveInOneImage from '../assets/images/5in1image.jpeg';
-import comboImage1Img from '../assets/images/combo image 1.png';
+import comboImage1Img from '../assets/images/3in1 copy.webp';
 import homeOffice1 from '../assets/images/homeoffice1.jpeg';
 
 const categoriesData = [
@@ -39,17 +38,6 @@ const categoriesData = [
     savings: "Save ₹672",
     image: homeOffice1,
     link: "/category/home-and-office-combo-25W-wireless-charger"
-  },
-  {
-    productId: "vehicle-specific",
-    badgeText: "OEM INTEGRATION",
-    badgeIcon: ShieldCheck,
-    title: "CAR SPECIFIC",
-    description: "Custom-fit wireless charging docks engineered specifically for Fronx, Baleno, Glanza, Ertiga, Swift, and more.",
-    price: "₹2,098 Flat",
-    savings: "100% Fit Guarantee",
-    image: centerMountTransparentImg,
-    link: "/category/vehicle-specific"
   }
 ];
 
@@ -82,8 +70,8 @@ export default function CategoriesPage() {
 
         </div>
 
-        {/* Categories Grid (4 Category Divs - Adjusted for 1:1 Square Images & Tight Text Spacing) */}
-        <div className="max-w-[1180px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5">
+        {/* Categories Grid (3 Category Divs - Centered & Compact Image Size) */}
+        <div className="max-w-[960px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           {categoriesData.map((cat, idx) => {
             const soldOut = cat.productId ? isSoldOut(cat.productId) : false;
             return (
@@ -94,14 +82,14 @@ export default function CategoriesPage() {
                   soldOut ? 'border-red-300 opacity-90' : 'border-[#0A1E3F]/40 hover:border-[#0A1E3F]'
                 }`}
               >
-                {/* Product Image Stage (Edge-to-Edge 1:1 Aspect Ratio) */}
-                <div className="w-full aspect-square bg-transparent border-b border-[#E2DAC8] p-0 flex items-center justify-center overflow-hidden relative">
+                {/* Product Image Stage (Compact 1:1 Image Presentation) */}
+                <div className="w-full h-40 sm:h-44 md:h-48 bg-white/40 border-b border-[#E2DAC8] p-3 flex items-center justify-center overflow-hidden relative">
                   <img 
                     src={cat.image} 
                     alt={cat.title} 
                     loading="lazy"
                     decoding="async" 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                    className="max-h-full max-w-full aspect-square object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs" 
                   />
                   
                   {soldOut && (
@@ -114,9 +102,9 @@ export default function CategoriesPage() {
                 </div>
 
                 {/* Content Section (Tight Spacing, No Extra Gaps) */}
-                <div className="relative z-10 flex flex-col flex-1 justify-between p-3 sm:p-3.5">
+                <div className="relative z-10 flex flex-col flex-1 justify-between p-3.5 sm:p-4">
                   <div>
-                    <h2 className="text-sm sm:text-base font-['Anton'] text-[#0A1E3F] uppercase tracking-wide group-hover:text-[#152B52] transition-colors mb-1 leading-snug">
+                    <h2 className="text-sm sm:text-base font-['Anton'] text-[#0A1E3F] uppercase tracking-wide group-hover:text-[#152B52] transition-colors mb-1.5 leading-snug">
                       {cat.title}
                     </h2>
                     <p className="text-gray-600 text-[11px] sm:text-xs leading-normal mb-2.5">

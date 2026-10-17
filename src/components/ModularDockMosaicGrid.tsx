@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Check, Zap, Wifi } from 'lucide-react';
 import tableStandImg from '../assets/images/table_stand_mount.webp';
 import wallStandImg from '../assets/images/wall_stand_mount.webp';
-import consoleDock3XoImg from '../assets/images/3XO.png';
+import consoleDock3XoImg from '../assets/images/3XO.webp';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';

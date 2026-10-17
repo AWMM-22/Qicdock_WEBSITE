@@ -4,7 +4,7 @@ import { Check, ShoppingBag, Wifi, Disc, Wind, Smartphone, Plus } from 'lucide-r
 import { addToCart } from '../lib/cart';
 
 // Real product images from assets
-import consoleDock3XoImg from '../assets/images/3XO.png';
+import consoleDock3XoImg from '../assets/images/3XO.webp';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';

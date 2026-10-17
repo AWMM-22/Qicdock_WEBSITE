@@ -28,6 +28,7 @@ import {
   Award
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
+import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 import fiveInOneImage from '../assets/images/5in1image.jpeg';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
@@ -35,14 +36,13 @@ import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
 import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp';
 import dzireSwiftImg from '../assets/images/Dzire and Swift.webp';
-import dzireSwiftPng from '../assets/images/Dzire and Swift.png';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
-import combined1Img from '../assets/images/combined-1.png';
+import combined1Img from '../assets/images/homeoffice1.jpeg';
 import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
-import mainCarousel5 from '../assets/images/main carousel 5.png';
-import mainCarousel6 from '../assets/images/main carousel 6.png';
+import mainCarousel5 from '../assets/images/homeoffice3.jpeg';
+import mainCarousel6 from '../assets/images/wallstand_1.jpeg';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
 import homeOffice3 from '../assets/images/homeoffice3.jpeg';
@@ -80,8 +80,8 @@ const CAR_OPTIONS: CarOption[] = [
     brand: 'Universal Fit',
     yearRange: 'All Cars & Models',
     trayFit: 'Center Console Fit',
-    imgThumb: dzireSwiftPng,
-    plateImg: dzireSwiftPng,
+    imgThumb: dzireSwiftImg,
+    plateImg: dzireSwiftImg,
     price: 2634,
     mrp: 3455
   },
@@ -233,8 +233,8 @@ const MODULE_OPTIONS: ModuleOption[] = [
     name: 'Universal Centre Console Dock',
     price: 500,
     mrp: 899,
-    thumbImg: dzireSwiftPng,
-    stageImg: dzireSwiftPng,
+    thumbImg: dzireSwiftImg,
+    stageImg: dzireSwiftImg,
     slotStyles: { left: '300px', top: '510px', width: '220px', height: '220px', zIndex: 98 },
     description: 'Precision molded charging base engineered for the lower center console with non-slip silicone backing and factory OEM dashboard finish.',
     features: [
@@ -244,7 +244,7 @@ const MODULE_OPTIONS: ModuleOption[] = [
       'Includes stealth low-profile Type-C power connector for clean cabin wiring'
     ],
     galleryImages: [
-      dzireSwiftPng,
+      dzireSwiftImg,
       combinedImg
     ]
   },
@@ -1097,6 +1097,9 @@ export default function FiveInOneCarCombo() {
             <span>₹{totalPrice.toLocaleString('en-IN')}</span>
           </button>
         </div>
+
+        {/* WhatsApp Floating Chat Button */}
+        <WhatsAppChatButton />
 
       </div>
 

@@ -25,26 +25,28 @@ import {
   ThermometerSnowflake,
   Smartphone,
   Layers,
-  Award
+  Award,
+  SlidersHorizontal
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
+import CompareModal from '../components/CompareModal';
+import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 // Real asset imports
-import allInOneComboImg from '../assets/images/all_in_1combo.png';
-import comboImage1Img from '../assets/images/combo image 1.png';
+import allInOneComboImg from '../assets/images/homeoffice1.jpeg';
+import comboImage1Img from '../assets/images/3in1 copy.webp';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
 import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp';
 import dzireSwiftImg from '../assets/images/Dzire and Swift.webp';
-import dzireSwiftPng from '../assets/images/Dzire and Swift.png';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
-import combined1Img from '../assets/images/combined-1.png';
+import combined1Img from '../assets/images/homeoffice1.jpeg';
 import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
-import mainCarousel5 from '../assets/images/main carousel 5.png';
-import mainCarousel6 from '../assets/images/main carousel 6.png';
+import mainCarousel5 from '../assets/images/homeoffice3.jpeg';
+import mainCarousel6 from '../assets/images/wallstand_1.jpeg';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
@@ -76,8 +78,8 @@ const CAR_OPTIONS: CarOption[] = [
     brand: 'Universal Fit',
     yearRange: 'All Cars & Models',
     trayFit: 'Center Console Fit',
-    imgThumb: dzireSwiftPng,
-    plateImg: dzireSwiftPng,
+    imgThumb: dzireSwiftImg,
+    plateImg: dzireSwiftImg,
     price: 2335,
     mrp: 3007
   },
@@ -229,8 +231,8 @@ const MODULE_OPTIONS: ModuleOption[] = [
     name: 'Universal Centre Console Dock',
     price: 500,
     mrp: 899,
-    thumbImg: dzireSwiftPng,
-    stageImg: dzireSwiftPng,
+    thumbImg: dzireSwiftImg,
+    stageImg: dzireSwiftImg,
     slotStyles: { left: '300px', top: '510px', width: '220px', height: '220px', zIndex: 98 },
     description: 'Precision molded charging base engineered for the lower center console with non-slip silicone backing and factory OEM dashboard finish.',
     features: [
@@ -240,7 +242,7 @@ const MODULE_OPTIONS: ModuleOption[] = [
       'Includes stealth low-profile Type-C power connector for clean cabin wiring'
     ],
     galleryImages: [
-      dzireSwiftPng,
+      dzireSwiftImg,
       combinedImg
     ]
   }
@@ -264,23 +266,43 @@ const WHATS_IN_THE_BOX = [
   '1x Manual'
 ];
 
-// FAQ matching the Car Combo 25W Wireless Charging Ecosystem
+// FAQ matching the 3-in-1 Car Combo 25W Wireless Charging Ecosystem
 const FAQ_ITEMS = [
   {
-    q: 'What is the Car Combo 25W Wireless Charger Ecosystem?',
-    a: 'The QicDock Car Combo features a 25W Wireless Charger + 3 versatile stands (AC Air Vent Mobile Stand, Rear Passenger Headrest Stand, and Universal Centre Console Dock) for flexible mounting across your car. Designed for magnetic-safe iPhone charging, it keeps compatible phones aligned and charged at 25W.'
+    q: '1. Why should I buy the 3-in-1 Car Combo instead of a regular car charger?',
+    a: 'Unlike regular chargers with one fixed charging spot, QICDOCK offers three mounting locations using a single 25W charging pad, providing flexibility and reducing cable clutter.'
   },
   {
-    q: 'What comes in the box with the Car Combo?',
-    a: 'The package contains: (1) 25W Wireless Charging Pad, (2) AC Air Vent Mobile Stand, (3) Rear Passenger Headrest Stand, (4) Universal Centre Console Dock, and (5) User Manual.'
+    q: '2. Can I keep all three stands installed in my car?',
+    a: 'Yes! All three stands can remain installed. Simply slide the charging pad from one stand to another whenever needed, without reinstalling the stands.'
   },
   {
-    q: 'Will the custom console dock fit my specific car model?',
-    a: 'Yes! When configuring your combo, you select your car or choose universal. Each dock is precision-molded for your specific vehicle console or universal fit to drop snugly into place without adhesives or drilling.'
+    q: "3. Will the AC Vent Stand fit my car's air vents?",
+    a: "The AC Vent Stand is designed for compatible horizontal air vents. Ensure your vehicle's vent slats are suitable for secure installation."
   },
   {
-    q: 'Which phone models are compatible?',
-    a: 'Supports Apple iPhones (12 through 18 Pro Max/Pro/Plus/mini/Air series), Samsung Galaxy, Google Pixel, and other Qi-standard compatible smartphones. Note: Some phones require an external magnetic case for optimal alignment.'
+    q: '4. Can rear-seat passengers use the QICDOCK charger?',
+    a: 'Yes! The Rear Passenger Headrest Stand attaches to a compatible headrest rod, allowing passengers to conveniently access the charger while travelling.'
+  },
+  {
+    q: '5. Will my phone stay securely attached while driving on rough roads?',
+    a: "QICDOCK's magnetic charging pad is designed to hold compatible phones during normal driving. For better grip, use a MagSafe-compatible phone or magnetic case."
+  },
+  {
+    q: '6. Can I charge three phones simultaneously with the Car Combo?',
+    a: 'No. The combo includes one wireless charging pad and three interchangeable stands. You can charge one compatible phone at a time.'
+  },
+  {
+    q: '7. Will I face heating-related issues while charging?',
+    a: 'Some heating is normal. Temperatures above 28°C, heavy phone usage, and poor ventilation, especially inside a centre console, may increase heat and reduce charging speed.'
+  },
+  {
+    q: '8. Which cars are compatible with QICDOCK?',
+    a: 'QICDOCK offers a Universal Centre Console Dock (15 × 8 cm) designed for most cars, along with dedicated variants for Maruti Suzuki Fronx, Baleno, Swift, Dzire, and Ertiga; Toyota Taisor and Glanza; and Mahindra XUV 3XO. Fitment depends on the selected variant.'
+  },
+  {
+    q: '9. Does QICDOCK work only in cars?',
+    a: 'No! QICDOCK is a modular charging ecosystem designed for your car, home, and office. Choose from the 3-in-1 Car Combo, 2-in-1 Home & Office Combo, or 5-in-1 All-in-One Combo, all using the same interchangeable wireless charging pad.'
   }
 ];
 
@@ -437,6 +459,7 @@ export default function CarCombo() {
   // State: Modal for "View more"
   const [activeModalModule, setActiveModalModule] = useState<ModuleOption | null>(null);
   const [activeModalImageIdx, setActiveModalImageIdx] = useState<number>(0);
+  const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);
 
   // Notification for added to cart
   const [addedToast, setAddedToast] = useState<boolean>(false);
@@ -800,8 +823,16 @@ export default function CarCombo() {
               </div>
             </section>
 
-            {/* Desktop-only Add to Cart Button */}
-            <div className="hidden lg:block pt-1.5">
+            {/* Desktop-only Add to Cart Button & Compare Button */}
+            <div className="hidden lg:block pt-1.5 space-y-2">
+              <button
+                type="button"
+                onClick={() => setIsCompareOpen(true)}
+                className="w-full h-[42px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded-md transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span>Compare Combos</span>
+              </button>
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -1342,19 +1373,32 @@ export default function CarCombo() {
         </div>
 
         {/* ======================================================== */}
-        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button)              */}
-        {/* ======================================================== */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)]">
+        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button) */}
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)] flex gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCompareOpen(true)}
+            className="flex-1 h-[46px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Compare</span>
+          </button>
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-2 transition shadow cursor-pointer"
+            className="flex-[2] h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow cursor-pointer"
           >
             <span>ADD TO CART</span>
             <span>-</span>
             <span>₹{totalPrice.toLocaleString('en-IN')}</span>
           </button>
         </div>
+
+        {/* WhatsApp Floating Chat Button */}
+        <WhatsAppChatButton />
+
+        {/* Comparison Modal */}
+        <CompareModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
 
       </div>
 
