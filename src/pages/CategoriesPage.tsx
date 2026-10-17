@@ -1,8 +1,8 @@
-import { ShieldCheck, Layers, MonitorSmartphone, Car, ArrowRight, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, Layers, MonitorSmartphone, Car, ArrowRight, ArrowLeft, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useInventory } from '../context/InventoryContext';
 import fiveInOneImage from '../assets/images/5in1image.jpeg';
-import comboImage1Img from '../assets/images/3in1 copy.webp';
+import mainCarousel2 from '../assets/images/main carousel 2 .png';
 import homeOffice1 from '../assets/images/homeoffice1.jpeg';
 
 const categoriesData = [
@@ -25,7 +25,7 @@ const categoriesData = [
     description: "One charger, three stands, multiple ways to charge. Keep your car more organised with a dedicated charging setup instead of loose cables and chargers moving around the cabin.",
     price: "₹2,335 Flat",
     savings: "Save ₹672",
-    image: comboImage1Img,
+    image: mainCarousel2,
     link: "/category/3-in-1-car-combo-25W-wireless-charger"
   },
   {
@@ -64,10 +64,6 @@ export default function CategoriesPage() {
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
             Shop By <span className="text-[#0A1E3F]">Categories</span>
           </h1>
-          <p className="text-gray-600 text-xs sm:text-sm font-normal max-w-2xl mx-auto leading-relaxed">
-            Choose from specialized 25W wireless charging combos and car-specific docks engineered for seamless automotive and workstation power.
-          </p>
-
         </div>
 
         {/* Categories Grid (3 Category Divs - Centered & Compact Image Size) */}
@@ -82,8 +78,8 @@ export default function CategoriesPage() {
                   soldOut ? 'border-red-300 opacity-90' : 'border-[#0A1E3F]/40 hover:border-[#0A1E3F]'
                 }`}
               >
-                {/* Product Image Stage (Compact 1:1 Image Presentation) */}
-                <div className="w-full h-40 sm:h-44 md:h-48 bg-white/40 border-b border-[#E2DAC8] p-3 flex items-center justify-center overflow-hidden relative">
+                {/* Product Image Stage (Compact 1:1 Image Presentation - no top/bottom padding) */}
+                <div className="w-full h-40 sm:h-44 md:h-48 bg-white/40 border-b border-[#E2DAC8] px-3 py-0 flex items-center justify-center overflow-hidden relative">
                   <img 
                     src={cat.image} 
                     alt={cat.title} 
@@ -135,18 +131,23 @@ export default function CategoriesPage() {
         <div className="mt-16 bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-none p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
           <div className="space-y-1">
             <h3 className="text-xl font-['Anton'] text-[#0A1E3F] uppercase tracking-wide">
-              Not sure which setup fits your vehicle?
+              Not sure which Combo fits your requirements?
             </h3>
             <p className="text-gray-600 text-sm">
-              Use our interactive Vehicle Compatibility Engine to filter by your exact car make, model, and year.
+              Chat with our assistant to match your exact combo and add the combo directly to cart in seconds!
             </p>
           </div>
-          <Link
-            to="/#compatibility"
-            className="whitespace-nowrap px-6 py-3.5 rounded-none bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] font-bold text-xs uppercase tracking-widest transition-all shadow-md"
+          <button
+            type="button"
+            onClick={() => {
+              console.log('Opening assistant...');
+              window.dispatchEvent(new CustomEvent('openCarFinderChatbot'));
+            }}
+            className="whitespace-nowrap px-6 py-3.5 rounded-none bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] font-bold text-xs uppercase tracking-widest transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
           >
-            Launch Vehicle Engine
-          </Link>
+            <Sparkles className="w-4 h-4 text-[#EBE5D9]" />
+            Qicdock Assistant
+          </button>
         </div>
 
       </div>

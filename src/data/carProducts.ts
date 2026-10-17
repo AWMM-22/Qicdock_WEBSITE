@@ -11,7 +11,7 @@ import wallStandImg from '../assets/images/wall_stand_mount.webp';
 import tableStandImg from '../assets/images/table_stand_mount.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
-import combinedImg from '../assets/images/3in1 copy.webp';
+import combinedImg from '../assets/images/3in1landing.jpeg';
 
 export interface CarProduct {
   id: string;

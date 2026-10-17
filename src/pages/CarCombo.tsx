@@ -43,16 +43,18 @@ import dzireSwiftImg from '../assets/images/Dzire and Swift.webp';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
-import combined1Img from '../assets/images/homeoffice1.jpeg';
+import combined1Img from '../assets/images/threein1combomain.png';
+import mainCarousel2 from '../assets/images/main carousel 2 .png';
+import mainCarousel3 from '../assets/images/main carousel 3.png';
 import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
-import mainCarousel5 from '../assets/images/homeoffice3.jpeg';
-import mainCarousel6 from '../assets/images/wallstand_1.jpeg';
+import mainCarousel5 from '../assets/images/main carousel 5.png';
+import mainCarousel6 from '../assets/images/main carousel 6.png';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
   { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK Car Combo Video' },
-  { type: 'image', src: comboImage1Img, alt: 'QICDOCK Car Combo All-in-One Kit' },
-  { type: 'image', src: allInOneComboImg, alt: '3-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands' },
+  { type: 'image', src: mainCarousel2, alt: 'QICDOCK Car Combo View 2' },
+  { type: 'image', src: mainCarousel3, alt: 'QICDOCK Car Combo View 3' },
   { type: 'image', src: mainCarousel4, alt: 'QICDOCK Car Combo View 4' },
   { type: 'image', src: mainCarousel5, alt: 'QICDOCK Car Combo View 5' },
   { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' }

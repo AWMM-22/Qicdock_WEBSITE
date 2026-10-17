@@ -13,6 +13,53 @@ import threeXoImg from '../assets/images/3XO.webp';
 import universalPadImg from '../assets/images/Universal_.webp';
 import tableStandImg from '../assets/images/table_stand_mount.webp';
 import qicdockLogo from '../assets/images/qicdocklogo.png';
+import homeOfficeImg from '../assets/images/homeoffice1.jpeg';
+import threeInOneLandingImg from '../assets/images/3in1landing.jpeg';
+import fiveInOneCombo3Img from '../assets/images/5in1combo_3.jpeg';
+
+export interface ComboProduct {
+  id: string;
+  name: string;
+  slot: string;
+  price: number;
+  originalPrice: number;
+  image: string;
+  link: string;
+  desc: string;
+}
+
+export const COMBO_PRODUCTS: Record<string, ComboProduct> = {
+  'home-office': {
+    id: 'home-office-combo',
+    name: '2-in-1 Home and Office Combo 25W Wireless Charging Pad + 2 Stands',
+    slot: 'Home & Workstation',
+    price: 2335,
+    originalPrice: 3007,
+    image: homeOfficeImg,
+    link: '/category/home-and-office-combo-25W-wireless-charger',
+    desc: 'Dual setup for desk and bedside with 25W Qi2 wireless charging.'
+  },
+  'car-space': {
+    id: 'car-combo-3in1',
+    name: '3-in-1 Car Combo 25W Wireless Charging Pad + 3 Stands',
+    slot: 'Cockpit & Car Mounts',
+    price: 2335,
+    originalPrice: 3007,
+    image: threeInOneLandingImg,
+    link: '/category/3-in-1-car-combo-25W-wireless-charger',
+    desc: 'Versatile in-car charging with AC vent, dashboard, and headrest mounts.'
+  },
+  'both': {
+    id: 'car-combo-5in1',
+    name: '5-in-1 Car Combo 25W Wireless Charging Pad + 4 Stands + 1 Dock',
+    slot: 'Car, Home & Office Complete',
+    price: 2634,
+    originalPrice: 3455,
+    image: fiveInOneCombo3Img,
+    link: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands',
+    desc: 'Ultimate versatility with 5 interchangeable stands and charging dock.'
+  }
+};
 
 export interface CarProduct {
   id: string;
@@ -212,10 +259,11 @@ interface ChatMessage {
   id: string;
   sender: 'bot' | 'user';
   text?: string;
-  type?: 'text' | 'options' | 'product_card';
+  type?: 'text' | 'options' | 'product_card' | 'combo_card';
   options?: Array<{ label: string; value: string; icon?: string }>;
   product?: CarProduct;
-  step?: 'brand' | 'model';
+  combo?: ComboProduct;
+  step?: 'location';
 }
 
 export default function CarFinderChatbot() {
@@ -397,13 +445,10 @@ export default function CarFinderChatbot() {
 
   // Listen for custom open event (e.g. from Find Your Car section on Homepage)
   useEffect(() => {
-    const handleOpenChatbot = (e: any) => {
+    const handleOpenChatbot = () => {
       setIsOpen(true);
       setHasOpenedBefore(true);
       trackAssistantOpen();
-      if (e?.detail?.brand) {
-        handleSelectBrand(e.detail.brand);
-      }
     };
     window.addEventListener('openCarFinderChatbot', handleOpenChatbot);
     return () => window.removeEventListener('openCarFinderChatbot', handleOpenChatbot);
@@ -417,20 +462,19 @@ export default function CarFinderChatbot() {
         {
           id: 'welcome-1',
           sender: 'bot',
-          text: 'Hi there! Welcome to QICDOCK Car Compatibility Assistant.',
+          text: 'Hi there!',
           type: 'text'
         },
         {
           id: 'welcome-2',
           sender: 'bot',
-          text: 'Which car brand do you drive? Choose below to see your precision-fit 25W magnetic dock:',
+          text: 'Where do you want to use the charger? Choose below to find your perfect charging setup.',
           type: 'options',
-          step: 'brand',
+          step: 'location',
           options: [
-            { label: 'Maruti Suzuki', value: 'maruti' },
-            { label: 'Toyota', value: 'toyota' },
-            { label: 'Mahindra', value: 'mahindra' },
-            { label: 'Other / Universal (Fits Any Car)', value: 'universal' }
+            { label: 'Home and Office space', value: 'home-office' },
+            { label: 'Car Space', value: 'car-space' },
+            { label: 'Both', value: 'both' }
           ]
         }
       ]);
@@ -443,111 +487,29 @@ export default function CarFinderChatbot() {
     }
   }, [messages, isOpen, dealStep, isOptimizing]);
 
-  const handleSelectBrand = (brandValue: string) => {
-    let brandLabel = 'Maruti Suzuki';
-    if (brandValue === 'toyota') brandLabel = 'Toyota';
-    if (brandValue === 'mahindra') brandLabel = 'Mahindra';
-    if (brandValue === 'universal') brandLabel = 'Universal (Fits Any Car)';
+  const handleSelectLocation = (value: string, label: string) => {
+    const combo = COMBO_PRODUCTS[value];
+    if (!combo) return;
 
-    trackAssistantAnswer('brand', 'Which car brand do you drive?', brandLabel, brandLabel);
-
-    // User message
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: brandLabel
-    };
-
-    if (brandValue === 'universal') {
-      const product = CAR_PRODUCTS['universal'];
-      setRecommendedProduct(product);
-      setDealStep('OFFER');
-      setPhoneInput('');
-      setPhoneError('');
-      setConfirmedPhone('');
-      setOptimizedDeal(null);
-      setDealAddedToCart(false);
-
-      const botResponse: ChatMessage = {
-        id: `bot-${Date.now() + 1}`,
-        sender: 'bot',
-        text: 'Here is our Universal Automotive Wireless Charging Pad that fits virtually any dashboard or console with high-grip silicone:'
-      };
-      const cardMsg: ChatMessage = {
-        id: `card-${Date.now() + 2}`,
-        sender: 'bot',
-        type: 'product_card',
-        product: product
-      };
-      setMessages(prev => [...prev, userMsg, botResponse, cardMsg]);
-      return;
-    }
-
-    let modelOptions: Array<{ label: string; value: string }> = [];
-
-    if (brandValue === 'maruti') {
-      modelOptions = [
-        { label: 'Fronx (2023 - 2025)', value: 'fronx' },
-        { label: 'Baleno (2022 - 2025)', value: 'baleno' },
-        { label: 'Ertiga (2019 - 2025)', value: 'ertiga' },
-        { label: 'Swift (4th Gen 2024-25)', value: 'swift-2024' },
-        { label: 'Swift Dzire (2020 - 2025)', value: 'dzire' },
-        { label: 'Other Model (Universal Fit)', value: 'universal' }
-      ];
-    } else if (brandValue === 'toyota') {
-      modelOptions = [
-        { label: 'Toyota Glanza (2022 - 2025)', value: 'glanza' },
-        { label: 'Toyota Urban Cruiser Taisor (2024 - 2025)', value: 'taisor' },
-        { label: 'Other Model (Universal Fit)', value: 'universal' }
-      ];
-    } else if (brandValue === 'mahindra') {
-      modelOptions = [
-        { label: 'Mahindra XUV 3XO (2024 - 2025)', value: '3xo' },
-        { label: 'Other Model (Universal Fit)', value: 'universal' }
-      ];
-    }
-
-    const botMsg: ChatMessage = {
-      id: `bot-${Date.now() + 1}`,
-      sender: 'bot',
-      text: `Awesome! Select your ${brandLabel} model:`,
-      type: 'options',
-      step: 'model',
-      options: modelOptions
-    };
-
-    setMessages(prev => [...prev, userMsg, botMsg]);
-  };
-
-  const handleSelectModel = (modelValue: string, modelLabel: string) => {
-    const product = CAR_PRODUCTS[modelValue] || CAR_PRODUCTS['universal'];
-    setRecommendedProduct(product);
-    setDealStep('OFFER');
-    setPhoneInput('');
-    setPhoneError('');
-    setConfirmedPhone('');
-    setOptimizedDeal(null);
-    setDealAddedToCart(false);
-
-    trackAssistantAnswer('model', 'Select your model', modelLabel, product.brand, modelLabel);
+    trackAssistantAnswer('location', 'Where do you want to use the charger?', label, label);
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       sender: 'user',
-      text: modelLabel
+      text: label
     };
 
     const botResponse: ChatMessage = {
       id: `bot-${Date.now() + 1}`,
       sender: 'bot',
-      text: `Found the exact 100% fit-guaranteed dock for your ${product.model}! Here are the specs:`
+      text: `Here is our recommended charging setup for your selection:`
     };
 
     const cardMsg: ChatMessage = {
       id: `card-${Date.now() + 2}`,
       sender: 'bot',
-      type: 'product_card',
-      product: product
+      type: 'combo_card',
+      combo: combo
     };
 
     setMessages(prev => [...prev, userMsg, botResponse, cardMsg]);
@@ -584,14 +546,13 @@ export default function CarFinderChatbot() {
       {
         id: `welcome-${Date.now()}`,
         sender: 'bot',
-        text: 'Which car brand do you drive? Choose below to find your dock:',
+        text: 'Where do you want to use the charger? Choose below to find your perfect charging setup.',
         type: 'options',
-        step: 'brand',
+        step: 'location',
         options: [
-          { label: 'Maruti Suzuki', value: 'maruti' },
-          { label: 'Toyota', value: 'toyota' },
-          { label: 'Mahindra', value: 'mahindra' },
-          { label: 'Other / Universal (Fits Any Car)', value: 'universal' }
+          { label: 'Home and Office space', value: 'home-office' },
+          { label: 'Car Space', value: 'car-space' },
+          { label: 'Both', value: 'both' }
         ]
       }
     ]);
@@ -717,10 +678,8 @@ export default function CarFinderChatbot() {
                           <button
                             key={optIdx}
                             onClick={() => {
-                              if (msg.step === 'brand') {
-                                handleSelectBrand(opt.value);
-                              } else if (msg.step === 'model') {
-                                handleSelectModel(opt.value, opt.label);
+                              if (msg.step === 'location') {
+                                handleSelectLocation(opt.value, opt.label);
                               }
                             }}
                             className="w-full text-left bg-white hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-white border border-[#D6CDB8] hover:border-[#0A1E3F] px-3.5 py-2.5 rounded-xl font-bold transition-all flex items-center justify-between group shadow-sm cursor-pointer"
@@ -732,6 +691,62 @@ export default function CarFinderChatbot() {
                             <ArrowRight className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                           </button>
                         ))}
+                      </div>
+                    )}
+
+                    {/* Combo Card Inside Chat */}
+                    {msg.type === 'combo_card' && msg.combo && (
+                      <div className="bg-white border-2 border-[#0A1E3F] rounded-2xl p-3.5 shadow-md space-y-3 mt-2 animate-in fade-in zoom-in-95 duration-200">
+                        {/* Image stage */}
+                        <div className="h-32 rounded-xl bg-[#FAF7F0] border border-[#E2DAC8] overflow-hidden relative flex items-center justify-center p-2">
+                          <img
+                            src={msg.combo.image}
+                            alt={msg.combo.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-contain"
+                          />
+                          <span className="absolute top-2 left-2 bg-[#0A1E3F] text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                            Best Match
+                          </span>
+                        </div>
+
+                        {/* Title & Slot */}
+                        <div>
+                          <h4 className="font-bold text-sm text-[#0A1E3F] leading-tight">
+                            {msg.combo.name}
+                          </h4>
+                          <p className="text-[11px] text-gray-500 mt-0.5">
+                            Setup: <strong className="text-gray-700">{msg.combo.slot}</strong>
+                          </p>
+                        </div>
+
+                        {/* Specs badges */}
+                        <div className="flex flex-wrap gap-1">
+                          <span className="bg-blue-50 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-100">
+                            25W Qi2 Fast Wireless
+                          </span>
+                          <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-100">
+                            1-Yr Warranty
+                          </span>
+                        </div>
+
+                        {/* Price & Go to page button */}
+                        <div className="pt-2 border-t border-[#EBE5D9] flex items-center justify-between">
+                          <div>
+                            <span className="text-[10px] text-gray-400 line-through block">₹{msg.combo.originalPrice}</span>
+                            <span className="text-lg font-['Anton'] text-[#0A1E3F]">₹{msg.combo.price}</span>
+                          </div>
+
+                          <Link
+                            to={msg.combo.link}
+                            onClick={() => setIsOpen(false)}
+                            className="bg-[#0A1E3F] hover:bg-[#152B52] text-white px-4 py-2.5 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+                          >
+                            <span>Go to page</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
                       </div>
                     )}
 

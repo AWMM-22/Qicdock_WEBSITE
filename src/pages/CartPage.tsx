@@ -383,161 +383,146 @@ export default function CartPage() {
     }
   };
 
-  const suggestions = [
-    {
-      id: 3,
-      name: 'Air Vent Clip Pro',
-      price: '₹399',
-      image: airVentImg,
-    },
-    {
-      id: 4,
-      name: 'Desktop Table Stand Base',
-      price: '₹299',
-      image: tableStandImg,
-    }
-  ];
-
   return (
-    <div className="min-h-screen bg-[#EBE5D9] text-[#0A1E3F] pt-6 pb-24 px-4 sm:px-6 lg:px-8 font-['Ubuntu']">
-      <div className="max-w-[1400px] mx-auto">
+    <div className="min-h-screen bg-[#EBE5D9] text-[#0A1E3F] pt-2 sm:pt-3 pb-6 sm:pb-8 px-3 sm:px-4 md:px-5 font-['Ubuntu']">
+      <div className="max-w-[1060px] mx-auto">
         
-        {/* Breadcrumb / Back */}
+        {/* Compact Header Bar */}
         {checkoutStep !== 'SUCCESS' && (
-          <div className="mb-6">
-            <Link to="/" className="text-sm font-medium text-gray-600 hover:text-[#0A1E3F] transition-colors flex items-center gap-2">
+          <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#D6CDB8]/70">
+            <h1 className="text-xl sm:text-2xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase leading-none flex items-baseline gap-2">
+              Your Cart <span className="text-gray-500 font-mono text-sm sm:text-base font-normal">({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
+            </h1>
+            <Link to="/" className="text-[11px] sm:text-xs font-semibold text-gray-600 hover:text-[#0A1E3F] transition-colors inline-flex items-center gap-1">
               ← Continue Shopping
             </Link>
           </div>
         )}
 
-        {checkoutStep !== 'SUCCESS' && (
-          <h1 className="text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase mb-8 md:mb-12">
-            Your Cart <span className="text-gray-600">({cartItems.length})</span>
-          </h1>
-        )}
-
         {checkoutStep === 'SUCCESS' ? (
-          <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-12 text-center flex flex-col items-center justify-center min-h-[40vh]">
-            <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-6">
-              <CheckCircle2 className="w-10 h-10 text-green-500" />
+          <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-5 sm:p-7 text-center flex flex-col items-center justify-center min-h-[30vh]">
+            <div className="w-12 h-12 bg-green-500/10 rounded-full flex items-center justify-center mb-2.5">
+              <CheckCircle2 className="w-6 h-6 text-green-500" />
             </div>
-            <h2 className="text-3xl font-bold mb-4 font-['Anton'] uppercase tracking-wide">Order Successful!</h2>
-            <p className="text-lg text-gray-700 font-medium mb-2">Thank you for your purchase.</p>
-            <p className="text-gray-600 mb-8 max-w-md">Your payment has been verified and a confirmation email has been sent. <strong className="text-[#0A1E3F]">Your order will be received in 5 days.</strong></p>
-            <Link to="/" className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-4 px-8 rounded-xl font-bold uppercase tracking-widest text-sm transition-colors">
+            <h2 className="text-xl sm:text-2xl font-bold mb-1.5 font-['Anton'] uppercase tracking-wide">Order Successful!</h2>
+            <p className="text-xs sm:text-sm text-gray-700 font-medium mb-1">Thank you for your purchase.</p>
+            <p className="text-xs text-gray-600 mb-4 max-w-md">Your payment has been verified and a confirmation email has been sent. <strong className="text-[#0A1E3F]">Your order will be received in 5 days.</strong></p>
+            <Link to="/" className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-2 px-5 rounded-lg font-bold uppercase tracking-widest text-xs transition-colors">
               Return Home
             </Link>
           </div>
         ) : cartItems.length === 0 ? (
-          <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-12 text-center flex flex-col items-center justify-center min-h-[40vh]">
-            <div className="w-20 h-20 bg-[#0A1E3F]/10 rounded-full flex items-center justify-center mb-6">
-              <Trash2 className="w-8 h-8 text-[#0A1E3F]" />
+          <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-6 sm:p-8 text-center flex flex-col items-center justify-center min-h-[30vh]">
+            <div className="w-12 h-12 bg-[#0A1E3F]/10 rounded-full flex items-center justify-center mb-3">
+              <Trash2 className="w-6 h-6 text-[#0A1E3F]" />
             </div>
-            <h2 className="text-2xl font-bold mb-4">Your cart is empty</h2>
-            <p className="text-gray-600 mb-8 max-w-md">Looks like you haven't added any products to your cart yet. Explore our high-performance charging solutions.</p>
-            <Link to="/category" className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-4 px-8 rounded-xl font-bold uppercase tracking-widest text-sm transition-colors">
+            <h2 className="text-lg sm:text-xl font-bold mb-1.5">Your cart is empty</h2>
+            <p className="text-xs text-gray-600 mb-4 max-w-md">Looks like you haven't added any products to your cart yet. Explore our high-performance charging solutions.</p>
+            <Link to="/category" className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] py-2 px-5 rounded-lg font-bold uppercase tracking-widest text-xs transition-colors">
               Start Shopping
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
+          <div className="flex flex-col lg:flex-row gap-3 sm:gap-3.5 items-start">
             
             {/* Left Col: Cart Items or Address Form */}
-            <div className="w-full lg:flex-1 space-y-4 md:space-y-6">
+            <div className="w-full lg:flex-1 space-y-2.5">
               
               {checkoutStep === 'CART' && (
                 <>
                 {/* Cart Items List */}
-                {cartItems.map((item) => (
-                  <div key={item.id} className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl md:rounded-3xl p-3 sm:p-4 md:p-6 flex flex-row items-start sm:items-center gap-3 sm:gap-4 md:gap-6 relative group hover:border-[#D6CDB8] transition-colors">
-                    
-                    {/* Remove btn (Mobile absolute, desktop standard) */}
-                    <button 
-                      onClick={() => handleRemove(item.id)}
-                      className="absolute top-3 right-3 sm:static sm:order-last w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-[#152B52]/5 hover:bg-red-500/20 text-gray-600 hover:text-red-500 transition-colors z-10"
-                    >
-                      <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    </button>
-
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-[#EBE5D9] rounded-xl border border-[#D6CDB8] flex items-center justify-center overflow-hidden shrink-0 p-1">
-                    <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-contain opacity-90 group-hover:scale-105 transition-transform" />
-                  </div>
-
-                  <div className="flex-1 w-full min-w-0">
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-2 mb-2 sm:mb-4">
-                      <div className="pr-6 sm:pr-0">
-                        <h3 className="text-sm sm:text-lg md:text-xl font-bold text-[#0A1E3F] mb-0.5 sm:mb-1 leading-tight truncate sm:whitespace-normal">{item.name}</h3>
-                        <p className="text-[10px] sm:text-xs md:text-sm text-[#0A1E3F] font-medium truncate sm:whitespace-normal">{item.variant}</p>
+                <div className="space-y-2">
+                  {cartItems.map((item) => (
+                    <div key={item.id} className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-2 sm:p-2.5 flex flex-row items-center gap-2.5 relative group hover:border-[#0A1E3F]/40 transition-colors shadow-2xs">
+                      
+                      {/* Thumbnail */}
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#EBE5D9] rounded-lg border border-[#D6CDB8] flex items-center justify-center overflow-hidden shrink-0 p-1">
+                        <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-contain opacity-90" />
                       </div>
-                      <div className="text-left sm:text-right mt-1 sm:mt-0">
-                        <div className="text-base sm:text-xl md:text-2xl font-['Anton'] tracking-wide leading-none">₹{(item.price * item.quantity).toLocaleString()}</div>
-                        {item.originalPrice > item.price && (
-                          <div className="text-[9px] sm:text-xs text-gray-600 line-through mt-0.5">₹{(item.originalPrice * item.quantity).toLocaleString()}</div>
-                        )}
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-4">
-                      {/* Qty Selector */}
-                      <div className="flex items-center bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg overflow-hidden h-9">
-                        <button 
-                          onClick={() => handleQuantity(item.id, -1)}
-                          className="w-9 h-full flex items-center justify-center hover:bg-[#152B52]/10 text-gray-600 hover:text-[#0A1E3F] transition-colors"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <div className="w-10 h-full flex items-center justify-center text-sm font-bold border-x border-[#D6CDB8]">
-                          {item.quantity}
+                      <div className="flex-1 min-w-0 pr-6 sm:pr-0">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-0.5 sm:gap-2 mb-1">
+                          <div className="min-w-0">
+                            <h3 className="text-xs sm:text-sm font-bold text-[#0A1E3F] leading-tight truncate">{item.name}</h3>
+                            <p className="text-[10px] sm:text-xs text-[#0A1E3F]/75 font-medium truncate">{item.variant}</p>
+                          </div>
+                          <div className="text-left sm:text-right shrink-0">
+                            <div className="text-sm sm:text-base font-['Anton'] tracking-wide leading-none text-[#0A1E3F]">₹{(item.price * item.quantity).toLocaleString()}</div>
+                            {item.originalPrice > item.price && (
+                              <div className="text-[9px] text-gray-500 line-through mt-0.5">₹{(item.originalPrice * item.quantity).toLocaleString()}</div>
+                            )}
+                          </div>
                         </div>
-                        <button 
-                          onClick={() => handleQuantity(item.id, 1)}
-                          className="w-9 h-full flex items-center justify-center hover:bg-[#152B52]/10 text-gray-600 hover:text-[#0A1E3F] transition-colors"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
+
+                        <div className="flex items-center justify-between">
+                          {/* Qty Selector */}
+                          <div className="flex items-center bg-[#EBE5D9] border border-[#D6CDB8] rounded-md overflow-hidden h-6 sm:h-7">
+                            <button 
+                              onClick={() => handleQuantity(item.id, -1)}
+                              className="w-6 sm:w-7 h-full flex items-center justify-center hover:bg-[#152B52]/10 text-gray-600 hover:text-[#0A1E3F] transition-colors"
+                            >
+                              <Minus className="w-2.5 h-2.5" />
+                            </button>
+                            <div className="w-7 sm:w-8 h-full flex items-center justify-center text-xs font-bold border-x border-[#D6CDB8]">
+                              {item.quantity}
+                            </div>
+                            <button 
+                              onClick={() => handleQuantity(item.id, 1)}
+                              className="w-6 sm:w-7 h-full flex items-center justify-center hover:bg-[#152B52]/10 text-gray-600 hover:text-[#0A1E3F] transition-colors"
+                            >
+                              <Plus className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+
+                          {/* Remove btn */}
+                          <button 
+                            onClick={() => handleRemove(item.id)}
+                            className="absolute top-2 right-2 sm:static w-6 h-6 flex items-center justify-center rounded-full bg-[#152B52]/5 hover:bg-red-500/15 text-gray-500 hover:text-red-600 transition-colors cursor-pointer"
+                            title="Remove item"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
 
                 {/* Intelligent Cross-Sell / Stand Add-on Recommendations */}
-                <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F]/30 rounded-2xl md:rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 pb-3 border-b border-[#E2DAC8]">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-[#0A1E3F] flex items-center justify-center text-[#F4F0E6] shrink-0">
-                        <Sparkles className="w-4 h-4" />
+                <div className="bg-[#FAF7F0] border border-[#0A1E3F]/25 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-2xs">
+                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-1 pb-1.5 border-b border-[#E2DAC8]">
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-5 h-5 rounded-full bg-[#0A1E3F] flex items-center justify-center text-[#F4F0E6] shrink-0">
+                        <Sparkles className="w-3 h-3" />
                       </div>
                       <div>
-                        <h3 className="text-sm sm:text-base font-bold text-[#0A1E3F] uppercase tracking-wide">
+                        <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wide leading-tight">
                           Smart Mount Recommendations
                         </h3>
-                        <p className="text-[11px] text-gray-600">
-                          Pair your core charger with additional mounts for your desk & bedroom at special bundle prices
+                        <p className="text-[10px] text-gray-600 leading-tight">
+                          Pair with extra mounts for desk & bedroom at special bundle prices
                         </p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 self-start sm:self-auto">
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 self-start sm:self-auto">
                       Save up to ₹450
                     </span>
                   </div>
 
                   {/* Add-on items row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {/* Option 1: Table Stand */}
-                    <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 flex items-center justify-between gap-3 group hover:border-[#0A1E3F]/50 transition-all">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-lg bg-[#FAF7F0] border border-[#E2DAC8] p-1 shrink-0 overflow-hidden flex items-center justify-center">
+                    <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-lg p-1.5 sm:p-2 flex items-center justify-between gap-2 hover:border-[#0A1E3F]/40 transition-all">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-9 h-9 rounded bg-[#FAF7F0] border border-[#E2DAC8] p-0.5 shrink-0 overflow-hidden flex items-center justify-center">
                           <img src={tableStandImg} alt="Table Stand" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                         </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-[#0A1E3F] leading-snug">Weighted Table Stand Base</h4>
-                          <p className="text-[10px] text-gray-500">For Desk & Office</p>
+                        <div className="min-w-0">
+                          <h4 className="text-[11px] font-bold text-[#0A1E3F] leading-tight truncate">Weighted Table Stand</h4>
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <span className="text-xs font-bold text-[#0A1E3F]">₹149</span>
-                            <span className="text-[10px] text-gray-400 line-through">₹599</span>
-                            <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">Save ₹450</span>
+                            <span className="text-[9px] text-gray-400 line-through">₹599</span>
+                            <span className="text-[8px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">Save ₹450</span>
                           </div>
                         </div>
                       </div>
@@ -562,25 +547,24 @@ export default function CartPage() {
                           setCartItems([...current]);
                           trackAnalyticsAddToCart(addon.id, addon.name, addon.price, 'cart_cross_sell');
                         }}
-                        className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
+                        className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
                       >
                         + Add
                       </button>
                     </div>
 
                     {/* Option 2: Air Vent */}
-                    <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 flex items-center justify-between gap-3 group hover:border-[#0A1E3F]/50 transition-all">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-lg bg-[#FAF7F0] border border-[#E2DAC8] p-1 shrink-0 overflow-hidden flex items-center justify-center">
+                    <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-lg p-1.5 sm:p-2 flex items-center justify-between gap-2 hover:border-[#0A1E3F]/40 transition-all">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-9 h-9 rounded bg-[#FAF7F0] border border-[#E2DAC8] p-0.5 shrink-0 overflow-hidden flex items-center justify-center">
                           <img src={airVentImg} alt="Air Vent" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                         </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-[#0A1E3F] leading-snug">Air Vent 360° Clip Base</h4>
-                          <p className="text-[10px] text-gray-500">For AC Dashboard</p>
+                        <div className="min-w-0">
+                          <h4 className="text-[11px] font-bold text-[#0A1E3F] leading-tight truncate">Air Vent 360° Clip</h4>
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <span className="text-xs font-bold text-[#0A1E3F]">₹99</span>
-                            <span className="text-[10px] text-gray-400 line-through">₹499</span>
-                            <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">Save ₹400</span>
+                            <span className="text-[9px] text-gray-400 line-through">₹499</span>
+                            <span className="text-[8px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">Save ₹400</span>
                           </div>
                         </div>
                       </div>
@@ -605,7 +589,7 @@ export default function CartPage() {
                           setCartItems([...current]);
                           trackAnalyticsAddToCart(addon.id, addon.name, addon.price, 'cart_cross_sell');
                         }}
-                        className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
+                        className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
                       >
                         + Add
                       </button>
@@ -613,20 +597,20 @@ export default function CartPage() {
                   </div>
 
                   {/* Option 3: Upgrade to All in one kit */}
-                  <div className="bg-[#FAF7F0] border border-[#0A1E3F]/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-[#FAF7F0] border border-[#E2DAC8] p-1 shrink-0 overflow-hidden flex items-center justify-center">
+                  <div className="bg-[#FAF7F0] border border-[#0A1E3F]/25 rounded-lg p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded bg-[#FAF7F0] border border-[#E2DAC8] p-0.5 shrink-0 overflow-hidden flex items-center justify-center">
                         <img src={combinedImg} alt="All In One Combo" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-[#0A1E3F] leading-snug">Want all 5 mounts for car, desk and wall?</h4>
-                        <p className="text-[10px] text-emerald-700 font-semibold">Switch to All In One Combo for maximum savings</p>
+                        <h4 className="text-[11px] font-bold text-[#0A1E3F] leading-tight">Want all 5 mounts for car, desk & wall?</h4>
+                        <p className="text-[9px] text-emerald-700 font-semibold leading-tight">Switch to All In One Combo for maximum savings</p>
                       </div>
                     </div>
                     <Link
                       to="/category/all-in-one"
                       onClick={() => trackComboUpgrade('Cart Items', 'All In One Combo', 1100)}
-                      className="inline-flex items-center justify-center bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors text-center shrink-0"
+                      className="inline-flex items-center justify-center bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors text-center shrink-0"
                     >
                       View All-In-One (Save ₹1,100)
                     </Link>
@@ -637,137 +621,137 @@ export default function CartPage() {
 
               {checkoutStep === 'ADDRESS' && (
                 // Address Form
-                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl md:rounded-3xl p-6 md:p-8">
-                  <div className="flex items-center justify-between mb-8">
-                    <h2 className="text-xl md:text-2xl font-bold font-['Anton'] uppercase tracking-wide">Shipping Address</h2>
+                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3.5 sm:p-4 shadow-2xs">
+                  <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#E2DAC8]">
+                    <h2 className="text-base font-bold font-['Anton'] uppercase tracking-wide">Shipping Address</h2>
                     <button 
                       onClick={() => setCheckoutStep('CART')}
-                      className="text-xs font-bold uppercase tracking-widest text-gray-600 hover:text-[#0A1E3F]"
+                      className="text-[11px] font-bold uppercase tracking-widest text-gray-600 hover:text-[#0A1E3F] cursor-pointer"
                     >
                       Edit Cart
                     </button>
                   </div>
 
-                  <form className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <form className="space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">Full Name *</label>
+                        <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">Full Name *</label>
                         <input 
                           type="text" required
                           value={addressDetails.name}
                           onChange={e => setAddressDetails(p => ({ ...p, name: e.target.value }))}
-                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">Phone Number *</label>
+                        <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">Phone Number *</label>
                         <input 
                           type="tel" required
                           value={addressDetails.phone}
                           onChange={e => setAddressDetails(p => ({ ...p, phone: e.target.value }))}
-                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                         />
                       </div>
                     </div>
                     
                     <div>
-                      <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">Email Address *</label>
+                      <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">Email Address *</label>
                       <input 
                         type="email" required
                         value={addressDetails.email}
                         onChange={e => setAddressDetails(p => ({ ...p, email: e.target.value }))}
-                        className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                        className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">Address *</label>
+                      <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">Address *</label>
                       <input 
                         type="text" required
                         value={addressDetails.addressLine}
                         onChange={e => setAddressDetails(p => ({ ...p, addressLine: e.target.value }))}
-                        className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                        className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                         placeholder="Street address, apartment, suite"
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">State *</label>
+                        <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">State *</label>
                         <input 
                           type="text" required
                           value={addressDetails.state}
                           onChange={e => setAddressDetails(p => ({ ...p, state: e.target.value }))}
-                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">PIN Code *</label>
+                        <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">PIN Code *</label>
                         <input 
                           type="text" required
                           value={addressDetails.pincode}
                           onChange={e => setAddressDetails(p => ({ ...p, pincode: e.target.value }))}
-                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">Country *</label>
+                      <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">Country *</label>
                       <input 
                         type="text" required
                         value={addressDetails.country}
                         readOnly
-                        className="w-full bg-[#EBE5D9]/50 border border-[#D6CDB8]/50 rounded-xl px-4 py-3 text-sm font-medium text-gray-500 cursor-not-allowed"
+                        className="w-full bg-[#EBE5D9]/50 border border-[#D6CDB8]/50 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-gray-500 cursor-not-allowed"
                       />
                     </div>
 
                     {/* Vehicle Fitment Section (Car Brand, Model, Model Year) */}
-                    <div className="mt-6 pt-6 border-t border-[#D6CDB8] space-y-4">
+                    <div className="mt-2.5 pt-2 border-t border-[#D6CDB8] space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Car className="w-4 h-4 text-[#0A1E3F]" />
-                          <h3 className="text-sm font-bold text-[#0A1E3F] uppercase tracking-wider">
+                        <div className="flex items-center gap-1.5">
+                          <Car className="w-3.5 h-3.5 text-[#0A1E3F]" />
+                          <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wider">
                             Vehicle Details (For 100% Fit Guarantee)
                           </h3>
                         </div>
-                        <span className="text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
+                        <span className="text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
                           Fit Verified
                         </span>
                       </div>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-[10px] text-gray-600 leading-tight">
                         We customize the dock housing & connector harness to your vehicle console specifications.
                       </p>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
-                          <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">
+                          <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
                             Car Brand <span className="text-gray-400 font-normal">(Prefilled)</span>
                           </label>
                           <input 
                             type="text"
                             value={addressDetails.carBrand}
                             onChange={e => setAddressDetails(p => ({ ...p, carBrand: e.target.value }))}
-                            placeholder="e.g. Maruti Suzuki, Toyota, Mahindra"
-                            className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                            placeholder="e.g. Maruti Suzuki, Toyota"
+                            className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">
+                          <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
                             Car Model <span className="text-gray-400 font-normal">(Prefilled)</span>
                           </label>
                           <input 
                             type="text"
                             value={addressDetails.carModel}
                             onChange={e => setAddressDetails(p => ({ ...p, carModel: e.target.value }))}
-                            placeholder="e.g. Fronx, Baleno, XUV 3XO"
-                            className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                            placeholder="e.g. Fronx, Baleno, 3XO"
+                            className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-[#0A1E3F] uppercase tracking-wider pl-1 mb-1.5">
+                          <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
                             Model Year <span className="text-red-500 font-bold">* Compulsory</span>
                           </label>
                           <input 
@@ -776,76 +760,76 @@ export default function CartPage() {
                             value={addressDetails.modelYear}
                             onChange={e => setAddressDetails(p => ({ ...p, modelYear: e.target.value }))}
                             placeholder="e.g. 2024, 2025"
-                            className="w-full bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-xl px-4 py-3 text-sm font-bold text-[#0A1E3F] focus:outline-none focus:ring-2 focus:ring-[#0A1E3F]/30 placeholder:text-gray-400 placeholder:font-normal"
+                            className="w-full bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#0A1E3F] focus:outline-none focus:ring-1 focus:ring-[#0A1E3F]/30 placeholder:text-gray-400 placeholder:font-normal"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Payment Method Selector */}
-                    <div className="mt-8 pt-6 border-t border-[#D6CDB8]">
-                      <h3 className="text-sm font-bold text-[#0A1E3F] uppercase tracking-wider mb-4 flex items-center gap-2">
-                        <CreditCard className="w-4 h-4 text-[#0A1E3F]" /> Select Payment Method
+                    <div className="mt-2.5 pt-2 border-t border-[#D6CDB8]">
+                      <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <CreditCard className="w-3.5 h-3.5 text-[#0A1E3F]" /> Select Payment Method
                       </h3>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {/* Razorpay Option */}
                         <div 
                           onClick={() => setPaymentGateway('razorpay')}
-                          className={`cursor-pointer border-2 rounded-2xl p-4 flex flex-col justify-between transition-all ${
+                          className={`cursor-pointer border-2 rounded-xl p-2 flex flex-col justify-between transition-all ${
                             paymentGateway === 'razorpay' 
-                              ? 'border-[#0A1E3F] bg-[#0A1E3F]/5 shadow-sm' 
+                              ? 'border-[#0A1E3F] bg-[#0A1E3F]/5 shadow-2xs' 
                               : 'border-[#D6CDB8] bg-[#EBE5D9]/40 hover:border-gray-400'
                           }`}
                         >
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-2.5 font-bold text-[#0A1E3F] text-sm sm:text-base">
+                          <div className="flex items-center justify-between mb-0.5">
+                            <div className="flex items-center gap-1.5 font-bold text-[#0A1E3F] text-xs sm:text-sm">
                               <input 
                                 type="radio" 
                                 name="paymentGateway" 
                                 value="razorpay" 
                                 checked={paymentGateway === 'razorpay'} 
                                 onChange={() => setPaymentGateway('razorpay')}
-                                className="accent-[#0A1E3F] w-4 h-4"
+                                className="accent-[#0A1E3F] w-3.5 h-3.5"
                               />
                               Razorpay
                             </div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
                               UPI / Cards
                             </span>
                           </div>
-                          <p className="text-xs text-gray-600 pl-6">
-                            Pay securely using UPI (GPay, PhonePe), Credit/Debit Cards, Netbanking & Wallets.
+                          <p className="text-[10px] text-gray-600 pl-5 leading-tight">
+                            UPI (GPay, PhonePe), Credit/Debit Cards & Netbanking.
                           </p>
                         </div>
 
                         {/* Cashfree Option */}
                         <div 
                           onClick={() => setPaymentGateway('cashfree')}
-                          className={`cursor-pointer border-2 rounded-2xl p-4 flex flex-col justify-between transition-all ${
+                          className={`cursor-pointer border-2 rounded-xl p-2 flex flex-col justify-between transition-all ${
                             paymentGateway === 'cashfree' 
-                              ? 'border-[#0A1E3F] bg-[#0A1E3F]/5 shadow-sm' 
+                              ? 'border-[#0A1E3F] bg-[#0A1E3F]/5 shadow-2xs' 
                               : 'border-[#D6CDB8] bg-[#EBE5D9]/40 hover:border-gray-400'
                           }`}
                         >
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-2.5 font-bold text-[#0A1E3F] text-sm sm:text-base">
+                          <div className="flex items-center justify-between mb-0.5">
+                            <div className="flex items-center gap-1.5 font-bold text-[#0A1E3F] text-xs sm:text-sm">
                               <input 
                                 type="radio" 
                                 name="paymentGateway" 
                                 value="cashfree" 
                                 checked={paymentGateway === 'cashfree'} 
                                 onChange={() => setPaymentGateway('cashfree')}
-                                className="accent-[#0A1E3F] w-4 h-4"
+                                className="accent-[#0A1E3F] w-3.5 h-3.5"
                               />
                               Cashfree
                             </div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-100 text-teal-800">
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">
                               UPI / Pay Later
                             </span>
                           </div>
-                          <p className="text-xs text-gray-600 pl-6">
-                            Fast checkout via Cashfree Payments using UPI, Cards, Netbanking & Pay Later.
+                          <p className="text-[10px] text-gray-600 pl-5 leading-tight">
+                            Fast checkout via UPI, Cards, Netbanking & Pay Later.
                           </p>
                         </div>
                       </div>
@@ -856,38 +840,38 @@ export default function CartPage() {
             </div>
 
             {/* Right Col: Summary & Checkout */}
-            <div className="w-full lg:w-[400px] xl:w-[440px] shrink-0 sticky top-28">
+            <div className="w-full lg:w-[330px] xl:w-[350px] shrink-0 lg:sticky lg:top-16 space-y-2">
               
               {/* Coupon Section */}
-              <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl md:rounded-3xl p-5 md:p-6 mb-6">
-                <div className="flex items-center gap-2 mb-4 text-sm font-bold uppercase tracking-widest text-[#0A1E3F]">
-                  <Tag className="w-4 h-4 text-[#0A1E3F]" /> Have a coupon?
+              <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-2.5 sm:p-3 shadow-2xs">
+                <div className="flex items-center gap-1.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0A1E3F]">
+                  <Tag className="w-3 h-3 text-[#0A1E3F]" /> Have a coupon?
                 </div>
                 
                 {couponApplied ? (
-                  <div className="bg-[#22C55E]/10 border border-[#22C55E]/30 rounded-xl p-4 flex justify-between items-center">
-                    <div className="flex items-center gap-2.5 text-[#22C55E]">
-                      <CheckCircle2 className="w-5 h-5" />
+                  <div className="bg-[#22C55E]/10 border border-[#22C55E]/30 rounded-lg p-2 flex justify-between items-center">
+                    <div className="flex items-center gap-1.5 text-[#22C55E]">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <div>
-                        <div className="text-sm font-bold uppercase tracking-wider">{couponCode} APPLIED</div>
-                        <div className="text-xs">10% Off your order</div>
+                        <div className="text-[11px] font-bold uppercase tracking-wider">{couponCode} APPLIED</div>
+                        <div className="text-[10px] text-[#22C55E]/90">10% Off your order</div>
                       </div>
                     </div>
-                    <button onClick={removeCoupon} className="text-gray-600 hover:text-[#0A1E3F] text-xs font-bold uppercase underline">Remove</button>
+                    <button onClick={removeCoupon} className="text-gray-600 hover:text-[#0A1E3F] text-[10px] font-bold uppercase underline cursor-pointer">Remove</button>
                   </div>
                 ) : (
-                  <div className="flex gap-2 w-full">
+                  <div className="flex gap-1.5 w-full">
                     <input 
                       type="text" 
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                       placeholder="ENTER CODE" 
-                      className="flex-1 min-w-0 bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-3 sm:px-4 py-3 text-sm font-bold text-[#0A1E3F] uppercase focus:outline-none focus:border-[#0A1E3F] transition-colors placeholder:text-gray-600"
+                      className="flex-1 min-w-0 bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#0A1E3F] uppercase focus:outline-none focus:border-[#0A1E3F] transition-colors placeholder:text-gray-500"
                     />
                     <button 
                       onClick={applyCoupon}
                       disabled={!couponCode.trim()}
-                      className="shrink-0 whitespace-nowrap bg-[#152B52]/10 hover:bg-[#152B52]/20 text-[#0A1E3F] disabled:opacity-50 disabled:cursor-not-allowed px-4 sm:px-6 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-colors border border-[#D6CDB8]"
+                      className="shrink-0 whitespace-nowrap bg-[#152B52]/10 hover:bg-[#152B52]/20 text-[#0A1E3F] disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors border border-[#D6CDB8] cursor-pointer"
                     >
                       Apply
                     </button>
@@ -896,13 +880,13 @@ export default function CartPage() {
               </div>
 
               {/* Order Summary */}
-              <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl md:rounded-3xl p-5 md:p-6">
-                <h2 className="text-lg font-bold text-[#0A1E3F] mb-6 uppercase tracking-widest">Order Summary</h2>
+              <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 sm:p-3.5 shadow-2xs">
+                <h2 className="text-xs sm:text-sm font-bold text-[#0A1E3F] mb-2 uppercase tracking-wider pb-1.5 border-b border-[#E2DAC8]">Order Summary</h2>
                 
-                <div className="space-y-4 mb-6 text-sm">
+                <div className="space-y-1 mb-2 text-xs">
                   <div className="flex justify-between items-center text-gray-700">
                     <span>Subtotal</span>
-                    <span className="font-bold">₹{subtotal.toLocaleString()}</span>
+                    <span className="font-bold text-[#0A1E3F]">₹{subtotal.toLocaleString()}</span>
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between items-center text-[#22C55E]">
@@ -913,77 +897,49 @@ export default function CartPage() {
                   <div className="flex justify-between items-center text-gray-700">
                     <span>Shipping</span>
                     {shipping === 0 ? (
-                      <span className="text-[#0A1E3F] font-bold uppercase tracking-wider text-xs">Free</span>
+                      <span className="text-[#0A1E3F] font-bold uppercase tracking-wider text-[10px]">Free</span>
                     ) : (
-                      <span className="font-bold">₹{Number(shipping).toLocaleString()}</span>
+                      <span className="font-bold text-[#0A1E3F]">₹{Number(shipping).toLocaleString()}</span>
                     )}
                   </div>
                 </div>
 
-                <div className="border-t border-[#D6CDB8] pt-6 mb-8">
-                  <div className="flex justify-between items-end">
-                    <span className="text-base text-[#0A1E3F] font-medium">Total</span>
-                    <span className="text-3xl font-['Anton'] text-[#0A1E3F] tracking-wide">₹{total.toLocaleString()}</span>
+                <div className="border-t border-[#D6CDB8] pt-1.5 mb-2.5">
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-xs text-[#0A1E3F] font-bold uppercase tracking-wider">Total</span>
+                    <span className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">₹{total.toLocaleString()}</span>
                   </div>
-                  <p className="text-right text-xs text-gray-600 mt-1">Includes GST</p>
+                  <p className="text-right text-[9px] text-gray-500 mt-0.5">Includes GST</p>
                 </div>
 
                 <button 
                   onClick={handleCheckout}
                   disabled={isProcessing}
-                  className="w-full bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-70 disabled:cursor-not-allowed text-[#F4F0E6] py-4 rounded-xl font-bold uppercase tracking-widest text-sm shadow-[0_5px_20px_rgba(4,217,255,0.3)] transition-colors flex justify-center items-center gap-2 mb-4"
+                  className="w-full bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-70 disabled:cursor-not-allowed text-[#F4F0E6] py-2 sm:py-2.5 rounded-lg font-bold uppercase tracking-widest text-xs transition-colors flex justify-center items-center gap-1.5 mb-1.5 cursor-pointer shadow-sm"
                 >
                   {isProcessing ? 'Processing...' : checkoutStep === 'CART' ? 'Proceed to Checkout' : `Pay via ${paymentGateway === 'cashfree' ? 'Cashfree' : 'Razorpay'}`}
-                  {!isProcessing && <ArrowRight className="w-4 h-4" />}
+                  {!isProcessing && <ArrowRight className="w-3.5 h-3.5" />}
                 </button>
                 
-                <div className="flex items-center justify-center gap-2 text-gray-600 text-[10px] uppercase font-bold tracking-widest">
-                  <ShieldCheck className="w-3.5 h-3.5 text-green-500" /> Secure 256-bit Encryption
+                <div className="flex items-center justify-center gap-1.5 text-gray-500 text-[9px] uppercase font-bold tracking-wider">
+                  <ShieldCheck className="w-3.5 h-3.5 text-green-600" /> Secure 256-bit Encryption
                 </div>
               </div>
 
               {/* Value Props under summary */}
-              <div className="grid grid-cols-2 gap-4 mt-6 mb-6">
-                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 flex flex-col items-center justify-center text-center gap-2">
-                  <Truck className="w-5 h-5 text-gray-600" />
-                  <span className="text-[10px] font-bold text-gray-700 uppercase tracking-widest">Free Express<br/>Shipping</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-lg p-1.5 flex items-center justify-center text-center gap-1">
+                  <Truck className="w-3.5 h-3.5 text-[#0A1E3F] shrink-0" />
+                  <span className="text-[9px] font-bold text-gray-700 uppercase tracking-wider leading-tight">Free Express Shipping</span>
                 </div>
-                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 flex flex-col items-center justify-center text-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-gray-600" />
-                  <span className="text-[10px] font-bold text-gray-700 uppercase tracking-widest">1-Year Hardware<br/>Warranty</span>
+                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-lg p-1.5 flex items-center justify-center text-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0A1E3F] shrink-0" />
+                  <span className="text-[9px] font-bold text-gray-700 uppercase tracking-wider leading-tight">1-Year Warranty</span>
                 </div>
               </div>
 
             </div>
 
-          </div>
-        )}
-
-        {/* Suggestions Section */}
-        {cartItems.length > 0 && (
-          <div className="mt-24 pt-16 border-t border-[#E2DAC8]">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl md:text-3xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
-                Complete Your <span className="text-[#0A1E3F]">Setup</span>
-              </h2>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-              {suggestions.map((item) => (
-                <div key={item.id} className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 flex flex-col group hover:border-[#D6CDB8] transition-colors relative overflow-hidden">
-                  <div className="w-full h-24 sm:h-28 bg-[#EBE5D9] rounded-lg border border-[#D6CDB8] mb-3 flex items-center justify-center p-3 relative z-10">
-                    <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="max-w-full max-h-full object-contain opacity-80 group-hover:scale-110 transition-transform duration-500" />
-                  </div>
-                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] mb-1 line-clamp-1">{item.name}</h3>
-                  <div className="flex justify-between items-center mt-auto pt-1">
-                    <span className="text-sm sm:text-base font-['Anton'] text-[#0A1E3F] tracking-wide">{item.price}</span>
-                    <button className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#152B52]/5 hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] flex items-center justify-center transition-colors">
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         )}
 

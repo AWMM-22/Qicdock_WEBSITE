@@ -52,8 +52,6 @@ import tableStand1Img from '../assets/images/tablestand_1.jpeg';
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
   { type: 'video', src: '/videos/5-in1-video.mp4', alt: 'QICDOCK 5-in-1 Car Combo Video' },
-  { type: 'image', src: fiveInOneImage, alt: '5-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 5 Stands' },
-  { type: 'image', src: mainCarousel4, alt: 'QICDOCK 5-in-1 Car Combo View 4' },
   { type: 'image', src: mainCarousel5, alt: 'QICDOCK 5-in-1 Car Combo View 5' },
   { type: 'image', src: mainCarousel6, alt: 'QICDOCK 5-in-1 Car Combo View 6' },
   { type: 'image', src: wallStand1Img, alt: '5-in-1 Car Combo Wall Stand' },

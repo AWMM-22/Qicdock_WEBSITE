@@ -42,9 +42,11 @@ import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
 import combined1Img from '../assets/images/homeoffice1.jpeg';
+import mainCarousel2 from '../assets/images/main carousel 2 .png';
+import mainCarousel3 from '../assets/images/main carousel 3.png';
 import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
-import mainCarousel5 from '../assets/images/homeoffice3.jpeg';
-import mainCarousel6 from '../assets/images/wallstand_1.jpeg';
+import mainCarousel5 from '../assets/images/main carousel 5.png';
+import mainCarousel6 from '../assets/images/main carousel 6.png';
 import wallStandImg from '../assets/images/wallstand.jpeg';
 import tableStandImg from '../assets/images/tablestand.jpeg';
 import wallStand1Img from '../assets/images/wallstand_1.jpeg';
@@ -53,12 +55,11 @@ import tableStand1Img from '../assets/images/tablestand_1.jpeg';
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
   { type: 'video', src: '/videos/5-in1-video.mp4', alt: 'QICDOCK 5-in-1 Car Combo Video' },
-  { type: 'image', src: fiveInOneImage, alt: '5-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 5 Stands' },
-  { type: 'image', src: mainCarousel4, alt: 'QICDOCK Car Combo View 4' },
-  { type: 'image', src: mainCarousel5, alt: 'QICDOCK Car Combo View 5' },
-  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' },
-  { type: 'image', src: wallStand1Img, alt: '5-in-1 Car Combo Wall Stand' },
-  { type: 'image', src: tableStand1Img, alt: '5-in-1 Car Combo Table Stand' }
+  { type: 'image', src: mainCarousel4, alt: 'QICDOCK 5-in-1 Car Combo View 4' },
+  { type: 'image', src: mainCarousel5, alt: 'QICDOCK 5-in-1 Car Combo View 5' },
+  { type: 'image', src: mainCarousel6, alt: 'QICDOCK 5-in-1 Car Combo View 6' },
+  { type: 'image', src: wallStand1Img, alt: '5-in-1 Combo Wall Stand View' },
+  { type: 'image', src: tableStand1Img, alt: '5-in-1 Combo Table Stand View' }
 ];
 
 // CAR MODEL OPTIONS

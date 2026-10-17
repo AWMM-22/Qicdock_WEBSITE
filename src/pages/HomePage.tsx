@@ -25,6 +25,8 @@ import ertigaImg from '../assets/images/Ertiga.webp';
 import swiftDzireImg from '../assets/images/Dzire and Swift.webp';
 import threeXoImg from '../assets/images/3XO.webp';
 import universalPadImg from '../assets/images/Universal_.webp';
+import fiveInOneCombo3Img from '../assets/images/5in1combo_3.jpeg';
+import twoInOneCombo1Img from '../assets/images/2in1combo_1.jpeg';
 import fiveInOneLandingImg from '../assets/images/5in1combolanding.jpeg';
 import threeInOneLandingImg from '../assets/images/3in1landing.jpeg';
 
@@ -82,11 +84,8 @@ const FAQS = [
 
 const HOW_IT_WORKS_STEPS = [
   {
-    num: '01',
-    tag: 'STEP 01 // SELECTION',
-    title: 'Choose Your Vehicle Fit',
-    desc: 'Select your vehicle Make, Model, and Year in our compatibility tool. Whether you drive a Maruti Fronx, Swift, Mahindra 3XO, or any car with a 15×8 cm console, we have a custom engineered fit.',
-    highlights: ['50+ Vehicle Matches', 'OEM Console Fitment', 'Universal Center Tray Option'],
+    title: 'One Charger, Multiple Spots',
+    desc: "Charge across your car, home, and office with one wireless charging pad. QICDOCK's interchangeable stands offer multiple charging spots without the need for separate chargers.",
     icon: Car,
     bgClass: 'bg-[#FAF7F0]',
     titleColor: 'text-[#0A1E3F]',
@@ -99,11 +98,8 @@ const HOW_IT_WORKS_STEPS = [
     iconColor: 'text-[#0A1E3F]'
   },
   {
-    num: '02',
-    tag: 'STEP 02 // MODULARITY',
-    title: 'Pick Your Mounting Base',
-    desc: 'Choose between console docks, air vent mounts, table stands, or headrest clips. All mounting stands share the exact same high-output 25W magnetic wireless charging core for seamless modular interchangeability.',
-    highlights: ['Single-Core Architecture', 'Swap Stands in 2 Seconds', 'Car, Desk & Wall Ready'],
+    title: 'Set Up Your Stand',
+    desc: "Easily install your preferred QICDOCK stand on your car's AC vent, centre console, rear headrest, desk, or wall for convenient charging access.",
     icon: MonitorSmartphone,
     bgClass: 'bg-[#F6EFE2]',
     titleColor: 'text-[#0A1E3F]',
@@ -116,11 +112,8 @@ const HOW_IT_WORKS_STEPS = [
     iconColor: 'text-[#0A1E3F]'
   },
   {
-    num: '03',
-    tag: 'STEP 03 // QUICK SETUP',
-    title: 'Plug & Play Installation',
-    desc: 'Drop the dock directly into your vehicle console or clip onto the horizontal vent. Connect directly via your car existing USB-C or 12V port with zero wire splicing, drilling, or dashboard modifications.',
-    highlights: ['Zero Wire Cutting', '2-Minute Tool-Free Install', 'Preserves Car Warranty'],
+    title: 'Slide, Snap & Charge',
+    desc: 'Slide the charging pad onto your stand, connect it to power, and magnetically attach your compatible phone for effortless wireless charging without plugging in your phone.',
     icon: RefreshCw,
     bgClass: 'bg-[#EFE7D4]',
     titleColor: 'text-[#0A1E3F]',
@@ -133,11 +126,8 @@ const HOW_IT_WORKS_STEPS = [
     iconColor: 'text-[#0A1E3F]'
   },
   {
-    num: '04',
-    tag: 'STEP 04 // ACTIVE POWER',
-    title: 'Drop, Snap & Fast Charge',
-    desc: 'Simply place your smartphone on the dock. Strong magnetic alignment holds it securely even during hard braking or cornering, delivering consistent 25W wireless fast power with remote PCB thermal dissipation.',
-    highlights: ['25W Qi2 Fast Output', 'Remote PCB Heat Isolation', 'Strong Magnetic Lock'],
+    title: 'Switch Spots Effortlessly',
+    desc: 'Simply detach the charging pad and move it to another QICDOCK stand. Enjoy flexible, convenient, and clutter-free charging wherever you need it.',
     icon: Zap,
     bgClass: 'bg-[#0A1E3F]',
     titleColor: 'text-[#FAF7F0]',
@@ -160,7 +150,7 @@ export default function HomePage() {
       id: '5-in-1',
       line1: '5-IN-1',
       line2: 'CAR COMBO',
-      img: fiveInOneLandingImg,
+      img: fiveInOneCombo3Img,
       path: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands'
     },
     {
@@ -174,15 +164,8 @@ export default function HomePage() {
       id: '2-in-1',
       line1: '2-IN-1',
       line2: 'HOME & OFFICE',
-      img: homeOfficeImg,
+      img: twoInOneCombo1Img,
       path: '/category/home-and-office-combo-25W-wireless-charger'
-    },
-    {
-      id: 'car-specific',
-      line1: 'CAR',
-      line2: 'SPECIFIC',
-      img: fronxEtcImg,
-      path: '/category/vehicle-specific'
     }
   ];
   const currentHeroTab = HERO_TABS.find(t => t.id === activeHeroTabId) || HERO_TABS[0];
@@ -327,7 +310,7 @@ export default function HomePage() {
     'home-office': [
       {
         id: 'ho-combo',
-        title: '2-in-1 Home and Office Combo 25 Watt Wireless Charging Pad + 3 Stands',
+        title: '2-in-1 Home and Office Combo 25W Wireless Charging Pad + 2 Stands',
         tag: 'Workstation Pack',
         desc: '',
         price: '₹2,335',
@@ -341,7 +324,7 @@ export default function HomePage() {
     'car-combo': [
       {
         id: 'car-combo-3in1',
-        title: '3-in-1 Car Combo 25 Watt Wireless Charging Pad + 3 Stands',
+        title: '3-in-1 Car Combo 25W Wireless Charging Pad + 3 Stands',
         tag: 'Cockpit Ready',
         desc: '',
         price: '₹2,335',
@@ -355,13 +338,13 @@ export default function HomePage() {
     '5-in-1-combo': [
       {
         id: 'car-combo-5in1',
-        title: '5-in-1 Car Combo 25 Watt Wireless Charging Pad + 4 Stands',
+        title: '5-in-1 Car Combo 25W Wireless Charging Pad + 4 Stands + 1 Dock',
         tag: 'New Arrival',
         desc: '',
         price: '₹2,634',
         originalPrice: '₹3,455',
         badge: 'New',
-        img: fiveInOneLandingImg,
+        img: fiveInOneCombo3Img,
         link: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands',
         cta: 'Go to page'
       }
@@ -401,7 +384,9 @@ export default function HomePage() {
               to={currentHeroTab.path}
               className={`relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 block cursor-pointer p-0 m-0 ${
                 activeHeroTabId === '5-in-1' 
-                  ? 'aspect-[1216/1294] flex items-center justify-center' 
+                  ? 'aspect-[2.1/2.6] sm:aspect-[2.1/2] flex items-center justify-center' 
+                  : activeHeroTabId === 'car-specific'
+                  ? 'aspect-[880/1090] flex items-center justify-center'
                   : 'aspect-[2.1/2.6] sm:aspect-[2.1/2]'
               }`}
             >
@@ -412,10 +397,10 @@ export default function HomePage() {
                 fetchPriority="high"
                 decoding="sync"
                 className={`${
-                  activeHeroTabId === '5-in-1' 
+                  activeHeroTabId === '5-in-1' || activeHeroTabId === 'car-specific'
                     ? 'w-full h-full object-contain' 
                     : 'w-full h-full object-cover object-center'
-                } group-hover:scale-105 transition-transform duration-500 ease-out select-none`} 
+                } select-none`} 
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0A1E3F]/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             </Link>
@@ -431,7 +416,7 @@ export default function HomePage() {
                 KNOW MORE
               </button>
             </div>
-            <div className="w-full bg-[#EBE5D9] rounded-md p-1.5 sm:p-2 grid grid-cols-4 gap-1.5 sm:gap-2 text-[#0A1E3F] font-bold uppercase tracking-wider border-2 border-[#0A1E3F]">
+            <div className="w-full bg-[#EBE5D9] rounded-md p-1.5 sm:p-2 grid grid-cols-3 gap-1.5 sm:gap-2 text-[#0A1E3F] font-bold uppercase tracking-wider border-2 border-[#0A1E3F]">
               {HERO_TABS.map((tab) => {
                 const isActive = activeHeroTabId === tab.id;
                 return (
@@ -580,7 +565,7 @@ export default function HomePage() {
                                       alt={products[0].title} 
                                       loading="lazy" 
                                       decoding="async" 
-                                      className="w-full h-full object-contain rounded-none group-hover:scale-105 transition-transform duration-500" 
+                                      className="w-full h-full object-contain rounded-none" 
                                     />
                                   </div>
                                 </div>
@@ -644,13 +629,13 @@ export default function HomePage() {
                                         <p className="text-[#1A2C4F] text-[11px] font-medium line-clamp-1 mt-0.5">{product.desc}</p>
                                       </div>
 
-                                      <div className="w-full h-32 sm:h-36 bg-transparent rounded-none border border-[#E2DAC8] mb-2 flex items-center justify-center overflow-hidden p-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
+                                      <div className="w-full h-32 sm:h-36 bg-transparent rounded-none border border-[#E2DAC8] mb-2 flex items-center justify-center overflow-hidden px-3 py-0 relative group-hover:border-[#0A1E3F]/40 transition-colors">
                                         <img 
                                           src={product.img} 
                                           alt={product.title} 
                                           loading="lazy" 
                                           decoding="async" 
-                                          className="w-full h-full object-cover rounded-none group-hover:scale-105 transition-transform duration-500" 
+                                          className="w-full h-full object-cover rounded-none" 
                                         />
                                       </div>
                                     </div>
@@ -708,10 +693,10 @@ export default function HomePage() {
           <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-none p-5 sm:p-6 md:p-7 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 shadow-xl relative overflow-hidden">
             <div className="space-y-1.5 sm:space-y-2 text-center md:text-left z-10">
               <h3 className="text-xl sm:text-2xl md:text-3xl font-['Anton'] text-[#0A1E3F] uppercase">
-                Need help matching your Qicdock Wireless Dock?
+                Not sure which Combo fits your requirements?
               </h3>
               <p className="text-gray-600 text-xs sm:text-sm max-w-xl">
-                Chat with our assistant to match your exact console cavity and add the 25W Qi2 wireless dock directly to cart in seconds!
+                Chat with our assistant to match your exact combo and add the combo directly to cart in seconds!
               </p>
             </div>
 
@@ -721,7 +706,7 @@ export default function HomePage() {
               }}
               className="z-10 whitespace-nowrap bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-6 py-3.5 sm:py-4 rounded-none text-xs sm:text-sm font-bold tracking-widest uppercase transition-all shadow-md flex items-center gap-2.5 cursor-pointer transform hover:scale-105"
             >
-              <span>Launch Car Assistant</span>
+              <span>Qicdock Assistant</span>
             </button>
           </div>
         </div>
@@ -778,41 +763,32 @@ export default function HomePage() {
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center space-y-2 mb-6 sm:mb-8 max-w-3xl mx-auto">
             <h2 className="text-2xl sm:text-3xl md:text-5xl leading-tight font-['Anton'] tracking-tight text-[#0A1E3F] uppercase">
-              Integrated Solutions for <span className="text-[#0A1E3F]">Every Space</span>
+              VERSATILE CHARGING SOLUTIONS FOR EVERY LIFESTYLE
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {/* Feature 1 */}
             <div className="space-y-2.5 sm:space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-5 sm:p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-1.5 sm:mb-2">
-                <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
-              </div>
-              <h3 className="text-base sm:text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Home + Office Versatility</h3>
+              <h3 className="text-base sm:text-lg font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">1. One Charger, Multiple Possibilities</h3>
               <p className="text-gray-600 leading-relaxed text-xs sm:text-sm">
-                Designed for both home and office setups. Switch QICDOCK between the wall mount and desk stand for convenient wireless charging wherever you work, relax or unwind.
+                QICDOCK brings convenience to your everyday charging experience with versatile charging combinations designed for your car, home, and office. Switch between compatible stands and setups to create a charging solution that adapts to your needs.
               </p>
             </div>
 
             {/* Feature 2 */}
             <div className="space-y-2.5 sm:space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-5 sm:p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-1.5 sm:mb-2">
-                <Car className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
-              </div>
-              <h3 className="text-base sm:text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Seamless Automotive Fit</h3>
+              <h3 className="text-base sm:text-lg font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">2. Less Clutter, More Convenience</h3>
               <p className="text-gray-600 leading-relaxed text-xs sm:text-sm">
-                Take the same QICDOCK charger on the road. Switch between the AC vent, console dock and rear-seat mount for a setup that fits every journey.
+                Simplify your everyday setup with QICDOCK's innovative slide-and-snap design. Easily switch between compatible configurations while keeping your devices accessible and your space organised. One smart ecosystem, multiple ways to power your day.
               </p>
             </div>
 
             {/* Feature 3 */}
             <div className="space-y-2.5 sm:space-y-3 border-2 border-[#0A1E3F]/40 hover:border-[#0A1E3F] p-5 sm:p-6 rounded-none bg-[#FAF7F0] shadow-sm transition-all duration-300 hover:shadow-[0_10px_25px_rgba(10,30,63,0.1)] group">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-[#0A1E3F]/10 flex items-center justify-center border border-[#0A1E3F]/25 text-[#0A1E3F] group-hover:bg-[#0A1E3F] group-hover:text-[#FAF7F0] transition-colors duration-300 mb-1.5 sm:mb-2">
-                <Zap className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
-              </div>
-              <h3 className="text-base sm:text-lg font-bold font-['Ubuntu'] tracking-wide text-[#0A1E3F]">Smarter Thermal Design</h3>
+              <h3 className="text-base sm:text-lg font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">3. Designed for Smarter Charging</h3>
               <p className="text-gray-600 leading-relaxed text-xs sm:text-sm">
-                Designed for better heat management, QICDOCK places the PCB circuitry in the end connector rather than inside the main charging body, helping reduce heat around the charging pad during use.
+                Every detail of QICDOCK is designed with functionality in mind. With thoughtfully engineered components and a practical design, QICDOCK delivers a convenient, streamlined charging experience that fits seamlessly into your daily routine.
               </p>
             </div>
           </div>
@@ -820,18 +796,15 @@ export default function HomePage() {
       </section>
 
       {/* How It Works Section - Scroll Stack UI Theme */}
-      <section className="bg-[#F4F0E6] w-full py-12 sm:py-16 md:py-24 px-4 md:px-10 border-t border-[#111]">
+      <section className="bg-[#F4F0E6] w-full py-8 sm:py-10 md:py-14 px-4 md:px-10 border-t border-[#111]">
         <div className="max-w-[1000px] mx-auto">
           {/* Header */}
-          <div className="text-center space-y-2 mb-8 sm:mb-12">
-            <span className="text-[10px] sm:text-xs font-bold tracking-[0.25em] uppercase text-[#0A1E3F] bg-[#0A1E3F]/10 px-3 py-1 border border-[#0A1E3F]/20 inline-block">
-              ENGINEERED SIMPLICITY
-            </span>
+          <div className="text-center space-y-1.5 mb-6 sm:mb-8">
             <h2 className="text-2xl sm:text-3xl md:text-5xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase">
               How <span className="text-[#0A1E3F]">QICDOCK</span> Works
             </h2>
             <p className="text-gray-600 text-xs sm:text-sm md:text-base font-medium max-w-xl mx-auto">
-              Scroll through the four modular steps—from vehicle matching to instant 25W wireless charging.
+              Scroll through the four modular steps—from combo matching to instant 25W wireless charging.
             </p>
           </div>
 
@@ -848,25 +821,11 @@ export default function HomePage() {
           >
             {HOW_IT_WORKS_STEPS.map((step, idx) => (
               <ScrollStackItem
-                key={step.num}
-                itemClassName={`!h-auto !min-h-[17rem] sm:!min-h-[19rem] md:!min-h-[20rem] !rounded-2xl !border-2 !border-[#0A1E3F] !p-6 sm:!p-8 md:!p-10 shadow-[0_12px_36px_rgba(10,30,63,0.16)] ${step.bgClass}`}
+                key={step.title}
+                itemClassName={`!h-auto !min-h-[17rem] sm:!min-h-[19rem] md:!min-h-[20rem] !rounded-2xl !border-2 !border-[#0A1E3F] !p-6 sm:!p-8 md:!p-10 shadow-[0_12px_36px_rgba(10,30,63,0.16)] ${step.bgClass} ${step.title === 'Switch Spots Effortlessly' ? '!bg-[#0A1E3F]' : ''}`}
               >
-                {/* Large Background Watermark Number */}
-                <span className={`absolute right-3 sm:right-6 -bottom-3 sm:-bottom-6 text-7xl sm:text-9xl md:text-[130px] font-['Anton'] opacity-15 select-none pointer-events-none leading-none ${step.watermarkColor}`}>
-                  {step.num}
-                </span>
-
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 h-full">
                   <div className="space-y-2.5 sm:space-y-3.5 max-w-xl">
-                    <div className="flex items-center gap-3">
-                      <span className={`text-[10px] sm:text-xs font-bold tracking-widest uppercase px-2.5 py-1 rounded border ${step.badgeClass}`}>
-                        {step.tag}
-                      </span>
-                      <span className={`text-xs font-mono font-bold ${step.numColor}`}>
-                        0{idx + 1} / 04
-                      </span>
-                    </div>
-
                     <h3 className={`text-xl sm:text-2xl md:text-3xl font-['Anton'] uppercase tracking-wide leading-tight ${step.titleColor}`}>
                       {step.title}
                     </h3>
@@ -874,17 +833,6 @@ export default function HomePage() {
                     <p className={`text-xs sm:text-sm md:text-base leading-relaxed ${step.descColor}`}>
                       {step.desc}
                     </p>
-
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {step.highlights.map((h, hIdx) => (
-                        <span
-                          key={hIdx}
-                          className={`text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full border ${step.pillClass}`}
-                        >
-                          ✓ {h}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
                   {/* Icon Badge Graphic (No Image) */}
