@@ -78,7 +78,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Ertiga (2019 - 2025, ZXi, VXi, ZXi+ & Tour M)',
       material: 'Heat-Resistant Automotive Grade Polycarbonate & ABS',
       installation: '100% Plug & Play (Zero Wire Splicing)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -116,7 +116,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Fronx All Variants (2023, 2024, 2025)',
       material: 'UV-Stabilized Automotive Polymer',
       installation: 'Instant 30-Second Magnetic / Adhesive Drop-In',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -154,7 +154,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Mahindra XUV 3XO (MX1, MX2, MX3, AX5, AX7, AX7L)',
       material: 'Impact-Resistant ABS with Silicone Traction Ring',
       installation: 'Drop-In Precision Fit (Zero Tools Required)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -192,7 +192,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Swift 4th Generation (LXi, VXi, ZXi, ZXi+ 2024–2025)',
       material: 'Automotive Heat-Resistant Thermoplastic',
       installation: 'OEM Snap-In Replacement Fit',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -230,7 +230,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Baleno 2nd Gen (2022, 2023, 2024, 2025)',
       material: 'Scratch-Proof Matte Automotive Finish',
       installation: 'Direct Tray Insert',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -268,7 +268,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Toyota Urban Cruiser Taisor (2024 - 2025)',
       material: 'Automotive Grade PC/ABS Matte Composite',
       installation: 'Zero-Tool Drop-In',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -306,7 +306,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Toyota Glanza (2022, 2023, 2024, 2025)',
       material: 'UV-Protected Reinforced Polymer',
       installation: 'Drop-In Factory Tray Placement',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -344,7 +344,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Swift Dzire (2020 - 2025)',
       material: 'Automotive Fire-Retardant ABS',
       installation: 'Drop-In Console Placement',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -382,7 +382,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'All Vehicles with Flat Console or Dashboard',
       material: 'Aerospace Grade Silicone & Heat-Dissipating Alloy',
       installation: 'Nano-Suction Surface Stick (Residue Free)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -426,7 +426,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'All MagSafe iPhones & Qi Wireless Compatible Phones',
       material: 'Heat-Dissipating Matte Polymer & 3M Damage-Free Mounting',
       installation: 'Flush Wall Mount / Adhesive / Screws Included',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -470,7 +470,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'All MagSafe iPhones & Qi-Enabled Android Devices',
       material: 'Weighted CNC Aluminum Alloy & Anti-Slip Base',
       installation: 'Desktop Stand-Alone Base (Zero Assembly)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -514,7 +514,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Universal Air Vents (Horizontal, Vertical, Slanted)',
       material: 'Reinforced Steel Vent Clamp & Heat-Dissipating Core',
       installation: '360° Rotatable Vent Blade Clamp (No Tools)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -558,7 +558,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'All Vehicles with Standard Headrest Posts',
       material: 'Heavy-Duty Shock-Absorbing Steel Bracket & Polymer',
       installation: 'Dual-Post Snap-Lock Clamp',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -599,7 +599,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Universal Console Cavities & Dashboards',
       material: 'Premium Non-Slip Heat-Resistant Silicone',
       installation: 'Drop-In (Zero Tools or Adhesive Required)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -640,7 +640,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Horizontal, Vertical, & Slanted AC Vents',
       material: 'Reinforced Steel Core & Polymer Body',
       installation: 'Twist-Lock Clamp (No Tools Required)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -681,7 +681,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'All Vehicles with Standard Headrest Posts',
       material: 'Shock-Resistant Polymer & Metal Fasteners',
       installation: 'Snap-Lock Clamp (Zero Tools Required)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -722,7 +722,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Any Flat Desktop, Workstation, or Bedside Table',
       material: 'Aircraft-Grade CNC Aluminum Alloy',
       installation: 'Ready Out-of-the-Box (Stand-Alone)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -763,7 +763,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Drywall, Ceramic Tile, Wood, Laminate, Metal',
       material: 'Reinforced Heat-Resistant Polymer',
       installation: '3M VHB Peel-and-Stick (Zero Drilling)',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   },
   {
@@ -804,7 +804,7 @@ export const CAR_PRODUCTS: CarProduct[] = [
       compatibility: 'Universal 12V / 24V Car Accessory Sockets',
       material: 'Fireproof Polycarbonate & Aluminum Bezel',
       installation: 'Plug-and-Play into 12V Socket',
-      warranty: '1 Year Official Replacement Guarantee'
+      warranty: '6 Month Warranty'
     }
   }
 ];

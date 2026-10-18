@@ -270,7 +270,7 @@ export default function IndividualChargers() {
         <div className="mt-14 border-t border-[#E2DAC8] pt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-gray-600 text-center">
           <div className="flex items-center justify-center gap-2">
             <Shield className="w-4 h-4 text-[#0A1E3F]" />
-            <span>1-Year Complete Replacement Warranty</span>
+            <span>6 Month Warranty</span>
           </div>
           <div className="flex items-center justify-center gap-2">
             <Truck className="w-4 h-4 text-[#0A1E3F]" />

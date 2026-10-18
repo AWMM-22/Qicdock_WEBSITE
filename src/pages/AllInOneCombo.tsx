@@ -122,8 +122,8 @@ export default function AllInOneCombo() {
                   <span className="text-[10px] text-gray-600 uppercase tracking-wider">Car / Desk / Wall</span>
                 </div>
                 <div className="p-2 rounded-none bg-[#152B52]/[0.02]">
-                  <span className="text-xs font-bold text-[#0A1E3F] block">1-Yr Repl.</span>
-                  <span className="text-[10px] text-gray-600 uppercase tracking-wider">Full Warranty</span>
+                  <span className="text-xs font-bold text-[#0A1E3F] block">6 Month</span>
+                  <span className="text-[10px] text-gray-600 uppercase tracking-wider">Warranty</span>
                 </div>
               </div>
             </div>
@@ -296,7 +296,7 @@ export default function AllInOneCombo() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] text-gray-600 pt-2">
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-[#0A1E3F]" />
-                <span>1-Year Replacement</span>
+                <span>6 Month Warranty</span>
               </div>
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-[#0A1E3F]" />

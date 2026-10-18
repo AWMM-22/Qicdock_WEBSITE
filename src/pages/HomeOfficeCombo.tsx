@@ -232,7 +232,7 @@ const TECHNICAL_SPECS = [
   { label: 'Input Interface', value: 'USB Type-C' },
   { label: 'Power Input', value: '12 Volts / 3 Amps' },
   { label: 'Materials', value: 'Aluminium, ABS (Plastic), Mild Steel' },
-  { label: 'Warranty', value: '6 months' }
+  { label: 'Warranty', value: '6 Month Warranty' }
 ];
 
 const WHATS_IN_THE_BOX = [
@@ -566,7 +566,7 @@ export default function HomeOfficeCombo() {
                         muted
                         loop
                         playsInline
-                        preload="auto"
+                        preload="metadata"
                         disablePictureInPicture
                         onError={() => setVideoError(true)}
                       >
@@ -603,6 +603,8 @@ export default function HomeOfficeCombo() {
                       alt={item.alt}
                       className="w-full h-full object-contain filter drop-shadow-md select-none p-0 m-0 block scale-110 transform transition-transform"
                       loading={idx === 0 ? "eager" : "lazy"}
+                      fetchPriority={idx === 0 ? "high" : "low"}
+                      decoding={idx === 0 ? "sync" : "async"}
                     />
                   )}
                 </div>
@@ -726,6 +728,8 @@ export default function HomeOfficeCombo() {
                         <img 
                           src={mod.thumbImg} 
                           alt={mod.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-center p-0 m-0 block"
                         />
                       </div>
@@ -818,7 +822,7 @@ export default function HomeOfficeCombo() {
 
                     <div>
                       <h5 className="font-bold text-[#0A1E3F] text-xs uppercase tracking-wider">RETURNS & REPLACEMENT</h5>
-                      <p>QICDOCK products come with a <em>6-month brand warranty</em> covering manufacturing defects and functional issues.</p>
+                      <p>QICDOCK products come with a <em>6 Month Warranty</em> covering manufacturing defects and functional issues.</p>
                       <p>We also offer a <em>7-day return or replacement policy</em> from the date of delivery, subject to eligibility and product condition.</p>
                     </div>
 
@@ -893,7 +897,7 @@ export default function HomeOfficeCombo() {
                     muted
                     loop
                     playsInline
-                    preload="auto"
+                    preload="metadata"
                     disablePictureInPicture
                     onError={() => setVideoError(true)}
                   >
@@ -949,6 +953,7 @@ export default function HomeOfficeCombo() {
                 alt="2-in-1 Home and Office Combo Overview"
                 className="w-full h-auto object-cover"
                 loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -980,7 +985,7 @@ export default function HomeOfficeCombo() {
                       muted
                       loop
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       disablePictureInPicture
                       onError={() => setWallVideoError(true)}
                     >
@@ -1081,7 +1086,7 @@ export default function HomeOfficeCombo() {
                       muted
                       loop
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       disablePictureInPicture
                       onError={() => setTableVideoError(true)}
                     >
@@ -1248,6 +1253,8 @@ export default function HomeOfficeCombo() {
                 <img
                   src={activeModalModule.galleryImages[activeModalImageIdx] || activeModalModule.thumbImg}
                   alt={activeModalModule.name}
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-52 max-w-full object-contain transition-all duration-300"
                 />
               </div>
@@ -1264,7 +1271,7 @@ export default function HomeOfficeCombo() {
                         activeModalImageIdx === idx ? 'border-[#0A1E3F] ring-2 ring-[#0A1E3F]/20' : 'border-[#0A1E3F]/15 opacity-60'
                       }`}
                     >
-                      <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                      <img src={img} alt={`Thumbnail ${idx + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>

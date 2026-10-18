@@ -211,6 +211,9 @@ export default function CarProductDetailPage() {
                 <img 
                   src={product.images[activeImageIndex]} 
                   alt={`${product.name} view ${activeImageIndex + 1}`}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-contain transition-all duration-300 hover:scale-105 select-none"
                 />
               </div>
@@ -233,6 +236,8 @@ export default function CarProductDetailPage() {
                     <img 
                       src={img} 
                       alt={`Thumbnail ${idx + 1}`} 
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain"
                     />
 
@@ -570,6 +575,7 @@ export default function CarProductDetailPage() {
                       src={rel.images[0]} 
                       alt={rel.name} 
                       loading="lazy" 
+                      decoding="async"
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" 
                     />
                   </Link>
@@ -639,6 +645,8 @@ export default function CarProductDetailPage() {
           <img 
             src={product.images[activeImageIndex]} 
             alt={product.name}
+            loading="lazy"
+            decoding="async"
             className="max-w-[90vw] max-h-[85vh] object-contain select-none bg-white p-4 rounded-xl"
             onClick={(e) => e.stopPropagation()}
           />

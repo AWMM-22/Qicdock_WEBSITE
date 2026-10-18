@@ -71,10 +71,12 @@ export default function Header() {
     setSearchQuery('');
   }, [location.pathname]);
 
+  const whatsappCustomMadeUrl = `https://wa.me/919619149139?text=${encodeURIComponent('Hi, I had some query regarding the product.')}`;
+
   const navLinks = [
     { name: 'Categories', path: '/category' },
     { name: 'Find Your Car', path: '/#compatibility' },
-    { name: 'Custom Made', path: '/category/vehicle-specific' },
+    { name: 'Custom Made', path: whatsappCustomMadeUrl, external: true },
     { name: 'About', path: '/about' }
   ];
 
@@ -145,6 +147,19 @@ export default function Header() {
         {/* Desktop Navigation Links */}
         <nav className="hidden xl:flex items-center justify-center gap-5 2xl:gap-8 text-[12px] font-bold tracking-[0.14em] uppercase text-gray-700 shrink-0">
           {navLinks.map((link) => {
+            if (link.external) {
+              return (
+                <a
+                  key={link.name}
+                  href={link.path}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative py-1 transition-colors text-gray-700 hover:text-[#0A1E3F]"
+                >
+                  {link.name}
+                </a>
+              );
+            }
             const isActive = location.pathname === link.path;
             return (
               <Link
@@ -297,6 +312,8 @@ export default function Header() {
                       <img
                         src={item.image}
                         alt={item.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                       />
                     </div>
@@ -398,34 +415,49 @@ export default function Header() {
         >
           {/* Main Mobile Navigation */}
           <div className="space-y-1.5 pb-5 border-b border-[#E2DAC8]">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                onClick={(e) => {
-                  setMobileMenuOpen(false);
-                  if (link.path.startsWith('/#')) {
-                    const hashId = link.path.replace('/#', '');
-                    if (location.pathname === '/') {
-                      e.preventDefault();
-                      const el = document.getElementById(hashId);
-                      if (el) {
-                        el.scrollIntoView({ behavior: 'smooth' });
+            {navLinks.map((link) =>
+              link.external ? (
+                <a
+                  key={link.name}
+                  href={link.path}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between px-3.5 py-3 rounded-xl text-base tracking-wider uppercase transition-colors font-['Anton'] text-[#0A1E3F] hover:bg-[#152B52]/5 hover:text-[#0A1E3F]"
+                  style={{ fontFamily: "'Anton', sans-serif" }}
+                >
+                  <span className="font-['Anton'] tracking-wider">{link.name}</span>
+                  <ChevronRight className="w-4 h-4 opacity-60 text-[#0A1E3F]" />
+                </a>
+              ) : (
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  onClick={(e) => {
+                    setMobileMenuOpen(false);
+                    if (link.path.startsWith('/#')) {
+                      const hashId = link.path.replace('/#', '');
+                      if (location.pathname === '/') {
+                        e.preventDefault();
+                        const el = document.getElementById(hashId);
+                        if (el) {
+                          el.scrollIntoView({ behavior: 'smooth' });
+                        }
                       }
                     }
-                  }
-                }}
-                className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-base tracking-wider uppercase transition-colors font-['Anton'] ${
-                  location.pathname === link.path 
-                    ? 'bg-[#0A1E3F]/10 text-[#0A1E3F]' 
-                    : 'text-[#0A1E3F] hover:bg-[#152B52]/5 hover:text-[#0A1E3F]'
-                }`}
-                style={{ fontFamily: "'Anton', sans-serif" }}
-              >
-                <span className="font-['Anton'] tracking-wider">{link.name}</span>
-                <ChevronRight className="w-4 h-4 opacity-60 text-[#0A1E3F]" />
-              </Link>
-            ))}
+                  }}
+                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-base tracking-wider uppercase transition-colors font-['Anton'] ${
+                    location.pathname === link.path 
+                      ? 'bg-[#0A1E3F]/10 text-[#0A1E3F]' 
+                      : 'text-[#0A1E3F] hover:bg-[#152B52]/5 hover:text-[#0A1E3F]'
+                  }`}
+                  style={{ fontFamily: "'Anton', sans-serif" }}
+                >
+                  <span className="font-['Anton'] tracking-wider">{link.name}</span>
+                  <ChevronRight className="w-4 h-4 opacity-60 text-[#0A1E3F]" />
+                </Link>
+              )
+            )}
           </div>
 
           {/* Categories Quick Access inside Mobile Menu */}
@@ -503,7 +535,7 @@ export default function Header() {
             >
               <div className="flex items-center gap-1.5">
                 <Shield className="w-4 h-4 text-[#0A1E3F]" />
-                <span className="font-['Anton'] tracking-wider">1-Year Replacement Warranty</span>
+                <span className="font-['Anton'] tracking-wider">6 Month Warranty</span>
               </div>
               <Link 
                 to="/#compatibility" 

@@ -41,7 +41,7 @@ export default function Footer() {
             For queries contact us: QICDOCK, Avoir Corporate Park, Mulund West, Mumbai, Maharashtra, India
           </p>
           <p className="text-[10px] sm:text-xs text-gray-600 font-medium">
-            Support: <a href="mailto:customercare@qicdock.in" className="text-[#0A1E3F] hover:text-[#0A1E3F] transition-colors">customercare@qicdock.in</a>
+            Support: <a href="mailto:customercare@qicdock.in" className="text-[#0A1E3F] hover:underline transition-colors">customercare@qicdock.in</a> <span className="mx-1.5 text-gray-400">|</span> <a href="tel:9619149139" className="text-[#0A1E3F] font-semibold hover:underline transition-colors">9619149139</a>
           </p>
         </div>
 

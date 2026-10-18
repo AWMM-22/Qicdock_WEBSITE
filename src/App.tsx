@@ -1,27 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import HomePage from './pages/HomePage';
-import CategoriesPage from './pages/CategoriesPage';
-import AllInOneCombo from './pages/AllInOneCombo';
-import HomeOfficeCombo from './pages/HomeOfficeCombo';
-import IndividualChargers from './pages/IndividualChargers';
-import VehicleSpecific from './pages/VehicleSpecific';
-import StandAloneMounts from './pages/StandAloneMounts';
-import CartPage from './pages/CartPage';
-import AboutPage from './pages/AboutPage';
-import SupportPage from './pages/SupportPage';
-import LoginPage from './pages/LoginPage';
-import OrdersPage from "./pages/OrdersPage";
-import AdminPage from './pages/AdminPage';
-import CarProductDetailPage from './pages/CarProductDetailPage';
-import CarCombo from './pages/CarCombo';
-import FiveInOneCombo from './pages/FiveInOneCombo';
 import CarFinderChatbot from './components/CarFinderChatbot';
 import { AuthProvider } from './context/AuthContext';
 import { InventoryProvider } from './context/InventoryContext';
+
+const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
+const AllInOneCombo = lazy(() => import('./pages/AllInOneCombo'));
+const HomeOfficeCombo = lazy(() => import('./pages/HomeOfficeCombo'));
+const IndividualChargers = lazy(() => import('./pages/IndividualChargers'));
+const VehicleSpecific = lazy(() => import('./pages/VehicleSpecific'));
+const StandAloneMounts = lazy(() => import('./pages/StandAloneMounts'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const OrdersPage = lazy(() => import('./pages/OrdersPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const CarProductDetailPage = lazy(() => import('./pages/CarProductDetailPage'));
+const CarCombo = lazy(() => import('./pages/CarCombo'));
+const FiveInOneCombo = lazy(() => import('./pages/FiveInOneCombo'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -47,36 +48,38 @@ export default function App() {
           <div className="min-h-screen bg-[#F4F0E6] text-[#0A1E3F] flex flex-col font-['Ubuntu',sans-serif] selection:bg-[#0A1E3F] selection:text-[#F4F0E6]">
           <Header />
           <main className="flex-1 w-full overflow-x-clip">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/category" element={<CategoriesPage />} />
-              <Route path="/categories" element={<Navigate to="/category" replace />} />
-              <Route path="/category/all-in-one" element={<AllInOneCombo />} />
-              <Route path="/category/3-in-1-car-combo-25W-wireless-charger" element={<CarCombo />} />
-              <Route path="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands" element={<FiveInOneCombo />} />
-              <Route path="/category/car-wireless-three-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
-              <Route path="/category/car-wireless-four-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
-              <Route path="/category/car-wireless-car-charger-combo" element={<CarCombo />} />
-              <Route path="/category/car-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
-              <Route path="/category/car-wireless-4-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
-              <Route path="/category/home-and-office-combo-25W-wireless-charger" element={<HomeOfficeCombo />} />
-              <Route path="/category/home-and-office-combo–25W-wireless -charger" element={<HomeOfficeCombo />} />
-              <Route path="/category/home-and-office-combo–25W-wireless-charger" element={<HomeOfficeCombo />} />
-              <Route path="/category/home-and-office-combo-25W-wireless -charger" element={<HomeOfficeCombo />} />
-              <Route path="/category/home-office" element={<Navigate to="/category/home-and-office-combo-25W-wireless-charger" replace />} />
-              <Route path="/category/individual" element={<IndividualChargers />} />
-              <Route path="/category/vehicle-specific" element={<VehicleSpecific />} />
-              <Route path="/product/:slug" element={<CarProductDetailPage />} />
-              <Route path="/car-product/:slug" element={<CarProductDetailPage />} />
-              <Route path="/category/stand-alone" element={<StandAloneMounts />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/support" element={<SupportPage />} />
-              <Route path="/orders" element={<OrdersPage />} />
-              <Route path="/admin_qicdock" element={<AdminPage />} />
-              <Route path="/admin_quickdoc" element={<AdminPage />} />
-            </Routes>
+            <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-3 border-[#0A1E3F]/20 border-t-[#0A1E3F] rounded-full animate-spin" /></div>}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/category" element={<CategoriesPage />} />
+                <Route path="/categories" element={<Navigate to="/category" replace />} />
+                <Route path="/category/all-in-one" element={<AllInOneCombo />} />
+                <Route path="/category/3-in-1-car-combo-25W-wireless-charger" element={<CarCombo />} />
+                <Route path="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands" element={<FiveInOneCombo />} />
+                <Route path="/category/car-wireless-three-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
+                <Route path="/category/car-wireless-four-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
+                <Route path="/category/car-wireless-car-charger-combo" element={<CarCombo />} />
+                <Route path="/category/car-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
+                <Route path="/category/car-wireless-4-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
+                <Route path="/category/home-and-office-combo-25W-wireless-charger" element={<HomeOfficeCombo />} />
+                <Route path="/category/home-and-office-combo–25W-wireless -charger" element={<HomeOfficeCombo />} />
+                <Route path="/category/home-and-office-combo–25W-wireless-charger" element={<HomeOfficeCombo />} />
+                <Route path="/category/home-and-office-combo-25W-wireless -charger" element={<HomeOfficeCombo />} />
+                <Route path="/category/home-office" element={<Navigate to="/category/home-and-office-combo-25W-wireless-charger" replace />} />
+                <Route path="/category/individual" element={<IndividualChargers />} />
+                <Route path="/category/vehicle-specific" element={<VehicleSpecific />} />
+                <Route path="/product/:slug" element={<CarProductDetailPage />} />
+                <Route path="/car-product/:slug" element={<CarProductDetailPage />} />
+                <Route path="/category/stand-alone" element={<StandAloneMounts />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/support" element={<SupportPage />} />
+                <Route path="/orders" element={<OrdersPage />} />
+                <Route path="/admin_qicdock" element={<AdminPage />} />
+                <Route path="/admin_quickdoc" element={<AdminPage />} />
+              </Routes>
+            </Suspense>
           </main>
           <Footer />
           <BottomNav />

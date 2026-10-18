@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Minus, Plus, Trash2, Tag, ShieldCheck, Truck, ArrowRight, Zap, CheckCircle2, CreditCard, Sparkles, Car } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,11 @@ import airVentImg from '../assets/images/air_vent_mount.webp';
 import tableStandImg from '../assets/images/table_stand_mount.webp';
 import wallStandImg from '../assets/images/wall_stand_mount.webp';
 import combinedImg from '../assets/images/3in1 copy.webp';
+import fiveInOneImg from '../assets/images/5in1image.jpeg';
+import fiveInOneCarousel1 from '../assets/images/5in1combo_carousal1.jpeg';
+import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
+import mainCarousel2 from '../assets/images/main carousel 2 .png';
+import homeOffice1 from '../assets/images/homeoffice1.jpeg';
 
 const loadRazorpayScript = () => {
   return new Promise((resolve) => {
@@ -53,7 +58,7 @@ export default function CartPage() {
   const [couponApplied, setCouponApplied] = useState(() => Boolean(getAppliedCoupon()));
   const [isProcessing, setIsProcessing] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState<'CART' | 'ADDRESS' | 'SUCCESS'>('CART');
-  const [paymentGateway, setPaymentGateway] = useState<'razorpay' | 'cashfree'>('razorpay');
+  const [paymentGateway, setPaymentGateway] = useState<'razorpay' | 'cashfree'>('cashfree');
   const [addressDetails, setAddressDetails] = useState({
     name: '',
     email: '',
@@ -69,7 +74,7 @@ export default function CartPage() {
   const [cartItems, setCartItems] = useState<any[]>(() => {
     const saved = getCartItems();
     if (saved && saved.length > 0) return saved;
-    const initial = [
+    return [
       {
         id: 1,
         name: 'Ultimate All-in-One Kit',
@@ -89,30 +94,31 @@ export default function CartPage() {
         image: centerMountImg,
       }
     ];
-    saveCartItems(initial);
-    return initial;
   });
 
+  useEffect(() => {
+    const saved = getCartItems();
+    if (!saved || saved.length === 0) {
+      saveCartItems(cartItems);
+    }
+  }, []);
+
   const handleQuantity = (id: any, delta: number) => {
-    setCartItems(prev => {
-      const updated = prev.map(item => {
-        if (item.id === id) {
-          const newQty = item.quantity + delta;
-          return { ...item, quantity: newQty > 0 ? newQty : 1 };
-        }
-        return item;
-      });
-      saveCartItems(updated);
-      return updated;
+    const updated = cartItems.map(item => {
+      if (item.id === id) {
+        const newQty = item.quantity + delta;
+        return { ...item, quantity: newQty > 0 ? newQty : 1 };
+      }
+      return item;
     });
+    setCartItems(updated);
+    saveCartItems(updated);
   };
 
   const handleRemove = (id: any) => {
-    setCartItems(prev => {
-      const updated = prev.filter(item => item.id !== id);
-      saveCartItems(updated);
-      return updated;
-    });
+    const updated = cartItems.filter(item => item.id !== id);
+    setCartItems(updated);
+    saveCartItems(updated);
   };
 
   const applyCoupon = () => {
@@ -129,12 +135,91 @@ export default function CartPage() {
     clearAppliedCoupon();
   };
 
-  const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-  const discount = couponApplied
-    ? (couponCode.toUpperCase() === 'QIC100' ? Math.min(100, subtotal) : Math.floor(subtotal * 0.1))
-    : 0;
+  const isFiveInOneItem = (item: any) => {
+    const text = `${item.id || ''} ${item.name || ''} ${item.variant || ''}`.toLowerCase();
+    return (
+      text.includes('5-in-1') ||
+      text.includes('5 in 1') ||
+      text.includes('5in1') ||
+      text.includes('all-in-one') ||
+      text.includes('all in one') ||
+      text.includes('5 mounts') ||
+      text.includes('5 stands')
+    );
+  };
+
+  const isThreeInOneItem = (item: any) => {
+    if (isFiveInOneItem(item)) return false;
+    const text = `${item.id || ''} ${item.name || ''} ${item.variant || ''}`.toLowerCase();
+    return (
+      text.includes('3-in-1') ||
+      text.includes('3 in 1') ||
+      text.includes('3in1') ||
+      text.includes('3 stands') ||
+      text.includes('car combo')
+    );
+  };
+
+  const isTwoInOneItem = (item: any) => {
+    if (isFiveInOneItem(item) || isThreeInOneItem(item)) return false;
+    const text = `${item.id || ''} ${item.name || ''} ${item.variant || ''}`.toLowerCase();
+    return (
+      text.includes('2-in-1') ||
+      text.includes('2 in 1') ||
+      text.includes('2in1') ||
+      text.includes('home and office') ||
+      text.includes('home-office') ||
+      text.includes('2 stands')
+    );
+  };
+
+  const getItemPageUrl = (item: any): string => {
+    if (item.link) return item.link;
+    if (isFiveInOneItem(item)) {
+      return '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands';
+    }
+    if (isThreeInOneItem(item)) {
+      return '/category/3-in-1-car-combo-25W-wireless-charger';
+    }
+    if (isTwoInOneItem(item)) {
+      return '/category/home-and-office-combo-25W-wireless-charger';
+    }
+    const text = `${item.id || ''} ${item.name || ''} ${item.variant || ''}`.toLowerCase();
+    if (text.includes('car specific') || text.includes('vehicle-specific')) {
+      return '/category/vehicle-specific';
+    }
+    if (String(item.id).startsWith('car-')) {
+      return `/product/${String(item.id).replace(/^car-/, '')}`;
+    }
+    return '/category';
+  };
+
+  const getItemDisplayImage = (item: any): string => {
+    if (isFiveInOneItem(item)) return fiveInOneCarousel1;
+    if (isThreeInOneItem(item)) return mainCarousel2;
+    if (isTwoInOneItem(item)) return homeOffice1;
+    return item.image;
+  };
+
+  const showFiveInOneRecommendation =
+    cartItems.some((item) => isThreeInOneItem(item) || isTwoInOneItem(item)) &&
+    !cartItems.some((item) => isFiveInOneItem(item));
+
+  const requiresVehicleDetails = cartItems.some(
+    (item) => isThreeInOneItem(item) || isFiveInOneItem(item)
+  );
+
+  const sellingSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const crossSubtotal = cartItems.reduce((acc, item) => {
+    const crossPrice =
+      item.originalPrice && item.originalPrice > item.price
+        ? item.originalPrice
+        : Math.round(item.price / 0.78);
+    return acc + crossPrice * item.quantity;
+  }, 0);
+  const discount = Math.max(0, crossSubtotal - sellingSubtotal);
   const shipping = 0;
-  const total = Math.max(0, subtotal - discount + shipping);
+  const total = Math.max(0, sellingSubtotal + shipping);
 
   const processOrderSuccess = async (gateway: string, payId: string) => {
     let confirmedOrder: any = null;
@@ -250,7 +335,7 @@ export default function CartPage() {
       return;
     }
 
-    if (!addressDetails.modelYear || !addressDetails.modelYear.trim()) {
+    if (requiresVehicleDetails && (!addressDetails.modelYear || !addressDetails.modelYear.trim())) {
       alert("Please enter your Car Model Year (Compulsory field for 100% Fit Guarantee)");
       return;
     }
@@ -390,12 +475,14 @@ export default function CartPage() {
         {/* Compact Header Bar */}
         {checkoutStep !== 'SUCCESS' && (
           <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#D6CDB8]/70">
-            <h1 className="text-xl sm:text-2xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase leading-none flex items-baseline gap-2">
-              Your Cart <span className="text-gray-500 font-mono text-sm sm:text-base font-normal">({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
-            </h1>
-            <Link to="/" className="text-[11px] sm:text-xs font-semibold text-gray-600 hover:text-[#0A1E3F] transition-colors inline-flex items-center gap-1">
+            <Link to="/" className="text-[11px] sm:text-xs font-bold text-[#0A1E3F]/80 hover:text-[#0A1E3F] transition-colors inline-flex items-center gap-1">
               ← Continue Shopping
             </Link>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase leading-none">
+                Your Cart
+              </h1>
+            </div>
           </div>
         )}
 
@@ -436,8 +523,8 @@ export default function CartPage() {
                     <div key={item.id} className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-2 sm:p-2.5 flex flex-row items-center gap-2.5 relative group hover:border-[#0A1E3F]/40 transition-colors shadow-2xs">
                       
                       {/* Thumbnail */}
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#EBE5D9] rounded-lg border border-[#D6CDB8] flex items-center justify-center overflow-hidden shrink-0 p-1">
-                        <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-contain opacity-90" />
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#EBE5D9] rounded-lg border border-[#D6CDB8] flex items-center justify-center overflow-hidden shrink-0 p-0">
+                        <img src={getItemDisplayImage(item)} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-cover p-0 m-0" />
                       </div>
 
                       <div className="flex-1 min-w-0 pr-6 sm:pr-0">
@@ -454,7 +541,7 @@ export default function CartPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between mt-1.5">
                           {/* Qty Selector */}
                           <div className="flex items-center bg-[#EBE5D9] border border-[#D6CDB8] rounded-md overflow-hidden h-6 sm:h-7">
                             <button 
@@ -474,148 +561,77 @@ export default function CartPage() {
                             </button>
                           </div>
 
-                          {/* Remove btn */}
-                          <button 
-                            onClick={() => handleRemove(item.id)}
-                            className="absolute top-2 right-2 sm:static w-6 h-6 flex items-center justify-center rounded-full bg-[#152B52]/5 hover:bg-red-500/15 text-gray-500 hover:text-red-600 transition-colors cursor-pointer"
-                            title="Remove item"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
+                          {/* Bottom Right Actions: Remove + View Page */}
+                          <div className="flex items-center gap-1.5">
+                            <button 
+                              onClick={() => handleRemove(item.id)}
+                              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-md bg-[#152B52]/5 hover:bg-red-500/15 text-gray-500 hover:text-red-600 transition-colors cursor-pointer"
+                              title="Remove item"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                            <Link
+                              to={getItemPageUrl(item)}
+                              className="inline-flex items-center gap-1 bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors"
+                            >
+                              View Page
+                            </Link>
+                          </div>
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {/* Intelligent Cross-Sell / Stand Add-on Recommendations */}
-                <div className="bg-[#FAF7F0] border border-[#0A1E3F]/25 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-2xs">
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-1 pb-1.5 border-b border-[#E2DAC8]">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-5 rounded-full bg-[#0A1E3F] flex items-center justify-center text-[#F4F0E6] shrink-0">
-                        <Sparkles className="w-3 h-3" />
+                {/* Smart Mount Recommendation: shown only if user buys 3-in-1 or 2-in-1 */}
+                {showFiveInOneRecommendation && (
+                  <div className="bg-[#FAF7F0] border border-[#0A1E3F]/25 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-2xs">
+                    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-1 pb-1.5 border-b border-[#E2DAC8]">
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-5 h-5 rounded-full bg-[#0A1E3F] flex items-center justify-center text-[#F4F0E6] shrink-0">
+                          <Sparkles className="w-3 h-3" />
+                        </div>
+                        <div>
+                          <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wide leading-tight">
+                            Smart Mount Recommendation
+                          </h3>
+                          <p className="text-[10px] text-gray-600 leading-tight">
+                            Get the complete Car, Home & Office setup with the 5-in-1 Combo
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wide leading-tight">
-                          Smart Mount Recommendations
-                        </h3>
-                        <p className="text-[10px] text-gray-600 leading-tight">
-                          Pair with extra mounts for desk & bedroom at special bundle prices
-                        </p>
-                      </div>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 self-start sm:self-auto">
+                        Save ₹821 (22% Off)
+                      </span>
                     </div>
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 self-start sm:self-auto">
-                      Save up to ₹450
-                    </span>
-                  </div>
 
-                  {/* Add-on items row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    {/* Option 1: Table Stand */}
-                    <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-lg p-1.5 sm:p-2 flex items-center justify-between gap-2 hover:border-[#0A1E3F]/40 transition-all">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-9 h-9 rounded bg-[#FAF7F0] border border-[#E2DAC8] p-0.5 shrink-0 overflow-hidden flex items-center justify-center">
-                          <img src={tableStandImg} alt="Table Stand" loading="lazy" decoding="async" className="w-full h-full object-contain" />
+                    {/* 5-in-1 Combo Recommendation Card */}
+                    <div className="bg-[#FAF7F0] border border-[#0A1E3F]/25 rounded-lg p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-11 h-11 rounded-lg bg-white border border-[#E2DAC8] p-0 shrink-0 overflow-hidden flex items-center justify-center">
+                          <img src={fiveInOneCarousel1} alt="5-in-1 Car Combo" loading="lazy" decoding="async" className="w-full h-full object-cover p-0 m-0" />
                         </div>
                         <div className="min-w-0">
-                          <h4 className="text-[11px] font-bold text-[#0A1E3F] leading-tight truncate">Weighted Table Stand</h4>
+                          <h4 className="text-xs font-bold text-[#0A1E3F] leading-tight">5-in-1 Car Combo – 25W Wireless Charger</h4>
+                          <p className="text-[10px] text-emerald-700 font-semibold leading-tight mt-0.5">
+                            Includes 1 Charging Pad + All 5 Mounts (Car, Desk & Wall)
+                          </p>
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-xs font-bold text-[#0A1E3F]">₹149</span>
-                            <span className="text-[9px] text-gray-400 line-through">₹599</span>
-                            <span className="text-[8px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">Save ₹450</span>
+                            <span className="text-xs font-bold text-[#0A1E3F]">₹2,634</span>
+                            <span className="text-[10px] text-gray-400 line-through">₹3,455</span>
                           </div>
                         </div>
                       </div>
-                      <button
-                        onClick={() => {
-                          const addon = {
-                            id: 'table-base',
-                            name: 'Weighted Aluminum Table Stand Base',
-                            variant: 'Add-on: Workspace Mount',
-                            price: 149,
-                            originalPrice: 599,
-                            image: tableStandImg
-                          };
-                          const current = getCartItems();
-                          const existing = current.find(i => String(i.id) === addon.id);
-                          if (existing) {
-                            existing.quantity += 1;
-                          } else {
-                            current.push({ ...addon, quantity: 1 });
-                          }
-                          saveCartItems(current);
-                          setCartItems([...current]);
-                          trackAnalyticsAddToCart(addon.id, addon.name, addon.price, 'cart_cross_sell');
-                        }}
-                        className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
+                      <Link
+                        to="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands"
+                        onClick={() => trackComboUpgrade('Cart Items', '5-in-1 Car Combo', 821)}
+                        className="inline-flex items-center justify-center bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-3 py-1.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors text-center shrink-0"
                       >
-                        + Add
-                      </button>
-                    </div>
-
-                    {/* Option 2: Air Vent */}
-                    <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-lg p-1.5 sm:p-2 flex items-center justify-between gap-2 hover:border-[#0A1E3F]/40 transition-all">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-9 h-9 rounded bg-[#FAF7F0] border border-[#E2DAC8] p-0.5 shrink-0 overflow-hidden flex items-center justify-center">
-                          <img src={airVentImg} alt="Air Vent" loading="lazy" decoding="async" className="w-full h-full object-contain" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-[11px] font-bold text-[#0A1E3F] leading-tight truncate">Air Vent 360° Clip</h4>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-xs font-bold text-[#0A1E3F]">₹99</span>
-                            <span className="text-[9px] text-gray-400 line-through">₹499</span>
-                            <span className="text-[8px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">Save ₹400</span>
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => {
-                          const addon = {
-                            id: 'vent-base',
-                            name: 'Air Vent 360° Holder Base',
-                            variant: 'Add-on: Dashboard Clip',
-                            price: 99,
-                            originalPrice: 499,
-                            image: airVentImg
-                          };
-                          const current = getCartItems();
-                          const existing = current.find(i => String(i.id) === addon.id);
-                          if (existing) {
-                            existing.quantity += 1;
-                          } else {
-                            current.push({ ...addon, quantity: 1 });
-                          }
-                          saveCartItems(current);
-                          setCartItems([...current]);
-                          trackAnalyticsAddToCart(addon.id, addon.name, addon.price, 'cart_cross_sell');
-                        }}
-                        className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
-                      >
-                        + Add
-                      </button>
+                        View 5-in-1 Combo
+                      </Link>
                     </div>
                   </div>
-
-                  {/* Option 3: Upgrade to All in one kit */}
-                  <div className="bg-[#FAF7F0] border border-[#0A1E3F]/25 rounded-lg p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded bg-[#FAF7F0] border border-[#E2DAC8] p-0.5 shrink-0 overflow-hidden flex items-center justify-center">
-                        <img src={combinedImg} alt="All In One Combo" loading="lazy" decoding="async" className="w-full h-full object-contain" />
-                      </div>
-                      <div>
-                        <h4 className="text-[11px] font-bold text-[#0A1E3F] leading-tight">Want all 5 mounts for car, desk & wall?</h4>
-                        <p className="text-[9px] text-emerald-700 font-semibold leading-tight">Switch to All In One Combo for maximum savings</p>
-                      </div>
-                    </div>
-                    <Link
-                      to="/category/all-in-one"
-                      onClick={() => trackComboUpgrade('Cart Items', 'All In One Combo', 1100)}
-                      className="inline-flex items-center justify-center bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors text-center shrink-0"
-                    >
-                      View All-In-One (Save ₹1,100)
-                    </Link>
-                  </div>
-                </div>
+                )}
                 </>
               )}
 
@@ -706,65 +722,67 @@ export default function CartPage() {
                       />
                     </div>
 
-                    {/* Vehicle Fitment Section (Car Brand, Model, Model Year) */}
-                    <div className="mt-2.5 pt-2 border-t border-[#D6CDB8] space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <Car className="w-3.5 h-3.5 text-[#0A1E3F]" />
-                          <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wider">
-                            Vehicle Details (For 100% Fit Guarantee)
-                          </h3>
+                    {/* Vehicle Fitment Section (Car Brand, Model, Model Year) - only for 3-in-1 and 5-in-1 combos */}
+                    {requiresVehicleDetails && (
+                      <div className="mt-2.5 pt-2 border-t border-[#D6CDB8] space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <Car className="w-3.5 h-3.5 text-[#0A1E3F]" />
+                            <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wider">
+                              Vehicle Details (For 100% Fit Guarantee)
+                            </h3>
+                          </div>
+                          <span className="text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                            Fit Verified
+                          </span>
                         </div>
-                        <span className="text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
-                          Fit Verified
-                        </span>
+                        <p className="text-[10px] text-gray-600 leading-tight">
+                          We customize the dock housing & connector harness to your vehicle console specifications.
+                        </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
+                              Car Brand <span className="text-gray-400 font-normal">(Prefilled)</span>
+                            </label>
+                            <input 
+                              type="text"
+                              value={addressDetails.carBrand}
+                              onChange={e => setAddressDetails(p => ({ ...p, carBrand: e.target.value }))}
+                              placeholder="e.g. Maruti Suzuki, Toyota"
+                              className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
+                              Car Model <span className="text-gray-400 font-normal">(Prefilled)</span>
+                            </label>
+                            <input 
+                              type="text"
+                              value={addressDetails.carModel}
+                              onChange={e => setAddressDetails(p => ({ ...p, carModel: e.target.value }))}
+                              placeholder="e.g. Fronx, Baleno, 3XO"
+                              className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
+                              Model Year <span className="text-red-500 font-bold">* Compulsory</span>
+                            </label>
+                            <input 
+                              type="text"
+                              required
+                              value={addressDetails.modelYear}
+                              onChange={e => setAddressDetails(p => ({ ...p, modelYear: e.target.value }))}
+                              placeholder="e.g. 2024, 2025"
+                              className="w-full bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#0A1E3F] focus:outline-none focus:ring-1 focus:ring-[#0A1E3F]/30 placeholder:text-gray-400 placeholder:font-normal"
+                            />
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-[10px] text-gray-600 leading-tight">
-                        We customize the dock housing & connector harness to your vehicle console specifications.
-                      </p>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
-                            Car Brand <span className="text-gray-400 font-normal">(Prefilled)</span>
-                          </label>
-                          <input 
-                            type="text"
-                            value={addressDetails.carBrand}
-                            onChange={e => setAddressDetails(p => ({ ...p, carBrand: e.target.value }))}
-                            placeholder="e.g. Maruti Suzuki, Toyota"
-                            className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
-                            Car Model <span className="text-gray-400 font-normal">(Prefilled)</span>
-                          </label>
-                          <input 
-                            type="text"
-                            value={addressDetails.carModel}
-                            onChange={e => setAddressDetails(p => ({ ...p, carModel: e.target.value }))}
-                            placeholder="e.g. Fronx, Baleno, 3XO"
-                            className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0A1E3F]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider pl-0.5 mb-0.5">
-                            Model Year <span className="text-red-500 font-bold">* Compulsory</span>
-                          </label>
-                          <input 
-                            type="text"
-                            required
-                            value={addressDetails.modelYear}
-                            onChange={e => setAddressDetails(p => ({ ...p, modelYear: e.target.value }))}
-                            placeholder="e.g. 2024, 2025"
-                            className="w-full bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#0A1E3F] focus:outline-none focus:ring-1 focus:ring-[#0A1E3F]/30 placeholder:text-gray-400 placeholder:font-normal"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    )}
 
                     {/* Payment Method Selector */}
                     <div className="mt-2.5 pt-2 border-t border-[#D6CDB8]">
@@ -825,11 +843,11 @@ export default function CartPage() {
                               Cashfree
                             </div>
                             <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">
-                              UPI / Pay Later
+                              UPI / Cards
                             </span>
                           </div>
                           <p className="text-[10px] text-gray-600 pl-5 leading-tight">
-                            Fast checkout via UPI, Cards, Netbanking & Pay Later.
+                            Fast checkout via UPI, Cards & Netbanking.
                           </p>
                         </div>
                       </div>
@@ -842,62 +860,23 @@ export default function CartPage() {
             {/* Right Col: Summary & Checkout */}
             <div className="w-full lg:w-[330px] xl:w-[350px] shrink-0 lg:sticky lg:top-16 space-y-2">
               
-              {/* Coupon Section */}
-              <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-2.5 sm:p-3 shadow-2xs">
-                <div className="flex items-center gap-1.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0A1E3F]">
-                  <Tag className="w-3 h-3 text-[#0A1E3F]" /> Have a coupon?
-                </div>
-                
-                {couponApplied ? (
-                  <div className="bg-[#22C55E]/10 border border-[#22C55E]/30 rounded-lg p-2 flex justify-between items-center">
-                    <div className="flex items-center gap-1.5 text-[#22C55E]">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider">{couponCode} APPLIED</div>
-                        <div className="text-[10px] text-[#22C55E]/90">10% Off your order</div>
-                      </div>
-                    </div>
-                    <button onClick={removeCoupon} className="text-gray-600 hover:text-[#0A1E3F] text-[10px] font-bold uppercase underline cursor-pointer">Remove</button>
-                  </div>
-                ) : (
-                  <div className="flex gap-1.5 w-full">
-                    <input 
-                      type="text" 
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      placeholder="ENTER CODE" 
-                      className="flex-1 min-w-0 bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#0A1E3F] uppercase focus:outline-none focus:border-[#0A1E3F] transition-colors placeholder:text-gray-500"
-                    />
-                    <button 
-                      onClick={applyCoupon}
-                      disabled={!couponCode.trim()}
-                      className="shrink-0 whitespace-nowrap bg-[#152B52]/10 hover:bg-[#152B52]/20 text-[#0A1E3F] disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors border border-[#D6CDB8] cursor-pointer"
-                    >
-                      Apply
-                    </button>
-                  </div>
-                )}
-              </div>
-
               {/* Order Summary */}
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 sm:p-3.5 shadow-2xs">
                 <h2 className="text-xs sm:text-sm font-bold text-[#0A1E3F] mb-2 uppercase tracking-wider pb-1.5 border-b border-[#E2DAC8]">Order Summary</h2>
                 
-                <div className="space-y-1 mb-2 text-xs">
+                <div className="space-y-1.5 mb-2 text-xs">
                   <div className="flex justify-between items-center text-gray-700">
                     <span>Subtotal</span>
-                    <span className="font-bold text-[#0A1E3F]">₹{subtotal.toLocaleString()}</span>
+                    <span className="font-bold text-[#0A1E3F]">₹{crossSubtotal.toLocaleString()}</span>
                   </div>
-                  {discount > 0 && (
-                    <div className="flex justify-between items-center text-[#22C55E]">
-                      <span>Discount ({couponCode})</span>
-                      <span className="font-bold">-₹{discount.toLocaleString()}</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between items-center text-emerald-700">
+                    <span>Discount (22% Off)</span>
+                    <span className="font-bold">-₹{discount.toLocaleString()}</span>
+                  </div>
                   <div className="flex justify-between items-center text-gray-700">
                     <span>Shipping</span>
                     {shipping === 0 ? (
-                      <span className="text-[#0A1E3F] font-bold uppercase tracking-wider text-[10px]">Free</span>
+                      <span className="text-emerald-700 font-bold uppercase tracking-wider text-[10px]">Free</span>
                     ) : (
                       <span className="font-bold text-[#0A1E3F]">₹{Number(shipping).toLocaleString()}</span>
                     )}
@@ -934,7 +913,7 @@ export default function CartPage() {
                 </div>
                 <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-lg p-1.5 flex items-center justify-center text-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#0A1E3F] shrink-0" />
-                  <span className="text-[9px] font-bold text-gray-700 uppercase tracking-wider leading-tight">1-Year Warranty</span>
+                  <span className="text-[9px] font-bold text-gray-700 uppercase tracking-wider leading-tight">6 Month Warranty</span>
                 </div>
               </div>
 

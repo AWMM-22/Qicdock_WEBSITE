@@ -213,7 +213,7 @@ const TECHNICAL_SPECS = [
   { label: 'Input Interface', value: 'USB Type-C' },
   { label: 'Power Input', value: '12 Volts / 3 Amps' },
   { label: 'Materials', value: 'Aluminium, ABS (Plastic), Mild Steel' },
-  { label: 'Warranty', value: '6 months' }
+  { label: 'Warranty', value: '6 Month Warranty' }
 ];
 
 const WHATS_IN_THE_BOX = [
@@ -524,7 +524,7 @@ function CarCombo() {
                       muted
                       loop
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       disablePictureInPicture
                     >
                       <source src={item.src} type="video/mp4" />
@@ -536,6 +536,8 @@ function CarCombo() {
                       alt={item.alt}
                       className="w-full h-full object-contain filter drop-shadow-md select-none p-0 m-0 block scale-110 transform transition-transform"
                       loading={idx === 0 ? "eager" : "lazy"}
+                      fetchPriority={idx === 0 ? "high" : "low"}
+                      decoding={idx === 0 ? "sync" : "async"}
                     />
                   )}
                 </div>
@@ -746,6 +748,8 @@ function CarCombo() {
                         <img 
                           src={mod.thumbImg} 
                           alt={mod.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-center p-0 m-0 block"
                         />
                       </div>
@@ -830,7 +834,7 @@ function CarCombo() {
 
                     <div>
                       <h5 className="font-bold text-[#0A1E3F] text-xs uppercase tracking-wider">RETURNS & REPLACEMENT</h5>
-                      <p>QICDOCK products come with a <em>6-month brand warranty</em> covering manufacturing defects and functional issues.</p>
+                      <p>QICDOCK products come with a <em>6 Month Warranty</em> covering manufacturing defects and functional issues.</p>
                       <p>We also offer a <em>7-day return or replacement policy</em> from the date of delivery, subject to eligibility and product condition.</p>
                     </div>
 
@@ -904,7 +908,7 @@ function CarCombo() {
                     muted
                     loop
                     playsInline
-                    preload="auto"
+                    preload="metadata"
                     disablePictureInPicture
                     onError={() => setVideoError(true)}
                   >
@@ -959,7 +963,8 @@ function CarCombo() {
                 src={combined1Img}
                 alt="Car Combo All-in-One Setup"
                 className="w-full h-auto block m-0 p-0 object-cover"
-                loading="eager"
+                loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -1044,6 +1049,8 @@ function CarCombo() {
                 <img
                   src={activeModalModule.galleryImages[activeModalImageIdx] || activeModalModule.thumbImg}
                   alt={activeModalModule.name}
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-52 max-w-full object-contain transition-all duration-300"
                 />
               </div>
@@ -1060,7 +1067,7 @@ function CarCombo() {
                         activeModalImageIdx === idx ? 'border-[#0A1E3F] ring-2 ring-[#0A1E3F]/20' : 'border-[#0A1E3F]/15 opacity-60'
                       }`}
                     >
-                      <img src={img} alt="thumbnail" className="w-full h-full object-contain" />
+                      <img src={img} alt="thumbnail" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                     </button>
                   ))}
                 </div>

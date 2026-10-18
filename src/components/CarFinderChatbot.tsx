@@ -268,11 +268,6 @@ interface ChatMessage {
 
 export default function CarFinderChatbot() {
   const location = useLocation();
-  // Do not render Find Your Car Assistant on any content pages; only active on landing page ('/')
-  if (location.pathname !== '/') {
-    return null;
-  }
-
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpenedBefore, setHasOpenedBefore] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -560,10 +555,10 @@ export default function CarFinderChatbot() {
 
   return (
     <>
-      {/* Floating Trigger Button: appears only when bottom bar appears (isBottomNavActive) or when opened, hidden at start */}
+      {/* Floating Trigger Button: appears on landing page when bottom bar appears (isBottomNavActive), or whenever opened */}
       <div 
         className={`fixed right-3 sm:right-6 z-40 md:z-50 transition-all duration-300 ease-out ${
-          isBottomNavActive || isOpen
+          (location.pathname === '/' && isBottomNavActive) || isOpen
             ? 'opacity-100 translate-y-0 pointer-events-auto bottom-[76px] sm:bottom-[84px] md:bottom-6' 
             : 'opacity-0 translate-y-8 pointer-events-none bottom-3 sm:bottom-4 md:bottom-6'
         }`}
@@ -589,6 +584,8 @@ export default function CarFinderChatbot() {
                 <img 
                   src={qicdockLogo} 
                   alt="QicDock" 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain rounded-full"
                 />
                 <span className="absolute top-0 right-0 w-2 h-2 bg-emerald-500 border border-black rounded-full animate-pulse" />
@@ -727,7 +724,7 @@ export default function CarFinderChatbot() {
                             25W Qi2 Fast Wireless
                           </span>
                           <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-100">
-                            1-Yr Warranty
+                            6 Month Warranty
                           </span>
                         </div>
 
@@ -788,7 +785,7 @@ export default function CarFinderChatbot() {
                             25W Qi2 Fast Wireless
                           </span>
                           <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-100">
-                            1-Yr Warranty
+                            6 Month Warranty
                           </span>
                         </div>
 
@@ -1194,7 +1191,7 @@ export default function CarFinderChatbot() {
               100% Fit Guarantee
             </span>
             <Link
-              to="/category/vehicle-specific"
+              to="/category"
               onClick={() => setIsOpen(false)}
               className="text-[#0A1E3F] font-bold hover:underline flex items-center gap-1"
             >

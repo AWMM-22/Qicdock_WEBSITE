@@ -111,7 +111,7 @@ export default function AboutPage() {
               <div className="w-10 h-10 bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 text-[#0A1E3F] flex items-center justify-center">
                 <Award className="w-5 h-5 stroke-[2]" />
               </div>
-              <h3 className="text-base font-bold font-['Ubuntu'] text-[#0A1E3F]">1-Year Replacement</h3>
+              <h3 className="text-base font-bold font-['Ubuntu'] text-[#0A1E3F]">6 Month Warranty</h3>
               <p className="text-gray-600 text-xs leading-relaxed">
                 Zero hassle warranty. If anything fails under normal usage, our Indian support team ships a brand-new unit within 48 hours.
               </p>
@@ -152,9 +152,17 @@ export default function AboutPage() {
         <div className="bg-[#FAF7F0] border border-[#D6CDB8] p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-0.5 text-center sm:text-left">
             <h3 className="font-bold text-sm sm:text-base text-[#0A1E3F]">Have custom requirements or fleet inquiries?</h3>
-            <p className="text-gray-600 text-xs">Reach out to our engineering and support specialists anytime.</p>
+            <p className="text-gray-600 text-xs">
+              Reach out to our engineering and support specialists anytime. Support: <a href="tel:9619149139" className="text-[#0A1E3F] font-bold hover:underline">9619149139</a>
+            </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <a
+              href="tel:9619149139"
+              className="bg-[#0A1E3F]/10 hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#F4F0E6] border border-[#0A1E3F]/30 px-4 py-2.5 font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              Support: 9619149139
+            </a>
             <Link
               to="/support"
               className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-5 py-2.5 font-bold text-xs uppercase tracking-widest transition-colors shadow-sm"

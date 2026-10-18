@@ -290,7 +290,7 @@ const TECHNICAL_SPECS = [
   { label: 'Input Interface', value: 'USB Type-C' },
   { label: 'Power Input', value: '12 Volts / 3 Amps' },
   { label: 'Materials', value: 'Aluminium, ABS (Plastic), Mild Steel' },
-  { label: 'Warranty', value: '6 months' }
+  { label: 'Warranty', value: '6 Month Warranty' }
 ];
 
 const WHATS_IN_THE_BOX = [
@@ -502,7 +502,7 @@ export default function FiveInOneCarCombo() {
                       <source src={item.src} type="video/mp4" />
                     </video>
                   ) : (
-                    <img src={item.src} alt={item.alt} className="w-full h-full object-contain filter drop-shadow-md select-none p-0 m-0 block scale-110 transform transition-transform" loading={idx === 0 ? "eager" : "lazy"} />
+                    <img src={item.src} alt={item.alt} className="w-full h-full object-contain filter drop-shadow-md select-none p-0 m-0 block scale-110 transform transition-transform" loading={idx === 0 ? "eager" : "lazy"} fetchPriority={idx === 0 ? "high" : "low"} decoding={idx === 0 ? "sync" : "async"} />
                   )}
                 </div>
               ))}
@@ -633,6 +633,8 @@ export default function FiveInOneCarCombo() {
                         <img 
                           src={mod.thumbImg} 
                           alt={mod.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-center p-0 m-0 block"
                         />
                       </div>
@@ -695,7 +697,7 @@ export default function FiveInOneCarCombo() {
                     </div>
                     <div>
                       <h5 className="font-bold text-[#0A1E3F] text-xs uppercase tracking-wider">RETURNS & REPLACEMENT</h5>
-                      <p>6-month brand warranty and 7-day return policy.</p>
+                      <p>6 Month Warranty and 7-day return policy.</p>
                     </div>
                   </div>
                 )}
@@ -772,7 +774,7 @@ export default function FiveInOneCarCombo() {
 
             {/* COMBINED-1 IMAGE */}
             <div className="w-screen relative left-1/2 -translate-x-1/2 m-0 p-0 overflow-hidden select-none bg-black">
-              <img src={combined1Img} alt="5-in-1 Combo Ecosystem" className="w-full h-auto block m-0 p-0 object-cover" loading="eager" />
+              <img src={combined1Img} alt="5-in-1 Combo Ecosystem" className="w-full h-auto block m-0 p-0 object-cover" loading="lazy" decoding="async" />
             </div>
 
             {/* Section 1: AC Air Vent */}
@@ -927,6 +929,8 @@ export default function FiveInOneCarCombo() {
                     <img 
                       src={wallStandImg} 
                       alt="Wall Stand in Action"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -1011,6 +1015,8 @@ export default function FiveInOneCarCombo() {
                     <img 
                       src={tableStandImg} 
                       alt="Table Stand in Action"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -1110,7 +1116,7 @@ export default function FiveInOneCarCombo() {
             </button>
             <div className="bg-[#EFEAE1] p-4 flex flex-col items-center justify-center border-b border-[#0A1E3F]/10">
               <div className="w-full h-56 flex items-center justify-center">
-                <img src={activeModalModule.galleryImages[activeModalImageIdx] || activeModalModule.thumbImg} alt={activeModalModule.name} className="max-h-52 max-w-full object-contain" />
+                <img src={activeModalModule.galleryImages[activeModalImageIdx] || activeModalModule.thumbImg} alt={activeModalModule.name} loading="lazy" decoding="async" className="max-h-52 max-w-full object-contain" />
               </div>
             </div>
             <div className="p-5 space-y-4">

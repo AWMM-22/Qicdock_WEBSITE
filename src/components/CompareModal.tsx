@@ -21,15 +21,15 @@ const COMPARE_DATA: CompareRow[] = [
     twoInOne: true
   },
   {
-    feature: 'Car-Specific Console Dock',
+    feature: 'Universal Center Console Dock',
     fiveInOne: true,
     threeInOne: true,
     twoInOne: false
   },
   {
-    feature: 'Universal Center Console Dock',
-    fiveInOne: true,
-    threeInOne: true,
+    feature: 'Car-Specific Console Dock',
+    fiveInOne: 'Upgradable',
+    threeInOne: 'Upgradable',
     twoInOne: false
   },
   {

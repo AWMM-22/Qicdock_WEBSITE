@@ -141,6 +141,8 @@ export default function DesignedToDriveSection() {
           <img
             src={consoleDock3XoImg}
             alt="Car Console Dock"
+            loading="lazy"
+            decoding="async"
             className={`w-full h-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-[1.03] ${
               isIncluded('console') ? 'brightness-[0.98]' : 'grayscale brightness-75 contrast-125'
             }`}
@@ -190,6 +192,8 @@ export default function DesignedToDriveSection() {
               <img
                 src={headrestMountImg}
                 alt="Backseat Mount"
+                loading="lazy"
+                decoding="async"
                 className={`w-full h-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-[1.03] ${
                   isIncluded('backseat') ? 'brightness-[0.98]' : 'grayscale brightness-75 contrast-125'
                 }`}
@@ -228,6 +232,8 @@ export default function DesignedToDriveSection() {
               <img
                 src={airVentImg}
                 alt="AC Air Vent"
+                loading="lazy"
+                decoding="async"
                 className={`w-full h-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-[1.03] ${
                   isIncluded('vent') ? 'brightness-[0.98]' : 'grayscale brightness-75 contrast-125'
                 }`}
@@ -270,6 +276,8 @@ export default function DesignedToDriveSection() {
               <img
                 src={tableStandImg}
                 alt="Home Set Stand"
+                loading="lazy"
+                decoding="async"
                 className={`w-full h-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-[1.03] ${
                   isHomePairIncluded ? 'brightness-[0.98]' : 'grayscale brightness-75 contrast-125 opacity-70'
                 }`}
@@ -288,6 +296,8 @@ export default function DesignedToDriveSection() {
               <img
                 src={wallStandImg}
                 alt="Wall / Table Stand"
+                loading="lazy"
+                decoding="async"
                 className={`w-full h-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-[1.03] ${
                   isHomePairIncluded ? 'brightness-[0.98]' : 'grayscale brightness-75 contrast-125 opacity-70'
                 }`}
