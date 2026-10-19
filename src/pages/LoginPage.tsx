@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, AlertCircle, ArrowRight, CheckCircle2, KeyRound } from 'lucide-react';
 
 export default function LoginPage() {
-  const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
+  const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('otp');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
@@ -131,16 +131,16 @@ export default function LoginPage() {
         {/* Login Method Toggle */}
         <div className="flex bg-[#EBE5D9] rounded-xl p-1 mb-8">
           <button
-            onClick={() => { setLoginMethod('password'); resetState(); }}
-            className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${loginMethod === 'password' ? 'bg-white shadow-sm text-[#0A1E3F]' : 'text-gray-500 hover:text-gray-700'}`}
-          >
-            Password
-          </button>
-          <button
             onClick={() => { setLoginMethod('otp'); resetState(); setIsSignUp(false); }}
             className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${loginMethod === 'otp' ? 'bg-white shadow-sm text-[#0A1E3F]' : 'text-gray-500 hover:text-gray-700'}`}
           >
             Magic Code
+          </button>
+          <button
+            onClick={() => { setLoginMethod('password'); resetState(); }}
+            className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${loginMethod === 'password' ? 'bg-white shadow-sm text-[#0A1E3F]' : 'text-gray-500 hover:text-gray-700'}`}
+          >
+            Email
           </button>
         </div>
 

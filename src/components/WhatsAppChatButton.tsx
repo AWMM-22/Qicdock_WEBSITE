@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 interface WhatsAppChatButtonProps {
   phoneNumber?: string;
@@ -12,13 +13,60 @@ export default function WhatsAppChatButton({
   className = ''
 }: WhatsAppChatButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+  const location = useLocation();
+
+  const isTargetPage = location.pathname === '/' || location.pathname === '/category';
+
+  const [isFooterBarActive, setIsFooterBarActive] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    if (!isTargetPage) return true;
+    const threshold = Math.min(window.innerHeight * 0.4, 280);
+    return window.scrollY > threshold;
+  });
+
+  useEffect(() => {
+    if (!isTargetPage) {
+      setIsFooterBarActive(true);
+      return;
+    }
+
+    const handleScroll = () => {
+      const threshold = Math.min(window.innerHeight * 0.4, 280);
+      setIsFooterBarActive(window.scrollY > threshold);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname, isTargetPage]);
+
+  useEffect(() => {
+    const handleChatbotVisibility = (e: Event) => {
+      const customEvent = e as CustomEvent<{ isOpen?: boolean }>;
+      if (customEvent.detail && typeof customEvent.detail.isOpen === 'boolean') {
+        setIsChatbotOpen(customEvent.detail.isOpen);
+      }
+    };
+    window.addEventListener('chatbotVisibilityChanged', handleChatbotVisibility);
+    return () => window.removeEventListener('chatbotVisibilityChanged', handleChatbotVisibility);
+  }, []);
 
   const encodedMessage = encodeURIComponent(message);
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
 
+  // On target pages (landing & categories), appear only when footer bar appears, placed directly above Find Your Car assistant
+  const containerClasses = isTargetPage
+    ? `fixed right-3 sm:right-6 z-40 flex items-center justify-end gap-2 transition-all duration-300 ease-out ${
+        isFooterBarActive && !isChatbotOpen
+          ? 'opacity-100 translate-y-0 pointer-events-auto bottom-[128px] sm:bottom-[138px] md:bottom-[78px]'
+          : 'opacity-0 translate-y-8 pointer-events-none bottom-[76px] sm:bottom-[84px] md:bottom-6'
+      } ${className}`
+    : `fixed bottom-20 right-4 lg:bottom-8 lg:right-8 z-40 flex items-center justify-end gap-2 pointer-events-auto transition-all duration-300 ${className}`;
+
   return (
     <div
-      className={`fixed bottom-20 right-4 lg:bottom-8 lg:right-8 z-40 flex items-center gap-2 pointer-events-auto ${className}`}
+      className={containerClasses}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -39,7 +87,6 @@ export default function WhatsAppChatButton({
         aria-label="Chat on WhatsApp"
         className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(37,211,102,0.4)] hover:shadow-[0_6px_24px_rgba(37,211,102,0.55)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group"
       >
-
         {/* WhatsApp Vector Icon */}
         <svg
           viewBox="0 0 32 32"

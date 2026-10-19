@@ -4,6 +4,7 @@ import { useInventory } from '../context/InventoryContext';
 import fiveInOneImage from '../assets/images/5in1image.jpeg';
 import mainCarousel2 from '../assets/images/main carousel 2 .png';
 import homeOffice1 from '../assets/images/homeoffice1.jpeg';
+import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 const categoriesData = [
   {
@@ -149,6 +150,9 @@ export default function CategoriesPage() {
             Qicdock Assistant
           </button>
         </div>
+
+        {/* WhatsApp Floating Chat Button */}
+        <WhatsAppChatButton />
 
       </div>
     </div>

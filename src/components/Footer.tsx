@@ -12,7 +12,7 @@ export default function Footer() {
           </h4>
           <div className="flex items-center justify-center gap-6 sm:gap-8 text-gray-600 mb-3 sm:mb-4">
             <a 
-              href="https://www.instagram.com/qicdock.in?xtok=dmVubmN1N3A4dG9x" 
+              href="https://www.instagram.com/qicdock?vrfl=MWppamd2ODNiNGIwbg==" 
               target="_blank" 
               rel="noreferrer"
               aria-label="Instagram"

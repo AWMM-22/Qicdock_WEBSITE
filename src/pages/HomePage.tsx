@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ScrollStack, { ScrollStackItem } from '../components/ScrollStack';
 import CompareModal from '../components/CompareModal';
+import WhatsAppChatButton from '../components/WhatsAppChatButton';
 import { Search, User, ShoppingBag, ChevronDown, Car, Smartphone, Check, RefreshCw, Zap, Star, Eye, CreditCard, Wind, MonitorSmartphone, Lightbulb, Layers, Home, BatteryCharging, Plus, ArrowRight, Facebook, Twitter, Instagram, Truck, ShieldCheck, CheckCircle2, Sparkles, Play, Pause, ChevronLeft, ChevronRight, Wrench, SlidersHorizontal } from 'lucide-react';
 import { trackPageView } from '../lib/analytics';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
@@ -26,10 +27,9 @@ import ertigaImg from '../assets/images/Ertiga.webp';
 import swiftDzireImg from '../assets/images/Dzire and Swift.webp';
 import threeXoImg from '../assets/images/3XO.webp';
 import universalPadImg from '../assets/images/Universal_.webp';
-import fiveInOneCombo3Img from '../assets/images/5in1combo_3.jpeg';
 import twoInOneCombo1Img from '../assets/images/2in1combo_1.jpeg';
-import fiveInOneLandingImg from '../assets/images/5in1combolanding.jpeg';
-import threeInOneLandingImg from '../assets/images/3in1landing.jpeg';
+import fiveInOneLandingImg from '../assets/images/5in1landing1.jpeg';
+import threeInOneLandingImg from '../assets/images/3in1landing2.jpeg';
 import heroSection1Img from '../assets/images/herosection1.jpeg';
 import brandPurposeShowcaseImg from '../assets/images/QICDOCK Brand Purpose Showcase (1) (1).png';
 
@@ -161,7 +161,7 @@ export default function HomePage() {
       id: '5-in-1',
       line1: '5-IN-1',
       line2: 'CAR COMBO',
-      img: fiveInOneCombo3Img,
+      img: fiveInOneLandingImg,
       path: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands'
     },
     {
@@ -384,7 +384,7 @@ export default function HomePage() {
         price: '₹2,634',
         originalPrice: '₹3,455',
         badge: 'New',
-        img: fiveInOneCombo3Img,
+        img: fiveInOneLandingImg,
         link: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands',
         cta: 'Go to page'
       }
@@ -810,24 +810,24 @@ export default function HomePage() {
       </section>
 
       {/* About Us Highlight Section */}
-      <section className="bg-[#FAF7F0] w-full py-4 sm:py-5 md:py-6 px-4 md:px-8 border-t border-[#0A1E3F]/20">
-        <div className="max-w-[1400px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6">
-          <div className="space-y-2 sm:space-y-2.5 max-w-2xl text-center lg:text-left">
+      <section className="bg-[#FAF7F0] w-full py-6 sm:py-7 md:py-8 px-4 md:px-8 border-t border-[#0A1E3F]/20">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="space-y-3 max-w-4xl text-left">
             <span className="text-[#0A1E3F] text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 px-2.5 py-0.5 rounded-none inline-block">
               ABOUT QICDOCK
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-['Anton'] tracking-wide text-[#0A1E3F] uppercase leading-tight m-0">
-              PRECISION WIRELESS. <span className="text-[#0A1E3F]">ZERO CABLE CLUTTER.</span>
+              Designed to Adapt
             </h2>
-            <div className="space-y-1 text-gray-700 text-xs sm:text-sm leading-normal">
+            <div className="space-y-2 text-gray-700 text-xs sm:text-sm leading-relaxed">
               <p>
-                Our everyday spaces are filled with things that make life more complicated than they need to be. Wires, separate accessories, multiple mounts and products that solve one problem while creating another.
+                QicDock brings you innovative wireless charging solutions that features a 25W Wireless modular charger bundled with versatile stands/mounts combinations for flexible use. This includes AC air vent , car console, rear passenger headrest stand, table stand and wall stand. Equipped with MagSafe, it provides on the go charging for every occasion.
               </p>
               <p>
-                QicDock was created to make things simpler. We wanted to bring together functionality, convenience and a premium feel without making everyday charging unnecessarily complicated or expensive.
+                The charger can be combined/used with car specific car console mount give it your car an aesthetic look. You can order custom car dock for Fronx, Baleno, Swift, Dzire, Ertiga, Glanza, Taisor and 3XO with more car models to be added soon.
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-start gap-4 pt-1.5">
               <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#0A1E3F]">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 <span>100% Fit Guarantee</span>
@@ -841,16 +841,6 @@ export default function HomePage() {
                 <span>6 Month Warranty</span>
               </div>
             </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 items-center shrink-0">
-            <Link
-              to="/about"
-              className="inline-flex items-center gap-2 bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-5 sm:px-6 py-2.5 sm:py-3 rounded-none font-bold uppercase tracking-widest text-xs shadow-md transition-all hover:-translate-y-0.5"
-            >
-              <span>Learn More About Us</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
       </section>
@@ -1061,6 +1051,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* WhatsApp Floating Chat Button */}
+      <WhatsAppChatButton />
 
       {/* Comparison Modal */}
       <CompareModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />

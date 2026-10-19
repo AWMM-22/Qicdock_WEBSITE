@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Shield, Zap, RefreshCw, CheckCircle2, ArrowRight, Award, Compass, Cpu, Car, Layers, HelpCircle, PhoneCall } from 'lucide-react';
-import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 import combinedImg from '../assets/images/3in1 copy.webp';
 
 export default function AboutPage() {
@@ -22,20 +21,20 @@ export default function AboutPage() {
           </p>
         </div>
 
-        {/* Hero Narrative Grid */}
+        {/* Hero Narrative Grid - Designed to Adapt */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-center bg-[#FAF7F0] border-2 border-[#0A1E3F]/30 p-4 sm:p-6 shadow-md">
           <div className="space-y-3">
             <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#0A1E3F] bg-[#0A1E3F]/10 px-2.5 py-0.5">
-              THE GENESIS
+              DESIGNED TO ADAPT
             </span>
             <h2 className="text-xl sm:text-2xl md:text-3xl font-['Anton'] uppercase tracking-wide text-[#0A1E3F]">
-              Eliminating Dashboard Chaos & Loose Wires
+              Designed to Adapt
             </h2>
             <p className="text-gray-700 leading-relaxed text-xs sm:text-sm">
-              QicDock was born out of frustration with flimsy plastic suction cups, tangled charging cables, and bulky car holders that block air conditioning or drop your phone over speed bumps.
+              QicDock brings you innovative wireless charging solutions that features a 25W Wireless modular charger bundled with versatile stands/mounts combinations for flexible use. This includes AC air vent , car console, rear passenger headrest stand, table stand and wall stand. Equipped with MagSafe, it provides on the go charging for every occasion.
             </p>
             <p className="text-gray-700 leading-relaxed text-xs sm:text-sm">
-              We asked a fundamental question: <em className="text-[#0A1E3F] font-semibold">Why buy separate chargers for your car, work desk, and bedside table?</em> By developing a universal hot-swappable magnetic core module that locks into precision-molded bases, we created a seamless charging bridge that transitions in one click.
+              The charger can be combined/used with car specific car console mount give it your car an aesthetic look. You can order custom car dock for Fronx, Baleno, Swift, Dzire, Ertiga, Glanza, Taisor and 3XO with more car models to be added soon.
             </p>
             <div className="pt-1 flex flex-wrap gap-3">
               <Link
@@ -62,60 +61,6 @@ export default function AboutPage() {
               decoding="async"
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
-          </div>
-        </div>
-
-        {/* 4 Core Pillars of Engineering */}
-        <div className="space-y-5">
-          <div className="text-center space-y-1">
-            <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#0A1E3F] bg-[#0A1E3F]/10 px-2.5 py-0.5 inline-block">
-              ENGINEERING PHILOSOPHY
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-['Anton'] uppercase tracking-wide text-[#0A1E3F] m-0">
-              Why QicDock Stands Apart
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F]/30 hover:border-[#0A1E3F] p-4 space-y-2.5 shadow-xs transition-all hover:-translate-y-0.5">
-              <div className="w-10 h-10 bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 text-[#0A1E3F] flex items-center justify-center">
-                <Zap className="w-5 h-5 stroke-[2]" />
-              </div>
-              <h3 className="text-base font-bold font-['Ubuntu'] text-[#0A1E3F]">25W Qi2 Fast Wireless</h3>
-              <p className="text-gray-600 text-xs leading-relaxed">
-                Certified fast magnetic wireless charging with active thermal dissipation coils to charge up to 3x faster without overheating your battery.
-              </p>
-            </div>
-
-            <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F]/30 hover:border-[#0A1E3F] p-4 space-y-2.5 shadow-xs transition-all hover:-translate-y-0.5">
-              <div className="w-10 h-10 bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 text-[#0A1E3F] flex items-center justify-center">
-                <Car className="w-5 h-5 stroke-[2]" />
-              </div>
-              <h3 className="text-base font-bold font-['Ubuntu'] text-[#0A1E3F]">100% OEM Molded Fit</h3>
-              <p className="text-gray-600 text-xs leading-relaxed">
-                3D laser-scanned for Maruti Fronx, Baleno, Swift, Ertiga, Mahindra XUV 3XO, Toyota Glanza, and universal dashboard consoles.
-              </p>
-            </div>
-
-            <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F]/30 hover:border-[#0A1E3F] p-4 space-y-2.5 shadow-xs transition-all hover:-translate-y-0.5">
-              <div className="w-10 h-10 bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 text-[#0A1E3F] flex items-center justify-center">
-                <Layers className="w-5 h-5 stroke-[2]" />
-              </div>
-              <h3 className="text-base font-bold font-['Ubuntu'] text-[#0A1E3F]">Modular Snapping Base</h3>
-              <p className="text-gray-600 text-xs leading-relaxed">
-                One Core Puck clicks into desk stands, car air vents, console charging pads, and bedside wall brackets instantly.
-              </p>
-            </div>
-
-            <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F]/30 hover:border-[#0A1E3F] p-4 space-y-2.5 shadow-xs transition-all hover:-translate-y-0.5">
-              <div className="w-10 h-10 bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 text-[#0A1E3F] flex items-center justify-center">
-                <Award className="w-5 h-5 stroke-[2]" />
-              </div>
-              <h3 className="text-base font-bold font-['Ubuntu'] text-[#0A1E3F]">6 Month Warranty</h3>
-              <p className="text-gray-600 text-xs leading-relaxed">
-                Zero hassle warranty. If anything fails under normal usage, our Indian support team ships a brand-new unit within 48 hours.
-              </p>
-            </div>
           </div>
         </div>
 
@@ -153,16 +98,10 @@ export default function AboutPage() {
           <div className="space-y-0.5 text-center sm:text-left">
             <h3 className="font-bold text-sm sm:text-base text-[#0A1E3F]">Have custom requirements or fleet inquiries?</h3>
             <p className="text-gray-600 text-xs">
-              Reach out to our engineering and support specialists anytime. Support: <a href="tel:9619149139" className="text-[#0A1E3F] font-bold hover:underline">9619149139</a>
+              Reach out to our engineering and support specialists anytime.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <a
-              href="tel:9619149139"
-              className="bg-[#0A1E3F]/10 hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#F4F0E6] border border-[#0A1E3F]/30 px-4 py-2.5 font-bold text-xs uppercase tracking-widest transition-colors"
-            >
-              Support: 9619149139
-            </a>
+          <div className="flex items-center justify-center">
             <Link
               to="/support"
               className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-5 py-2.5 font-bold text-xs uppercase tracking-widest transition-colors shadow-sm"

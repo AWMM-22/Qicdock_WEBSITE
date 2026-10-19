@@ -7,10 +7,12 @@ import { getCartCount } from '../lib/cart';
 export default function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
+  const isNavPage = location.pathname === '/' || location.pathname === '/category';
   const [cartCount, setCartCount] = useState<number>(() => getCartCount());
   const [isVisible, setIsVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
-    return location.pathname !== '/' || window.scrollY > 280;
+    if (!isNavPage) return false;
+    return window.scrollY > Math.min(window.innerHeight * 0.4, 280);
   });
 
   useEffect(() => {
@@ -22,8 +24,8 @@ export default function BottomNav() {
   }, []);
 
   useEffect(() => {
-    if (location.pathname !== '/') {
-      setIsVisible(true);
+    if (!isNavPage) {
+      setIsVisible(false);
       return;
     }
 
@@ -36,7 +38,7 @@ export default function BottomNav() {
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [location.pathname]);
+  }, [location.pathname, isNavPage]);
 
   const navItems = [
     {
@@ -73,8 +75,8 @@ export default function BottomNav() {
     navigate(item.path);
   };
 
-  // Do not render bottom nav on product content pages; only present on the landing page ('/')
-  if (location.pathname !== '/') {
+  // Only render bottom nav on landing page ('/') and categories page ('/category')
+  if (!isNavPage) {
     return null;
   }
 
