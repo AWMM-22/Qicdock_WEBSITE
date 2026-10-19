@@ -21,7 +21,7 @@ export default function Footer() {
               <Instagram className="w-4 h-4 sm:w-5 sm:h-5" />
             </a>
             <a 
-              href="https://www.instagram.com/qicdock.in?xtok=dmVubmN1N3A4dG9x" 
+              href="https://youtube.com/@qicdock?si=A3bASjH6a1pS99hK" 
               target="_blank" 
               rel="noreferrer"
               aria-label="YouTube"
