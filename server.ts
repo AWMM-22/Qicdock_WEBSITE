@@ -6,7 +6,6 @@ import crypto from "crypto";
 import Razorpay from "razorpay";
 import dotenv from "dotenv";
 import nodemailer from "nodemailer";
-import { createServer as createViteServer } from "vite";
 import { createClient } from "@supabase/supabase-js";
 import { ShiprocketService } from "./src/services/shiprocketService";
 
@@ -1248,17 +1247,25 @@ async function startServer() {
     }
   });
 
-  // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
+  // Determine production mode (either explicit NODE_ENV=production or running compiled dist/server.cjs)
+  const isProduction =
+    process.env.NODE_ENV === "production" ||
+    Boolean(process.argv[1] && (process.argv[1].endsWith("server.cjs") || process.argv[1].endsWith("server.js")));
+
+  if (!isProduction) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), "dist");
+    const candidateDist = path.join(process.cwd(), "dist");
+    const distPath = fs.existsSync(path.join(candidateDist, "index.html"))
+      ? candidateDist
+      : __dirname;
     app.use(express.static(distPath));
-    app.get("*", (req, res) => {
+    app.get("*", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
   }
