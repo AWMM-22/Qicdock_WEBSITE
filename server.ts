@@ -579,53 +579,140 @@ async function startServer() {
     }
   });
 
-  // Orders API (fetches from Supabase with in-memory fallback)
+  // Orders API (fetches from Supabase with in-memory fallback & live Shiprocket status sync)
   app.get("/api/orders", async (req, res) => {
     try {
+      const filterEmail = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
+      const filterOrderIdsRaw = typeof req.query.orderIds === "string" ? req.query.orderIds.trim() : "";
+      const filterOrderIds = filterOrderIdsRaw
+        ? new Set(filterOrderIdsRaw.split(",").map((s) => s.trim()).filter(Boolean))
+        : null;
+
       const { data, error } = await supabase
         .from("orders")
         .select("*")
         .order("created_at", { ascending: false });
 
+      let combinedOrders: any[] = [];
+
       if (error) {
         console.warn("[Supabase] Orders fetch error, falling back to in-memory:", error.message);
-        return res.json(orders);
+        combinedOrders = [...orders];
+      } else {
+        const formatted = (data || []).map((row: any) => ({
+          id: row.id,
+          paymentId: row.payment_id,
+          paymentGateway: row.payment_gateway,
+          amount: row.amount,
+          email: row.email,
+          shippingDetails: row.shipping_details,
+          items: row.items || [],
+          status: row.status || "Processing",
+          date: row.created_at,
+          shiprocketOrderId: row.shiprocket_order_id,
+          shiprocketShipmentId: row.shiprocket_shipment_id,
+          awbCode: row.awb_code,
+          courierName: row.courier_name,
+          pickupStatus: row.pickup_status,
+          pickupScheduledDate: row.pickup_scheduled_date,
+          trackingUrl: row.tracking_url,
+        }));
+
+        const dbIds = new Set(formatted.map((o: any) => o.id));
+        const memoryOnly = orders.filter((o) => !dbIds.has(o.id));
+        combinedOrders = [...formatted, ...memoryOnly];
       }
 
-      // Format records to match frontend expectations
-      const formatted = (data || []).map((row: any) => ({
-        id: row.id,
-        paymentId: row.payment_id,
-        paymentGateway: row.payment_gateway,
-        amount: row.amount,
-        email: row.email,
-        shippingDetails: row.shipping_details,
-        items: row.items || [],
-        status: row.status || "Processing",
-        date: row.created_at,
-        shiprocketOrderId: row.shiprocket_order_id,
-        shiprocketShipmentId: row.shiprocket_shipment_id,
-        awbCode: row.awb_code,
-        courierName: row.courier_name,
-        pickupStatus: row.pickup_status,
-        pickupScheduledDate: row.pickup_scheduled_date,
-        trackingUrl: row.tracking_url,
-      }));
+      // If requested by a specific customer (via ?email= or ?orderIds=), strictly isolate to that customer's orders
+      if (filterEmail || (filterOrderIds && filterOrderIds.size > 0)) {
+        combinedOrders = combinedOrders.filter((o) => {
+          const orderEmail = (o.email || "").trim().toLowerCase();
+          const shipEmail = (o.shippingDetails?.email || "").trim().toLowerCase();
+          const userEmail = (o.shippingDetails?.userEmail || "").trim().toLowerCase();
 
-      // Combine with any memory-only orders not in DB
-      const dbIds = new Set(formatted.map((o: any) => o.id));
-      const memoryOnly = orders.filter((o) => !dbIds.has(o.id));
-      res.json([...formatted, ...memoryOnly]);
+          const matchesEmail =
+            filterEmail &&
+            (orderEmail === filterEmail || shipEmail === filterEmail || userEmail === filterEmail);
+          const matchesId = filterOrderIds && filterOrderIds.has(String(o.id));
+
+          return Boolean(matchesEmail || matchesId);
+        });
+      }
+
+      // Dynamically sync active orders with Shiprocket so status updates (In Transit, Out for Delivery, Delivered, etc.) reflect automatically
+      const activeOrdersToSync = combinedOrders
+        .filter((o) => {
+          const st = (o.status || "").toLowerCase();
+          const isTerminal = st === "delivered" || st === "cancelled" || st === "rto delivered";
+          const hasShiprocketRef = Boolean(o.shiprocketOrderId || o.shiprocketShipmentId || o.awbCode);
+          return !isTerminal && hasShiprocketRef;
+        })
+        .slice(0, 10);
+
+      if (activeOrdersToSync.length > 0) {
+        await Promise.all(
+          activeOrdersToSync.map(async (ord) => {
+            try {
+              const syncResult = await ShiprocketService.syncOrderStatus({
+                shiprocketOrderId: ord.shiprocketOrderId,
+                shiprocketShipmentId: ord.shiprocketShipmentId,
+                awbCode: ord.awbCode,
+                status: ord.status,
+                courierName: ord.courierName,
+                trackingUrl: ord.trackingUrl,
+              });
+
+              if (syncResult.updated) {
+                ord.status = syncResult.status;
+                ord.awbCode = syncResult.awbCode || ord.awbCode;
+                ord.courierName = syncResult.courierName || ord.courierName;
+                ord.shiprocketShipmentId = syncResult.shiprocketShipmentId || ord.shiprocketShipmentId;
+                ord.trackingUrl = syncResult.trackingUrl || ord.trackingUrl;
+
+                // Update in-memory copy strictly by unique order ID
+                const memOrder = orders.find((m) => m.id === ord.id);
+                if (memOrder) {
+                  memOrder.status = ord.status;
+                  memOrder.awbCode = ord.awbCode;
+                  memOrder.courierName = ord.courierName;
+                  memOrder.shiprocketShipmentId = ord.shiprocketShipmentId;
+                  memOrder.trackingUrl = ord.trackingUrl;
+                }
+
+                // Persist updated status back to Supabase strictly for this order ID
+                await supabase
+                  .from("orders")
+                  .update({
+                    status: ord.status,
+                    awb_code: ord.awbCode,
+                    courier_name: ord.courierName,
+                    shiprocket_shipment_id: ord.shiprocketShipmentId,
+                    tracking_url: ord.trackingUrl,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq("id", ord.id);
+              }
+            } catch (syncErr) {
+              console.warn(`[Shiprocket Sync] Could not sync order ${ord.id}:`, syncErr);
+            }
+          })
+        );
+      }
+
+      res.json(combinedOrders);
     } catch (err: any) {
       console.error("[Orders] Error:", err);
       res.json(orders);
     }
   });
 
-  // Live order tracking API
+  // Live order tracking & status sync API
   app.get("/api/track-order/:orderId", async (req, res) => {
     try {
       const { orderId } = req.params;
+      const queryAwb = (req.query.awb as string) || null;
+      const queryShipmentId = (req.query.shipmentId as string) || null;
+      const querySrOrderId = (req.query.srOrderId as string) || null;
 
       // 1. Fetch order details from Supabase or memory
       let order: any = null;
@@ -644,40 +731,156 @@ async function startServer() {
         order = orders.find((o) => o.id === orderId);
       }
 
-      if (!order) {
+      if (!order && !queryAwb && !queryShipmentId && !querySrOrderId) {
         return res.status(404).json({ error: "Order not found" });
       }
 
-      const awbCode = order.awb_code || order.awbCode;
-      const shipmentId = order.shiprocket_shipment_id || order.shiprocketShipmentId;
+      const awbCode = order?.awb_code || order?.awbCode || queryAwb || null;
+      const shipmentId = order?.shiprocket_shipment_id || order?.shiprocketShipmentId || queryShipmentId || null;
+      const srOrderId = order?.shiprocket_order_id || order?.shiprocketOrderId || querySrOrderId || null;
+      const currentStatus = order?.status || "Processing";
 
-      if (!awbCode && !shipmentId) {
+      if (!awbCode && !shipmentId && !srOrderId) {
         return res.json({
           success: true,
-          status: order.status || "Processing",
-          message: "Shipment AWB is being generated by our warehouse.",
+          orderId,
+          status: currentStatus,
+          message: "Order is received and being prepared for dispatch.",
           order,
         });
       }
 
-      // Query live tracking from Shiprocket
-      const liveTracking = await ShiprocketService.trackShipment({
+      // 2. Sync live status & tracking activities from Shiprocket
+      const syncResult = await ShiprocketService.syncOrderStatus({
+        shiprocketOrderId: srOrderId,
+        shiprocketShipmentId: shipmentId,
         awbCode,
-        shipmentId,
+        status: currentStatus,
+        courierName: order?.courier_name || order?.courierName || null,
+        trackingUrl: order?.tracking_url || order?.trackingUrl || null,
       });
+
+      // 3. Persist any status or AWB updates to Supabase and memory
+      if (syncResult.updated) {
+        try {
+          await supabase
+            .from("orders")
+            .update({
+              status: syncResult.status,
+              awb_code: syncResult.awbCode,
+              courier_name: syncResult.courierName,
+              shiprocket_shipment_id: syncResult.shiprocketShipmentId,
+              tracking_url: syncResult.trackingUrl,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", orderId);
+        } catch (dbErr) {
+          console.warn("[Supabase] Failed to update order during tracking sync:", dbErr);
+        }
+
+        const memOrder = orders.find((o) => o.id === orderId);
+        if (memOrder) {
+          memOrder.status = syncResult.status;
+          memOrder.awbCode = syncResult.awbCode;
+          memOrder.courierName = syncResult.courierName;
+          memOrder.shiprocketShipmentId = syncResult.shiprocketShipmentId;
+          memOrder.trackingUrl = syncResult.trackingUrl;
+        }
+      }
 
       res.json({
         success: true,
         orderId,
-        awbCode,
-        courierName: order.courier_name || order.courierName,
-        trackingUrl: order.tracking_url || order.trackingUrl || (awbCode ? `https://shiprocket.co/tracking/${awbCode}` : null),
-        liveTracking: liveTracking.tracking || null,
-        status: order.status || "Processing",
+        status: syncResult.status,
+        awbCode: syncResult.awbCode,
+        courierName: syncResult.courierName,
+        trackingUrl: syncResult.trackingUrl,
+        etd: syncResult.etd,
+        activities: syncResult.activities || [],
+        liveTracking: syncResult.liveTracking || null,
       });
     } catch (error: any) {
       console.error("[Tracking Error]:", error);
       res.status(500).json({ error: error.message || "Failed to track order" });
+    }
+  });
+
+  // Shiprocket Webhook Health Check / Browser Visit Endpoint
+  app.get("/api/webhooks/shiprocket", (_req, res) => {
+    res.status(200).json({
+      status: "active",
+      service: "QicDock Shiprocket Webhook",
+      message: "Webhook endpoint is live and ready. Shiprocket automatically sends background POST requests to this URL whenever an order status changes.",
+    });
+  });
+
+  // Shiprocket Webhook Endpoint for Real-Time Status Updates (In Transit, Out for Delivery, Delivered, etc.)
+  app.post("/api/webhooks/shiprocket", async (req, res) => {
+    try {
+      const payload = req.body || {};
+      const awb = payload.awb || payload.awb_code || null;
+      const channelOrderId = payload.order_id || payload.channel_order_id || null;
+      const srOrderId = payload.sr_order_id ? String(payload.sr_order_id) : null;
+      const rawStatus = payload.current_status || payload.shipment_status || payload.current_status_id || null;
+      const courierName = payload.courier_name || null;
+
+      // If Shiprocket sends an empty test ping during "Save Webhook", respond 200 OK immediately
+      if (!awb && !channelOrderId && !srOrderId && !rawStatus) {
+        return res.status(200).json({ status: "success", message: "Webhook test ping received" });
+      }
+
+      const normalizedStatus = ShiprocketService.normalizeStatus(rawStatus, Boolean(awb));
+      console.log(`[Shiprocket Webhook] Order: ${channelOrderId || srOrderId}, AWB: ${awb}, Status: ${rawStatus} -> ${normalizedStatus}`);
+
+      // Acknowledge immediately so Shiprocket never times out
+      res.status(200).json({ status: "success", normalizedStatus });
+
+      // Update in-memory order if present
+      const memOrder = orders.find(
+        (o) =>
+          (channelOrderId && o.id === channelOrderId) ||
+          (srOrderId && String(o.shiprocketOrderId) === srOrderId) ||
+          (awb && String(o.awbCode) === String(awb))
+      );
+
+      if (memOrder) {
+        memOrder.status = normalizedStatus;
+        if (awb) memOrder.awbCode = String(awb);
+        if (courierName) memOrder.courierName = String(courierName);
+        if (awb && !memOrder.trackingUrl) {
+          memOrder.trackingUrl = `https://shiprocket.co/tracking/${awb}`;
+        }
+      }
+
+      // Update in Supabase
+      try {
+        const updatePayload: Record<string, any> = {
+          status: normalizedStatus,
+          updated_at: new Date().toISOString(),
+        };
+        if (awb) {
+          updatePayload.awb_code = String(awb);
+          updatePayload.tracking_url = `https://shiprocket.co/tracking/${awb}`;
+        }
+        if (courierName) {
+          updatePayload.courier_name = String(courierName);
+        }
+
+        if (channelOrderId) {
+          await supabase.from("orders").update(updatePayload).eq("id", String(channelOrderId));
+        } else if (awb) {
+          await supabase.from("orders").update(updatePayload).eq("awb_code", String(awb));
+        } else if (srOrderId) {
+          await supabase.from("orders").update(updatePayload).eq("shiprocket_order_id", srOrderId);
+        }
+      } catch (dbErr) {
+        console.warn("[Shiprocket Webhook] Supabase update warning:", dbErr);
+      }
+    } catch (err: any) {
+      console.error("[Shiprocket Webhook Error]:", err);
+      if (!res.headersSent) {
+        res.status(200).json({ status: "success", received: true });
+      }
     }
   });
 
@@ -728,6 +931,8 @@ async function startServer() {
         });
       }
 
+      const newStatus = shiprocketResult.status || (shiprocketResult.awbCode ? "Ready to Ship" : "Processing");
+
       // Update Supabase
       try {
         await supabase
@@ -740,7 +945,7 @@ async function startServer() {
             pickup_status: shiprocketResult.pickupStatus,
             pickup_scheduled_date: shiprocketResult.pickupScheduledDate,
             tracking_url: shiprocketResult.trackingUrl,
-            status: shiprocketResult.awbCode ? "Shipped" : "Processing",
+            status: newStatus,
             updated_at: new Date().toISOString(),
           })
           .eq("id", orderId);
@@ -751,6 +956,7 @@ async function startServer() {
       // Update memory
       const memOrder = orders.find((o) => o.id === orderId);
       if (memOrder) {
+        memOrder.status = newStatus;
         memOrder.shiprocketOrderId = shiprocketResult.shiprocketOrderId;
         memOrder.shiprocketShipmentId = shiprocketResult.shiprocketShipmentId;
         memOrder.awbCode = shiprocketResult.awbCode;
@@ -882,7 +1088,7 @@ async function startServer() {
         items = [],
       } = req.body;
 
-      const orderId = `ord_${Date.now()}`;
+      const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       console.log(`[Order Confirmation] Processing order: ${orderId} (${paymentGateway}, PayID: ${paymentId})`);
 
       // 1. Trigger Shiprocket Fulfillment Pipeline
@@ -908,6 +1114,7 @@ async function startServer() {
       const pickupStatus = shiprocketData?.pickupStatus || null;
       const pickupScheduledDate = shiprocketData?.pickupScheduledDate || null;
       const trackingUrl = shiprocketData?.trackingUrl || (awbCode ? `https://shiprocket.co/tracking/${awbCode}` : null);
+      const initialOrderStatus = shiprocketData?.status || (awbCode ? "Ready to Ship" : "Processing");
 
       // 2. Persist in Supabase PostgreSQL
       const dbOrderRecord = {
@@ -918,7 +1125,7 @@ async function startServer() {
         email: email,
         shipping_details: shippingDetails,
         items: items,
-        status: awbCode ? "Shipped" : "Processing",
+        status: initialOrderStatus,
         shiprocket_order_id: shiprocketOrderId,
         shiprocket_shipment_id: shiprocketShipmentId,
         awb_code: awbCode,
@@ -951,7 +1158,7 @@ async function startServer() {
         shippingDetails,
         items,
         date: new Date().toISOString(),
-        status: awbCode ? "Shipped" : "Processing",
+        status: initialOrderStatus,
         shiprocketOrderId,
         shiprocketShipmentId,
         awbCode,

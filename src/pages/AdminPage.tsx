@@ -173,8 +173,31 @@ export default function AdminPage() {
   const openLiveTracking = async (order: any) => {
     setTrackingModal({ order, loading: true });
     try {
-      const res = await fetch(`/api/track-order/${order.id}`);
+      const params = new URLSearchParams();
+      const awb = order.awbCode || order.awb_code;
+      const shipmentId = order.shiprocketShipmentId || order.shiprocket_shipment_id;
+      const srOrderId = order.shiprocketOrderId || order.shiprocket_order_id;
+      if (awb) params.set('awb', awb);
+      if (shipmentId) params.set('shipmentId', shipmentId);
+      if (srOrderId) params.set('srOrderId', srOrderId);
+
+      const res = await fetch(`/api/track-order/${encodeURIComponent(order.id)}?${params.toString()}`);
       const data = await res.json();
+      if (res.ok && data.success) {
+        setOrders(prev =>
+          prev.map(o =>
+            o.id === order.id
+              ? {
+                  ...o,
+                  status: data.status || o.status,
+                  awbCode: data.awbCode || o.awbCode,
+                  courierName: data.courierName || o.courierName,
+                  trackingUrl: data.trackingUrl || o.trackingUrl,
+                }
+              : o
+          )
+        );
+      }
       setTrackingModal({ order, loading: false, data });
     } catch (e) {
       setTrackingModal({ order, loading: false, error: 'Failed to fetch tracking data' });
@@ -932,42 +955,57 @@ export default function AdminPage() {
 
                       {/* Shiprocket Fulfillment Panel */}
                       <div className="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-2">
-                        <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center flex-wrap gap-2">
                           <span className="font-bold text-emerald-900 flex items-center gap-1.5">
-                            <Truck className="w-4 h-4 text-emerald-700" /> Shiprocket Fulfillment Status:
+                            <Truck className="w-4 h-4 text-emerald-700" /> Shiprocket Live Status:
                           </span>
-                          {awb ? (
-                            <span className="bg-emerald-600 text-white font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
-                              AWB Active
+                          <div className="flex items-center gap-2">
+                            <span className="bg-[#0A1E3F] text-white font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
+                              {order.status || 'Processing'}
                             </span>
-                          ) : (
-                            <span className="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
-                              Pending Sync
-                            </span>
-                          )}
+                            {awb ? (
+                              <span className="bg-emerald-600 text-white font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
+                                AWB Active
+                              </span>
+                            ) : (
+                              <span className="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
+                                {srOrderId ? 'Awaiting AWB' : 'Pending Sync'}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
-                        {awb ? (
+                        {(awb || srOrderId || srShipmentId) ? (
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
                             <div>
                               <span className="text-gray-500 block">AWB Code:</span>
-                              <strong className="font-mono text-[#0A1E3F]">{awb}</strong>
+                              <strong className="font-mono text-[#0A1E3F]">{awb || 'Pending'}</strong>
                             </div>
                             <div>
                               <span className="text-gray-500 block">Courier:</span>
-                              <strong className="text-[#0A1E3F]">{courier || 'Delhivery / Bluedart'}</strong>
+                              <strong className="text-[#0A1E3F]">{courier || 'Shiprocket'}</strong>
                             </div>
                             <div>
                               <span className="text-gray-500 block">SR Order ID:</span>
                               <strong className="font-mono text-[#0A1E3F]">{srOrderId || 'Generated'}</strong>
                             </div>
-                            <div>
+                            <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() => openLiveTracking(order)}
-                                className="inline-flex items-center gap-1 bg-[#0A1E3F] hover:bg-[#152B52] text-white px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-colors"
+                                className="inline-flex items-center gap-1 bg-[#0A1E3F] hover:bg-[#152B52] text-white px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-colors cursor-pointer"
                               >
-                                <ExternalLink className="w-3 h-3" /> Live Tracking
+                                <ExternalLink className="w-3 h-3" /> Sync &amp; Track
                               </button>
+                              {!awb && (
+                                <button
+                                  onClick={() => handleRetryShiprocket(order.id)}
+                                  disabled={retryingOrderId === order.id}
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
+                                >
+                                  <RefreshCw className={`w-3 h-3 ${retryingOrderId === order.id ? 'animate-spin' : ''}`} />
+                                  {retryingOrderId === order.id ? 'Retrying...' : 'Assign AWB'}
+                                </button>
+                              )}
                             </div>
                           </div>
                         ) : (
@@ -978,7 +1016,7 @@ export default function AdminPage() {
                             <button
                               onClick={() => handleRetryShiprocket(order.id)}
                               disabled={retryingOrderId === order.id}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center gap-1 transition-colors"
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
                             >
                               <RefreshCw className={`w-3 h-3 ${retryingOrderId === order.id ? 'animate-spin' : ''}`} />
                               {retryingOrderId === order.id ? 'Retrying...' : 'Generate AWB Now'}
@@ -1058,7 +1096,7 @@ export default function AdminPage() {
             <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 max-w-lg w-full shadow-2xl relative animate-in zoom-in-95">
               <button 
                 onClick={() => setTrackingModal(null)} 
-                className="absolute top-4 right-4 text-gray-500 hover:text-black p-1 rounded-full bg-[#EBE5D9]"
+                className="absolute top-4 right-4 text-gray-500 hover:text-black p-1 rounded-full bg-[#EBE5D9] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1069,7 +1107,7 @@ export default function AdminPage() {
 
               {trackingModal.loading ? (
                 <div className="py-12 text-center text-sm font-bold flex items-center justify-center gap-2">
-                  <RefreshCw className="w-4 h-4 animate-spin" /> Fetching live tracking from courier...
+                  <RefreshCw className="w-4 h-4 animate-spin" /> Fetching live tracking from Shiprocket...
                 </div>
               ) : trackingModal.error ? (
                 <div className="bg-red-50 text-red-600 p-4 rounded-xl text-xs font-bold">
@@ -1077,11 +1115,34 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <div className="space-y-4 text-xs">
-                  <div className="bg-white border border-[#E2DAC8] rounded-xl p-4">
-                    <p className="font-bold text-[#0A1E3F]">AWB: {trackingModal.data?.awb || trackingModal.order?.awbCode}</p>
-                    <p className="text-gray-500">Courier: {trackingModal.data?.courier || trackingModal.order?.courierName || 'Delhivery'}</p>
-                    <p className="text-emerald-700 font-bold mt-1">Status: {trackingModal.data?.current_status || 'In Transit'}</p>
+                  <div className="bg-white border border-[#E2DAC8] rounded-xl p-4 space-y-1.5">
+                    <p className="font-bold text-[#0A1E3F]">
+                      AWB: <span className="font-mono">{trackingModal.data?.awbCode || trackingModal.order?.awbCode || trackingModal.order?.awb_code || 'Pending'}</span>
+                    </p>
+                    <p className="text-gray-600">
+                      Courier: <strong>{trackingModal.data?.courierName || trackingModal.order?.courierName || trackingModal.order?.courier_name || 'Shiprocket'}</strong>
+                    </p>
+                    <p className="text-emerald-700 font-bold">
+                      Live Status: <span className="uppercase">{trackingModal.data?.status || trackingModal.order?.status || 'Processing'}</span>
+                    </p>
+                    {trackingModal.data?.etd && (
+                      <p className="text-gray-600">
+                        Estimated Delivery: <strong>{trackingModal.data.etd}</strong>
+                      </p>
+                    )}
                   </div>
+
+                  {(trackingModal.data?.activities?.length > 0 || trackingModal.data?.liveTracking?.shipment_track_activities?.length > 0) && (
+                    <div className="bg-white border border-[#E2DAC8] rounded-xl p-4 max-h-56 overflow-y-auto space-y-3">
+                      <p className="font-bold uppercase text-[10px] text-gray-500 tracking-wider">Courier Scan History</p>
+                      {(trackingModal.data.activities || trackingModal.data.liveTracking.shipment_track_activities).map((act: any, idx: number) => (
+                        <div key={idx} className="border-l-2 border-emerald-500 pl-3 py-0.5">
+                          <p className="font-bold text-[#0A1E3F]">{act['sr-status-label'] || act.activity || act.status}</p>
+                          <p className="text-[11px] text-gray-500">{act.location ? `${act.location} • ` : ''}{act.date}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -336,6 +336,139 @@ export class ShiprocketService {
   }
 
   /**
+   * Normalize raw Shiprocket status strings or status codes into clean display statuses
+   */
+  public static normalizeStatus(rawStatus: any, hasAwb = false): string {
+    if (rawStatus === undefined || rawStatus === null || rawStatus === "") {
+      return hasAwb ? "Ready to Ship" : "Processing";
+    }
+
+    const str = String(rawStatus).trim().toUpperCase();
+
+    // Numeric status codes used by Shiprocket
+    const codeMap: Record<string, string> = {
+      "1": "Processing",
+      "2": "Ready to Ship",
+      "3": "Ready to Ship",
+      "4": "Pickup Scheduled",
+      "5": "Manifest Generated",
+      "6": "Shipped",
+      "7": "Delivered",
+      "8": "Cancelled",
+      "9": "RTO Initiated",
+      "10": "RTO Delivered",
+      "12": "Lost",
+      "13": "Pickup Error",
+      "14": "RTO Acknowledged",
+      "15": "Pickup Rescheduled",
+      "16": "Cancellation Requested",
+      "17": "Out for Delivery",
+      "18": "In Transit",
+      "19": "Out for Pickup",
+      "20": "Pickup Exception",
+      "21": "Undelivered",
+      "22": "Delayed",
+      "38": "Reached Destination Hub",
+    };
+
+    if (codeMap[str]) {
+      return codeMap[str];
+    }
+
+    if (str === "NEW" || str === "INVOICED" || str === "PENDING" || str === "PROCESSING") {
+      return hasAwb ? "Ready to Ship" : "Processing";
+    }
+    if (str.includes("AWB ASSIGNED") || str.includes("LABEL GENERATED") || str.includes("READY TO SHIP")) {
+      return "Ready to Ship";
+    }
+    if (str.includes("PICKUP SCHEDULED") || str.includes("PICKUP QUEUED") || str.includes("PICKUP GENERATED") || str.includes("MANIFEST")) {
+      return "Pickup Scheduled";
+    }
+    if (str.includes("OUT FOR PICKUP")) {
+      return "Out for Pickup";
+    }
+    if (str === "PICKED UP" || str === "SHIPPED") {
+      return "Shipped";
+    }
+    if (str.includes("IN TRANSIT") || str.includes("IN-TRANSIT") || str.includes("REACHED AT DESTINATION")) {
+      return "In Transit";
+    }
+    if (str.includes("OUT FOR DELIVERY") || str === "OFD") {
+      return "Out for Delivery";
+    }
+    if (str === "DELIVERED" || str.includes("DELIVERED")) {
+      if (str.includes("RTO")) return "RTO Delivered";
+      if (str.includes("UNDELIVERED")) return "Undelivered";
+      return "Delivered";
+    }
+    if (str.includes("CANCEL")) {
+      return "Cancelled";
+    }
+    if (str.includes("RTO")) {
+      return "RTO In Transit";
+    }
+    if (str.includes("UNDELIVERED") || str.includes("NDR")) {
+      return "Delivery Attempt Failed";
+    }
+    if (str.includes("DELAYED")) {
+      return "Delayed";
+    }
+
+    // Fallback: convert UPPERCASE to Title Case cleanly
+    return str
+      .toLowerCase()
+      .split("_")
+      .join(" ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  /**
+   * Fetch order details directly from Shiprocket by Shiprocket Order ID
+   * Useful even before AWB is generated or when AWB is assigned manually in Shiprocket dashboard
+   */
+  public static async getOrderDetails(shiprocketOrderId: string | number) {
+    const token = await this.getToken();
+    if (!token) return { success: false, error: "Auth failed" };
+
+    try {
+      const res = await fetch(`https://apiv2.shiprocket.in/v1/external/orders/show/${shiprocketOrderId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      const json: any = await res.json();
+      if (!res.ok || !json?.data) {
+        return { success: false, error: json?.message || "Failed to fetch Shiprocket order details" };
+      }
+
+      const orderData = json.data;
+      const primaryShipment = Array.isArray(orderData.shipments) ? orderData.shipments[0] : orderData.shipments;
+
+      const awbCode = primaryShipment?.awb || orderData.awb_data?.awb || null;
+      const courierName = primaryShipment?.courier || orderData.courier_name || null;
+      const shipmentId = primaryShipment?.id || orderData.shipment_id || null;
+      const rawStatus = primaryShipment?.status || orderData.status || null;
+      const normalizedStatus = this.normalizeStatus(rawStatus, Boolean(awbCode));
+
+      return {
+        success: true,
+        shiprocketOrderId: String(orderData.id || shiprocketOrderId),
+        shiprocketShipmentId: shipmentId ? String(shipmentId) : null,
+        awbCode: awbCode ? String(awbCode) : null,
+        courierName: courierName ? String(courierName) : null,
+        rawStatus,
+        status: normalizedStatus,
+        raw: orderData,
+      };
+    } catch (error: any) {
+      console.error("[Shiprocket] getOrderDetails exception:", error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
    * Live tracking by AWB code or Shipment ID
    */
   public static async trackShipment(identifier: { awbCode?: string; shipmentId?: string | number }) {
@@ -364,14 +497,163 @@ export class ShiprocketService {
         return { success: false, error: data?.message || "Failed to fetch tracking details" };
       }
 
+      // Shiprocket sometimes nests undertracking_data or under the AWB key
+      let trackingData = data?.tracking_data;
+      if (!trackingData && identifier.awbCode && data?.[identifier.awbCode]?.tracking_data) {
+        trackingData = data[identifier.awbCode].tracking_data;
+      }
+      if (!trackingData && data && typeof data === "object") {
+        const firstVal: any = Object.values(data)[0];
+        if (firstVal?.tracking_data) {
+          trackingData = firstVal.tracking_data;
+        }
+      }
+      trackingData = trackingData || data;
+
+      const shipmentTrack = Array.isArray(trackingData?.shipment_track) ? trackingData.shipment_track[0] : null;
+      const activities = Array.isArray(trackingData?.shipment_track_activities)
+        ? trackingData.shipment_track_activities
+        : [];
+
+      const rawCurrentStatus =
+        shipmentTrack?.current_status ||
+        trackingData?.current_status ||
+        (activities.length > 0 ? activities[0]?.["sr-status-label"] || activities[0]?.activity : null) ||
+        trackingData?.shipment_status;
+
+      const awbCode = shipmentTrack?.awb_code || identifier.awbCode || null;
+      const courierName = shipmentTrack?.courier_name || trackingData?.courier_name || null;
+      const etd = trackingData?.etd || shipmentTrack?.edd || null;
+      const trackUrl = trackingData?.track_url || (awbCode ? `https://shiprocket.co/tracking/${awbCode}` : null);
+
       return {
         success: true,
-        tracking: data?.tracking_data || data,
+        tracking: trackingData,
+        currentStatus: rawCurrentStatus ? this.normalizeStatus(rawCurrentStatus, Boolean(awbCode)) : null,
+        rawStatus: rawCurrentStatus || null,
+        awbCode: awbCode ? String(awbCode) : null,
+        courierName: courierName ? String(courierName) : null,
+        etd: etd ? String(etd) : null,
+        trackUrl,
+        activities,
       };
     } catch (error: any) {
       console.error("[Shiprocket] Tracking exception:", error);
       return { success: false, error: error.message };
     }
+  }
+
+  /**
+   * Synchronize an order's latest status, AWB, courier, and tracking activities from Shiprocket
+   */
+  public static async syncOrderStatus(order: {
+    shiprocketOrderId?: string | number | null;
+    shiprocketShipmentId?: string | number | null;
+    awbCode?: string | null;
+    status?: string | null;
+    courierName?: string | null;
+    trackingUrl?: string | null;
+  }) {
+    let awbCode = order.awbCode || null;
+    let shipmentId = order.shiprocketShipmentId || null;
+    const srOrderId = order.shiprocketOrderId || null;
+    let courierName = order.courierName || null;
+    let latestStatus = order.status || "Processing";
+    let trackingUrl = order.trackingUrl || (awbCode ? `https://shiprocket.co/tracking/${awbCode}` : null);
+    let activities: any[] = [];
+    let liveTracking: any = null;
+    let etd: string | null = null;
+    let updated = false;
+
+    // Step 1: If we have a Shiprocket Order ID (especially if AWB is not yet known, or to check order-level status)
+    if (srOrderId && !awbCode) {
+      const orderDetails = await this.getOrderDetails(srOrderId);
+      if (orderDetails.success) {
+        if (orderDetails.awbCode && orderDetails.awbCode !== awbCode) {
+          awbCode = orderDetails.awbCode;
+          updated = true;
+        }
+        if (orderDetails.shiprocketShipmentId && orderDetails.shiprocketShipmentId !== shipmentId) {
+          shipmentId = orderDetails.shiprocketShipmentId;
+          updated = true;
+        }
+        if (orderDetails.courierName && orderDetails.courierName !== courierName) {
+          courierName = orderDetails.courierName;
+          updated = true;
+        }
+        if (orderDetails.status && orderDetails.status !== latestStatus) {
+          latestStatus = orderDetails.status;
+          updated = true;
+        }
+      }
+    }
+
+    // Step 2: If we have an AWB or Shipment ID, query live courier tracking
+    if (awbCode || shipmentId) {
+      const trackRes = await this.trackShipment({
+        awbCode: awbCode || undefined,
+        shipmentId: shipmentId || undefined,
+      });
+
+      if (trackRes.success) {
+        liveTracking = trackRes.tracking;
+        activities = trackRes.activities || [];
+        if (trackRes.awbCode && trackRes.awbCode !== awbCode) {
+          awbCode = trackRes.awbCode;
+          updated = true;
+        }
+        if (trackRes.courierName && trackRes.courierName !== courierName) {
+          courierName = trackRes.courierName;
+          updated = true;
+        }
+        if (trackRes.currentStatus && trackRes.currentStatus !== latestStatus) {
+          latestStatus = trackRes.currentStatus;
+          updated = true;
+        }
+        if (trackRes.trackUrl) {
+          trackingUrl = trackRes.trackUrl;
+        }
+        if (trackRes.etd) {
+          etd = trackRes.etd;
+        }
+      }
+    }
+
+    // Step 3: If tracking didn't return a specific status yet, fall back to Shiprocket Order Details status
+    if (srOrderId && (!liveTracking || latestStatus === "Processing")) {
+      const orderDetails = await this.getOrderDetails(srOrderId);
+      if (orderDetails.success && orderDetails.status) {
+        if (orderDetails.status !== latestStatus) {
+          latestStatus = orderDetails.status;
+          updated = true;
+        }
+        if (orderDetails.awbCode && !awbCode) {
+          awbCode = orderDetails.awbCode;
+          updated = true;
+        }
+        if (orderDetails.courierName && !courierName) {
+          courierName = orderDetails.courierName;
+          updated = true;
+        }
+      }
+    }
+
+    if (awbCode && !trackingUrl) {
+      trackingUrl = `https://shiprocket.co/tracking/${awbCode}`;
+    }
+
+    return {
+      updated,
+      status: latestStatus,
+      awbCode,
+      courierName,
+      shiprocketOrderId: srOrderId ? String(srOrderId) : null,
+      shiprocketShipmentId: shipmentId ? String(shipmentId) : null,
+      trackingUrl,
+      etd,
+      activities,
+      liveTracking,
+    };
   }
 
   /**
@@ -419,9 +701,15 @@ export class ShiprocketService {
     }
 
     const trackingUrl = awbCode ? `https://shiprocket.co/tracking/${awbCode}` : null;
+    const initialStatus = pickupStatus
+      ? "Pickup Scheduled"
+      : awbCode
+      ? "Ready to Ship"
+      : this.normalizeStatus(orderResult.status, false);
 
     return {
       success: true,
+      status: initialStatus,
       shiprocketOrderId: String(shiprocketOrderId),
       shiprocketShipmentId: String(shipmentId),
       awbCode: awbCode ? String(awbCode) : null,

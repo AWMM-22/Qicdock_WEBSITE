@@ -103,6 +103,15 @@ export default function CartPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (user?.email) {
+      setAddressDetails(prev => ({
+        ...prev,
+        email: prev.email || user.email || ''
+      }));
+    }
+  }, [user]);
+
   const handleQuantity = (id: any, delta: number) => {
     const updated = cartItems.map(item => {
       if (item.id === id) {
@@ -223,6 +232,14 @@ export default function CartPage() {
 
   const processOrderSuccess = async (gateway: string, payId: string) => {
     let confirmedOrder: any = null;
+    const customerEmail = (addressDetails.email || user?.email || "").trim();
+    const accountEmail = (user?.email || addressDetails.email || "").trim();
+    const enrichedShippingDetails = {
+      ...addressDetails,
+      email: customerEmail,
+      userEmail: accountEmail,
+    };
+
     try {
       const res = await fetch("/api/confirm-payment", {
         method: "POST",
@@ -231,8 +248,9 @@ export default function CartPage() {
           paymentId: payId,
           paymentGateway: gateway,
           amount: total,
-          email: addressDetails.email,
-          shippingDetails: addressDetails,
+          email: customerEmail || accountEmail,
+          userEmail: accountEmail,
+          shippingDetails: enrichedShippingDetails,
           items: cartItems
         })
       });
@@ -247,6 +265,9 @@ export default function CartPage() {
     const orderRecord = {
       id: confirmedOrder?.id || `ord_${Date.now()}`,
       date: confirmedOrder?.date || new Date().toISOString(),
+      email: customerEmail || accountEmail,
+      userEmail: accountEmail,
+      shippingDetails: enrichedShippingDetails,
       items: cartItems,
       total: total,
       status: confirmedOrder?.status || "Processing",
