@@ -1,3 +1,5 @@
+import { trackAddToCart } from './analytics';
+
 export interface CartItem {
   id: number | string;
   name: string;
@@ -44,6 +46,29 @@ export function addToCart(item: Omit<CartItem, 'quantity'> & { quantity?: number
   }
 
   saveCartItems(current);
+
+  // Extract car model & brand from variant (e.g. "Fronx (Maruti Suzuki) with ...") if present
+  try {
+    let extractedModel: string | undefined;
+    let extractedBrand: string | undefined;
+    const variantStr = item.variant || '';
+    const match = variantStr.match(/^([^(]+)\s*\(([^)]+)\)/);
+    if (match) {
+      extractedModel = match[1].trim();
+      extractedBrand = match[2].trim();
+    }
+    trackAddToCart(
+      String(item.id),
+      item.name,
+      Number(item.price) || 0,
+      'storefront',
+      {
+        variant: variantStr,
+        brand: extractedBrand,
+        model: extractedModel
+      }
+    );
+  } catch {}
 }
 
 export function getCartCount(): number {

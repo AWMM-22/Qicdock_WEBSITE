@@ -1,48 +1,227 @@
 import React, { useState, useEffect } from 'react';
 import { useInventory } from '../context/InventoryContext';
-import { Truck, ExternalLink, RefreshCw, AlertCircle, CheckCircle2, X, BarChart3, PieChart as PieChartIcon, Users, ShoppingBag, TrendingUp, Sparkles, Car, DollarSign, Clock, Calendar, ArrowRight, ShieldCheck, Activity, Phone, PhoneCall, Copy, Check } from 'lucide-react';
+import {
+  Truck,
+  ExternalLink,
+  RefreshCw,
+  CheckCircle2,
+  X,
+  BarChart3,
+  PieChart as PieChartIcon,
+  Users,
+  ShoppingBag,
+  TrendingUp,
+  Sparkles,
+  Car,
+  DollarSign,
+  Clock,
+  ShieldCheck,
+  Activity,
+  Phone,
+  PhoneCall,
+  Copy,
+  Check,
+  Eye,
+  Layers,
+  Database,
+  ArrowUpRight
+} from 'lucide-react';
 
-// Centralized list of all products for the admin panel
+// Updated list of all products aligned with the new website categories + preserved IDs
 const ALL_PRODUCTS = [
-  // Combos
-  { id: 'ultimate-kit', name: 'Ultimate All-in-One Kit', category: 'Combos' },
-  { id: 'car-combo', name: 'Car Essentials Combo', category: 'Combos' },
-  { id: 'home-office-combo', name: '2-in-1 Home and Office Combo', category: 'Combos' },
-  
-  // Individual Chargers / Single Setups
-  { id: 'core-charger', name: 'Magnetic Core Charger', category: 'Individual Chargers' },
-  { id: 'car-pad', name: 'Car Charger + Center Console Pad', category: 'Individual Chargers' },
-  { id: 'car-vent', name: 'Car Air Vent 360° Magnetic Charger', category: 'Individual Chargers' },
-  { id: 'car-rear', name: 'Car Rear Passenger Headrest Charger', category: 'Individual Chargers' },
-  { id: 'table-stand', name: 'Aluminum Table Stand Charger', category: 'Individual Chargers' },
-  { id: 'wall-charger', name: 'Magnetic Wall Mount Charger', category: 'Individual Chargers' },
+  // Primary Combos (New Website)
+  { id: 'car-combo-5in1', name: '5-in-1 Car Combo – 25W Wireless Charger + 5 Stands', category: 'Main Combos' },
+  { id: 'car-combo-3in1', name: '3-in-1 Car Combo – 25W Wireless Charger + 3 Stands', category: 'Main Combos' },
+  { id: 'home-office-combo', name: '2-in-1 Home and Office Combo – 25W Wireless Charger + 2 Stands', category: 'Main Combos' },
+  { id: 'vehicle-specific-3xo', name: 'Mahindra XUV 3XO Wireless Phone Charger | Charging Pad', category: 'Main Combos' },
+  { id: 'ultimate-kit', name: 'Ultimate All-in-One Kit (Legacy ID)', category: 'Main Combos' },
+  { id: 'car-combo', name: 'Car Essentials Combo (Legacy ID)', category: 'Main Combos' },
 
-  // Stand-alone Mounts / Bases
-  { id: 'pad-base', name: 'Car Charging Pad Base', category: 'Mounts & Bases' },
-  { id: 'vent-base', name: 'Air Vent 360° Holder Base', category: 'Mounts & Bases' },
-  { id: 'rear-base', name: 'Rear Seat Headrest Clamp Base', category: 'Mounts & Bases' },
-  { id: 'table-base', name: 'Weighted Table Stand Base', category: 'Mounts & Bases' },
-  { id: 'wall-base', name: 'Magnetic Wall Bracket Base', category: 'Mounts & Bases' },
+  // Car Console Dock Variants (Compatible Cars)
+  { id: '3xo', name: 'Mahindra XUV 3XO Console Dock', category: 'Car Console Docks' },
+  { id: 'fronx', name: 'Maruti Suzuki Fronx Console Dock', category: 'Car Console Docks' },
+  { id: 'baleno', name: 'Maruti Suzuki Baleno Console Dock', category: 'Car Console Docks' },
+  { id: 'swift-2024', name: 'Maruti Suzuki Swift (2024–2025) Console Dock', category: 'Car Console Docks' },
+  { id: 'dzire', name: 'Maruti Suzuki Dzire Console Dock', category: 'Car Console Docks' },
+  { id: 'ertiga', name: 'Maruti Suzuki Ertiga Console Dock', category: 'Car Console Docks' },
+  { id: 'taisor', name: 'Toyota Urban Cruiser Taisor Console Dock', category: 'Car Console Docks' },
+  { id: 'glanza', name: 'Toyota Glanza Console Dock', category: 'Car Console Docks' },
+  { id: 'universal', name: 'Universal Car Centre Console Dock', category: 'Car Console Docks' },
 
-  // Vehicle Specific Docks
-  { id: '3xo', name: 'Mahindra XUV 3XO Dock', category: 'Vehicle Specific' },
-  { id: 'fronx', name: 'Maruti Suzuki Fronx Dock', category: 'Vehicle Specific' },
-  { id: 'baleno', name: 'Maruti Suzuki Baleno Dock', category: 'Vehicle Specific' },
-  { id: 'taisor', name: 'Toyota Urban Cruiser Taisor Dock', category: 'Vehicle Specific' },
-  { id: 'glanza', name: 'Toyota Glanza Dock', category: 'Vehicle Specific' },
-  { id: 'ertiga', name: 'Maruti Suzuki Ertiga Dock', category: 'Vehicle Specific' },
-  { id: 'swift-2024', name: 'Maruti Suzuki Swift (4th Gen) Dock', category: 'Vehicle Specific' },
-  { id: 'dzire', name: 'Maruti Suzuki Swift Dzire Dock', category: 'Vehicle Specific' },
-  { id: 'universal', name: 'Universal Automotive Pad', category: 'Vehicle Specific' },
+  // Individual Stands & Chargers
+  { id: 'core-charger', name: '25W Qi2 Magnetic Wireless Charging Pad', category: 'Stands & Chargers' },
+  { id: 'car-vent', name: 'AC Air Vent Mobile Stand', category: 'Stands & Chargers' },
+  { id: 'car-rear', name: 'Rear Passenger Headrest Stand', category: 'Stands & Chargers' },
+  { id: 'table-stand', name: 'Table Stand (Home & Office)', category: 'Stands & Chargers' },
+  { id: 'wall-charger', name: 'Wall Stand (Home & Office)', category: 'Stands & Chargers' },
+  { id: 'table-base', name: 'Weighted Table Stand Base Add-On', category: 'Stands & Chargers' }
 ];
+
+const SUPABASE_PRESERVE_SQL = `-- ============================================================================
+-- OPTION 1 (RECOMMENDED): UPGRADE SCHEMA FOR ENGAGEMENT TIME + 3-IN-1 / 5-IN-1
+-- Run this in Supabase SQL Editor. It keeps 100% of your existing orders,
+-- leads, and analytics while adding engagement time & new 3-in-1 / 5-in-1 items.
+-- ============================================================================
+
+-- 1. Create or upgrade analytics_events table (with engagement time & category)
+CREATE TABLE IF NOT EXISTS public.analytics_events (
+  id TEXT PRIMARY KEY,
+  "sessionId" TEXT NOT NULL,
+  "eventType" TEXT NOT NULL,
+  timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  url TEXT,
+  category TEXT,
+  duration_seconds INTEGER DEFAULT 0,
+  referrer TEXT,
+  brand TEXT,
+  model TEXT,
+  question TEXT,
+  answer TEXT,
+  "productId" TEXT,
+  "productName" TEXT,
+  price NUMERIC,
+  amount NUMERIC,
+  source TEXT DEFAULT 'direct',
+  metadata JSONB DEFAULT '{}'::jsonb
+);
+
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS url TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS category TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS duration_seconds INTEGER DEFAULT 0;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS referrer TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS brand TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS model TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS question TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS answer TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS "productId" TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS "productName" TEXT;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS price NUMERIC;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS amount NUMERIC;
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'direct';
+ALTER TABLE public.analytics_events ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}'::jsonb;
+
+-- Backfill legacy 4-charger / 3-charger URLs to new 3-in-1 and 5-in-1 categories
+UPDATE public.analytics_events
+SET category = '3-in-1 Car Combo',
+    url = '/category/3-in-1-car-combo-25W-wireless-charger'
+WHERE url ILIKE '%3-in-1%' OR url ILIKE '%car-combo%' OR url ILIKE '%three-charger%' OR url ILIKE '%four-charger%';
+
+UPDATE public.analytics_events
+SET category = '5-in-1 Car + Home & Office Combo',
+    url = '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands'
+WHERE url ILIKE '%5-in-1%' OR url ILIKE '%all-in-one%';
+
+CREATE INDEX IF NOT EXISTS idx_analytics_events_timestamp ON public.analytics_events (timestamp DESC);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_type ON public.analytics_events ("eventType");
+CREATE INDEX IF NOT EXISTS idx_analytics_events_session ON public.analytics_events ("sessionId");
+CREATE INDEX IF NOT EXISTS idx_analytics_events_category ON public.analytics_events (category);
+
+-- 2. Sync inventory table with new 3-in-1, 5-in-1, 2-in-1 & Vehicle-Specific combos
+CREATE TABLE IF NOT EXISTS public.inventory (
+  product_id TEXT PRIMARY KEY,
+  is_sold_out BOOLEAN DEFAULT FALSE,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO public.inventory (product_id, is_sold_out) VALUES
+  ('car-combo-3in1', false),
+  ('car-combo-5in1', false),
+  ('home-office-combo', false),
+  ('vehicle-specific-3xo', false),
+  ('3xo', false),
+  ('fronx', false),
+  ('baleno', false),
+  ('swift-2024', false),
+  ('dzire', false),
+  ('ertiga', false),
+  ('taisor', false),
+  ('glanza', false),
+  ('universal', false),
+  ('core-charger', false),
+  ('car-vent', false),
+  ('car-rear', false),
+  ('table-stand', false),
+  ('wall-charger', false),
+  ('table-base', false)
+ON CONFLICT (product_id) DO NOTHING;
+
+-- 3. Create or upgrade customer_leads table (preserves old leads)
+CREATE TABLE IF NOT EXISTS public.customer_leads (
+  id TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,
+  "formattedPhone" TEXT,
+  brand TEXT,
+  model TEXT,
+  "productId" TEXT,
+  "productName" TEXT,
+  "consentGiven" BOOLEAN DEFAULT TRUE,
+  "consentText" TEXT,
+  "consentTimestamp" TIMESTAMPTZ DEFAULT NOW(),
+  status TEXT DEFAULT 'New',
+  "createdAt" TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 4. Enable permissive RLS for server/anon tracking & admin reads
+ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all operations on analytics_events" ON public.analytics_events;
+CREATE POLICY "Allow all operations on analytics_events"
+  ON public.analytics_events FOR ALL USING (true) WITH CHECK (true);
+
+ALTER TABLE public.inventory ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all operations on inventory" ON public.inventory;
+CREATE POLICY "Allow all operations on inventory"
+  ON public.inventory FOR ALL USING (true) WITH CHECK (true);
+
+ALTER TABLE public.customer_leads ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all operations on customer_leads" ON public.customer_leads;
+CREATE POLICY "Allow all operations on customer_leads"
+  ON public.customer_leads FOR ALL USING (true) WITH CHECK (true);`;
+
+const SUPABASE_RESET_ANALYTICS_SQL = `-- ============================================================================
+-- OPTION 2: DELETE OLD ANALYTICS TABLE & CREATE FRESH ONE IN SUPABASE
+-- Note: This ONLY resets analytics_events. Your orders, inventory, and
+-- customer_leads tables remain 100% untouched.
+-- ============================================================================
+
+DROP TABLE IF EXISTS public.analytics_events;
+
+CREATE TABLE public.analytics_events (
+  id TEXT PRIMARY KEY,
+  "sessionId" TEXT NOT NULL,
+  "eventType" TEXT NOT NULL,
+  timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  url TEXT,
+  category TEXT,
+  duration_seconds INTEGER DEFAULT 0,
+  referrer TEXT,
+  brand TEXT,
+  model TEXT,
+  question TEXT,
+  answer TEXT,
+  "productId" TEXT,
+  "productName" TEXT,
+  price NUMERIC,
+  amount NUMERIC,
+  source TEXT DEFAULT 'direct',
+  metadata JSONB DEFAULT '{}'::jsonb
+);
+
+CREATE INDEX idx_analytics_events_timestamp ON public.analytics_events (timestamp DESC);
+CREATE INDEX idx_analytics_events_type ON public.analytics_events ("eventType");
+CREATE INDEX idx_analytics_events_session ON public.analytics_events ("sessionId");
+CREATE INDEX idx_analytics_events_category ON public.analytics_events (category);
+
+ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow all operations on analytics_events"
+  ON public.analytics_events FOR ALL USING (true) WITH CHECK (true);`;
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  
-  const [activeTab, setActiveTab] = useState<'analytics' | 'leads' | 'orders' | 'inventory'>('analytics');
+
+  const [activeTab, setActiveTab] = useState<'analytics' | 'leads' | 'orders' | 'inventory' | 'database'>('analytics');
   const [analyticsRange, setAnalyticsRange] = useState<'all' | 'today' | '7days'>('all');
   const [analyticsStats, setAnalyticsStats] = useState<any>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
@@ -51,7 +230,7 @@ export default function AdminPage() {
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [retryingOrderId, setRetryingOrderId] = useState<string | null>(null);
   const [trackingModal, setTrackingModal] = useState<any | null>(null);
-  const { inventory, isSoldOut, refreshInventory } = useInventory();
+  const { isSoldOut, refreshInventory } = useInventory();
 
   // Leads State
   const [leads, setLeads] = useState<any[]>([]);
@@ -59,6 +238,9 @@ export default function AdminPage() {
   const [leadSearch, setLeadSearch] = useState('');
   const [leadStatusFilter, setLeadStatusFilter] = useState<'ALL' | 'New' | 'Contacted'>('ALL');
   const [copiedLeadId, setCopiedLeadId] = useState<string | null>(null);
+  const [copiedSqlType, setCopiedSqlType] = useState<string | null>(null);
+  const [confirmResetAnalytics, setConfirmResetAnalytics] = useState(false);
+  const [resettingAnalytics, setResettingAnalytics] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -66,6 +248,12 @@ export default function AdminPage() {
       fetchLeads();
       fetchOrders();
       refreshInventory();
+
+      // Auto-refresh analytics every 15 seconds while viewing admin dashboard
+      const interval = setInterval(() => {
+        fetchAnalytics(true);
+      }, 15000);
+      return () => clearInterval(interval);
     }
   }, [isAuthenticated, analyticsRange]);
 
@@ -79,8 +267,8 @@ export default function AdminPage() {
     }
   };
 
-  const fetchAnalytics = async () => {
-    setLoadingAnalytics(true);
+  const fetchAnalytics = async (silent = false) => {
+    if (!silent) setLoadingAnalytics(true);
     try {
       const res = await fetch(`/api/analytics/stats?range=${analyticsRange}`);
       if (res.ok) {
@@ -92,7 +280,22 @@ export default function AdminPage() {
     } catch (err) {
       console.error('Failed to fetch analytics stats:', err);
     } finally {
-      setLoadingAnalytics(false);
+      if (!silent) setLoadingAnalytics(false);
+    }
+  };
+
+  const handleResetAnalytics = async () => {
+    setResettingAnalytics(true);
+    try {
+      const res = await fetch('/api/analytics/reset', { method: 'POST' });
+      if (res.ok) {
+        setConfirmResetAnalytics(false);
+        await fetchAnalytics();
+      }
+    } catch (err) {
+      console.error('Failed to reset analytics:', err);
+    } finally {
+      setResettingAnalytics(false);
     }
   };
 
@@ -122,17 +325,23 @@ export default function AdminPage() {
         body: JSON.stringify({ status: nextStatus })
       });
       if (res.ok) {
-        setLeads(prev => prev.map(l => l.id === leadId ? { ...l, status: nextStatus } : l));
+        setLeads(prev => prev.map(l => (l.id === leadId ? { ...l, status: nextStatus } : l)));
       }
     } catch (err) {
       console.error('Failed to update lead status:', err);
     }
   };
 
-  const copyToClipboard = (text: string, leadId: string) => {
+  const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
-    setCopiedLeadId(leadId);
+    setCopiedLeadId(id);
     setTimeout(() => setCopiedLeadId(null), 2000);
+  };
+
+  const copySql = (sql: string, key: string) => {
+    navigator.clipboard.writeText(sql);
+    setCopiedSqlType(key);
+    setTimeout(() => setCopiedSqlType(null), 2500);
   };
 
   const fetchOrders = async () => {
@@ -158,13 +367,10 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        alert('Shiprocket order & AWB generated successfully!');
         fetchOrders();
-      } else {
-        alert(`Shiprocket retry error: ${data.error || 'Failed to retry'}`);
       }
     } catch (err: any) {
-      alert(`Network error: ${err.message}`);
+      console.error('Shiprocket retry error:', err);
     } finally {
       setRetryingOrderId(null);
     }
@@ -192,14 +398,14 @@ export default function AdminPage() {
                   status: data.status || o.status,
                   awbCode: data.awbCode || o.awbCode,
                   courierName: data.courierName || o.courierName,
-                  trackingUrl: data.trackingUrl || o.trackingUrl,
+                  trackingUrl: data.trackingUrl || o.trackingUrl
                 }
               : o
           )
         );
       }
       setTrackingModal({ order, loading: false, data });
-    } catch (e) {
+    } catch {
       setTrackingModal({ order, loading: false, error: 'Failed to fetch tracking data' });
     }
   };
@@ -226,13 +432,13 @@ export default function AdminPage() {
             <ShieldCheck className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-['Anton'] uppercase text-center mb-1 text-[#0A1E3F]">Admin Portal</h1>
-          <p className="text-xs text-gray-500 text-center mb-6 font-medium">Qicdock Management &amp; Analytics</p>
+          <p className="text-xs text-gray-500 text-center mb-6 font-medium">QicDock Storefront &amp; Live Intelligence</p>
           {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-bold mb-4">{error}</div>}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#0A1E3F] uppercase mb-1">Username</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0A1E3F] text-sm"
@@ -240,14 +446,17 @@ export default function AdminPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-[#0A1E3F] uppercase mb-1">Password</label>
-              <input 
-                type="password" 
+              <input
+                type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0A1E3F] text-sm"
               />
             </div>
-            <button type="submit" className="w-full bg-[#0A1E3F] text-[#F4F0E6] font-bold uppercase py-3.5 rounded-xl hover:bg-[#152B52] transition-colors cursor-pointer text-xs tracking-wider">
+            <button
+              type="submit"
+              className="w-full bg-[#0A1E3F] text-[#F4F0E6] font-bold uppercase py-3.5 rounded-xl hover:bg-[#152B52] transition-colors cursor-pointer text-xs tracking-wider"
+            >
               Login to Dashboard
             </button>
           </form>
@@ -256,36 +465,42 @@ export default function AdminPage() {
     );
   }
 
-  // Calculate brand slice colors for Pie/Donut Chart
   const brandColors = ['#0A1E3F', '#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
 
   return (
     <div className="min-h-screen bg-[#F4F0E6] text-[#0A1E3F] py-8 md:py-12 px-4 sm:px-6 lg:px-10">
       <div className="max-w-7xl mx-auto space-y-8">
-        
+
         {/* Top Header Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-[11px] font-bold tracking-widest uppercase text-emerald-800">Live System Online</span>
+              <span className="text-[11px] font-bold tracking-widest uppercase text-emerald-800">
+                Live Storefront Telemetry • {analyticsStats?.activeUsersNow || 0} Active User{(analyticsStats?.activeUsersNow || 0) === 1 ? '' : 's'} Online Now
+              </span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-['Anton'] uppercase text-[#0A1E3F] tracking-wide">
-              Admin &amp; <span className="text-[#0A1E3F]">Intelligence</span>
+              QicDock Admin &amp; <span className="text-[#0A1E3F]">Category Intelligence</span>
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button 
-              onClick={() => { fetchAnalytics(); fetchLeads(); fetchOrders(); refreshInventory(); }} 
+            <button
+              onClick={() => {
+                fetchAnalytics();
+                fetchLeads();
+                fetchOrders();
+                refreshInventory();
+              }}
               className="flex items-center gap-1.5 text-xs font-bold bg-[#EBE5D9] border border-[#D6CDB8] px-4 py-2.5 rounded-xl text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] transition-all cursor-pointer shadow-sm"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingAnalytics || loadingOrders || loadingLeads ? 'animate-spin' : ''}`} />
               Sync Live Data
             </button>
-            <button 
-              onClick={() => setIsAuthenticated(false)} 
-              className="text-xs font-bold text-gray-500 hover:text-red-600 uppercase tracking-widest px-3 py-2 rounded-xl hover:bg-red-50 transition-colors"
+            <button
+              onClick={() => setIsAuthenticated(false)}
+              className="text-xs font-bold text-gray-500 hover:text-red-600 uppercase tracking-widest px-3 py-2 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
             >
               Logout
             </button>
@@ -303,7 +518,7 @@ export default function AdminPage() {
             }`}
           >
             <BarChart3 className="w-4 h-4" />
-            Analytics &amp; User Intelligence
+            Live Category &amp; User Analytics
           </button>
           <button
             onClick={() => setActiveTab('leads')}
@@ -338,19 +553,30 @@ export default function AdminPage() {
             <Truck className="w-4 h-4" />
             Stock &amp; Inventory
           </button>
+          <button
+            onClick={() => setActiveTab('database')}
+            className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'database'
+                ? 'bg-[#0A1E3F] text-[#F4F0E6] shadow-md shadow-[#0A1E3F]/20'
+                : 'bg-[#FAF7F0] text-gray-600 hover:text-[#0A1E3F] border border-[#E2DAC8]'
+            }`}
+          >
+            <Database className="w-4 h-4" />
+            Supabase DB Commands
+          </button>
         </div>
 
         {/* ========================================================================= */}
-        {/* TAB 1: ANALYTICS DASHBOARD */}
+        {/* TAB 1: ANALYTICS DASHBOARD (NEW WEBSITE CATEGORIES + PRESERVED RECORDS)    */}
         {/* ========================================================================= */}
         {activeTab === 'analytics' && (
           <div className="space-y-8 animate-in fade-in duration-300">
-            
-            {/* Filter Pill Row */}
+
+            {/* Filter Row */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Date Window:</span>
-                {(['all', '7days', 'today'] as const).map((r) => (
+                {(['all', '7days', 'today'] as const).map(r => (
                   <button
                     key={r}
                     onClick={() => setAnalyticsRange(r)}
@@ -360,19 +586,58 @@ export default function AdminPage() {
                         : 'bg-[#FAF7F0] text-gray-600 border border-[#E2DAC8] hover:border-[#D6CDB8]'
                     }`}
                   >
-                    {r === 'all' ? 'All Time' : r === '7days' ? 'Last 7 Days' : 'Today'}
+                    {r === 'all' ? 'All Time (Real-Time)' : r === '7days' ? 'Last 7 Days' : 'Today'}
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-gray-500">
-                Data updates automatically as users visit and interact with the Car Finder Assistant.
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-xs text-gray-500">
+                  100% live real-time tracking (0 hardcoded data).
+                </p>
+                {!confirmResetAnalytics ? (
+                  <button
+                    onClick={() => setConfirmResetAnalytics(true)}
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-all cursor-pointer"
+                  >
+                    Reset Analytics to 0
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2 bg-red-50 border border-red-200 px-3 py-1 rounded-xl">
+                    <span className="text-[11px] font-bold text-red-800">Clear all visitor &amp; view counts?</span>
+                    <button
+                      onClick={handleResetAnalytics}
+                      disabled={resettingAnalytics}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                    >
+                      {resettingAnalytics ? 'Resetting...' : 'Yes, Reset'}
+                    </button>
+                    <button
+                      onClick={() => setConfirmResetAnalytics(false)}
+                      className="px-2 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:text-gray-900 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* KPI Metrics Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              
-              {/* Card 1: Unique Visitors */}
+            {/* KPI Metrics Grid (6 Cards) */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+
+              {/* Card 1: Live Active Users Now */}
+              <div className="bg-[#0A1E3F] text-[#FAF7F0] border border-[#0A1E3F] rounded-2xl p-5 relative overflow-hidden shadow-md">
+                <div className="flex justify-between items-start mb-3">
+                  <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-widest">Active Users Now</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+                </div>
+                <div className="text-3xl font-['Anton'] text-white tracking-wide">
+                  {analyticsStats?.activeUsersNow || 0}
+                </div>
+                <p className="text-[10px] text-gray-300 mt-1">Browsing in last 5 mins</p>
+              </div>
+
+              {/* Card 2: Unique Visitors */}
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl p-5 relative overflow-hidden group hover:border-[#0A1E3F] transition-all">
                 <div className="flex justify-between items-start mb-3">
                   <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Unique Visitors</span>
@@ -383,10 +648,28 @@ export default function AdminPage() {
                 <div className="text-3xl font-['Anton'] text-[#0A1E3F] tracking-wide">
                   {analyticsStats?.totalVisitors || 0}
                 </div>
-                <p className="text-[10px] text-gray-500 mt-1">Live active user sessions</p>
+                <p className="text-[10px] text-blue-700 font-semibold mt-1">
+                  {analyticsStats?.totalPageViews || 0} total category/page views
+                </p>
               </div>
 
-              {/* Card 2: Assistant Engagement */}
+              {/* Card 3: Avg. Engagement Time (Time Spent) */}
+              <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl p-5 relative overflow-hidden group hover:border-[#0A1E3F] transition-all">
+                <div className="flex justify-between items-start mb-3">
+                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Avg. Time Spent</span>
+                  <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-3xl font-['Anton'] text-[#0A1E3F] tracking-wide">
+                  {analyticsStats?.formattedAvgEngagementTime || '0s'}
+                </div>
+                <p className="text-[10px] text-indigo-700 font-semibold mt-1">
+                  {analyticsStats?.formattedTotalEngagementTime || '0s'} total active time
+                </p>
+              </div>
+
+              {/* Card 4: Assistant Engagement */}
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl p-5 relative overflow-hidden group hover:border-[#0A1E3F] transition-all">
                 <div className="flex justify-between items-start mb-3">
                   <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Assistant Users</span>
@@ -398,11 +681,11 @@ export default function AdminPage() {
                   {analyticsStats?.assistantEngagements || 0}
                 </div>
                 <p className="text-[10px] text-purple-700 font-semibold mt-1">
-                  {analyticsStats?.assistantAnswers || 0} total questions answered
+                  {analyticsStats?.assistantAnswers || 0} assistant selections
                 </p>
               </div>
 
-              {/* Card 3: Adds to Cart */}
+              {/* Card 5: Adds to Cart & Combo Upgrades */}
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl p-5 relative overflow-hidden group hover:border-[#0A1E3F] transition-all">
                 <div className="flex justify-between items-start mb-3">
                   <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Added to Cart</span>
@@ -414,14 +697,14 @@ export default function AdminPage() {
                   {analyticsStats?.totalAddToCart || 0}
                 </div>
                 <p className="text-[10px] text-amber-700 font-semibold mt-1">
-                  {analyticsStats?.addedFromAssistant || 0} from Assistant
+                  {analyticsStats?.comboUpgrades || 0} combo upgrade clicks
                 </p>
               </div>
 
-              {/* Card 4: Orders & Revenue */}
+              {/* Card 6: Orders & Revenue */}
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl p-5 relative overflow-hidden group hover:border-[#0A1E3F] transition-all">
                 <div className="flex justify-between items-start mb-3">
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Total Orders</span>
+                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Orders ({analyticsStats?.conversionRate || 0}%)</span>
                   <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                     <DollarSign className="w-4 h-4" />
                   </div>
@@ -433,35 +716,228 @@ export default function AdminPage() {
                   ₹{(analyticsStats?.totalRevenue || 0).toLocaleString('en-IN')} GMV
                 </p>
               </div>
+            </div>
 
-              {/* Card 5: Conversion Rate */}
-              <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-2xl p-5 relative overflow-hidden group hover:border-[#0A1E3F] transition-all col-span-2 sm:col-span-1">
-                <div className="flex justify-between items-start mb-3">
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Conversion Rate</span>
-                  <div className="w-8 h-8 rounded-xl bg-green-50 text-green-600 flex items-center justify-center">
-                    <TrendingUp className="w-4 h-4" />
+            {/* LIVE ACTIVE USERS BY CATEGORY PAGE RIGHT NOW */}
+            <div className="bg-[#FAF7F0] border-2 border-[#0A1E3F] rounded-3xl p-6 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2DAC8]">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
+                  <div>
+                    <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F]">
+                      Live Active Users by Category Page (Right Now)
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Shows which category or product pages active visitors are viewing in real time (last 5 minutes)
+                    </p>
                   </div>
                 </div>
-                <div className="text-3xl font-['Anton'] text-[#0A1E3F] tracking-wide">
-                  {analyticsStats?.conversionRate || 0}%
+                <span className="text-xs font-bold bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full self-start sm:self-auto">
+                  {analyticsStats?.activeUsersNow || 0} Active Visitor{(analyticsStats?.activeUsersNow || 0) === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              {(!analyticsStats?.activeUsersByCategory || analyticsStats.activeUsersByCategory.length === 0) ? (
+                <div className="py-6 text-center text-gray-500 text-xs">
+                  No active visitors detected in the last 5 minutes. Open any category page in another tab to see it light up live!
                 </div>
-                <p className="text-[10px] text-gray-500 mt-1">Visitor to Order Conversion</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {analyticsStats.activeUsersByCategory.map((item: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="bg-white border border-[#D6CDB8] rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="text-xs font-extrabold text-[#0A1E3F] truncate">{item.category}</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-gray-400 truncate block mt-0.5">{item.path}</span>
+                      </div>
+                      <div className="shrink-0 bg-[#0A1E3F] text-[#F4F0E6] px-2.5 py-1 rounded-xl text-xs font-bold font-mono">
+                        {item.activeUsers} online
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* ROW 1: CATEGORY PAGE VIEWS BREAKDOWN (7 COLS) + NEW ASSISTANT SPACE CHOICES (5 COLS) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+              {/* Category Page Views Breakdown (7 cols) */}
+              <div className="lg:col-span-7 bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-5">
+                <div className="flex justify-between items-center pb-4 border-b border-[#E2DAC8]">
+                  <div>
+                    <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F] flex items-center gap-2">
+                      <Eye className="w-5 h-5 text-[#0A1E3F]" />
+                      Category &amp; Page Views Breakdown (New Website)
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Which category pages users view most, unique visitors per category, and cart adds
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold bg-[#0A1E3F]/10 text-[#0A1E3F] px-2.5 py-1 rounded-full">
+                    {analyticsStats?.totalPageViews || 0} Views
+                  </span>
+                </div>
+
+                <div className="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
+                  {(analyticsStats?.categoryViewsDistribution || []).map((cat: any, idx: number) => {
+                    const maxViews = Math.max(
+                      ...(analyticsStats?.categoryViewsDistribution || []).map((c: any) => c.views || 0),
+                      1
+                    );
+                    const barWidth = cat.views > 0 ? Math.round((cat.views / maxViews) * 100) : 0;
+
+                    return (
+                      <div key={idx} className="bg-white border border-[#E2DAC8] rounded-2xl p-3.5 space-y-2 shadow-2xs">
+                        <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-5 h-5 rounded-full bg-[#0A1E3F] text-[#F4F0E6] text-[10px] flex items-center justify-center font-mono shrink-0">
+                              #{idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <span className="font-bold text-[#0A1E3F] block truncate">{cat.category}</span>
+                              <span className="text-[10px] font-mono text-gray-400 block truncate">{cat.path}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            {cat.activeNow > 0 && (
+                              <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                {cat.activeNow} active
+                              </span>
+                            )}
+                            <span className="font-mono text-[11px] text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 font-semibold flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-indigo-600" />
+                              {cat.formattedTotalTime || '0s'} ({cat.formattedAvgTime || '0s'}/user)
+                            </span>
+                            <span className="font-mono text-[11px] text-gray-600 bg-[#FAF7F0] px-2 py-0.5 rounded border border-[#E2DAC8]">
+                              {cat.uniqueVisitors} visitor{cat.uniqueVisitors === 1 ? '' : 's'}
+                            </span>
+                            {cat.cartAdds > 0 && (
+                              <span className="font-mono text-[11px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 font-bold">
+                                {cat.cartAdds} cart{cat.cartAdds === 1 ? '' : 's'}
+                              </span>
+                            )}
+                            <span className="font-bold font-mono text-[#0A1E3F] bg-[#EBE5D9] px-2.5 py-0.5 rounded-md">
+                              {cat.views} view{cat.views === 1 ? '' : 's'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Visual Bar Track */}
+                        <div className="w-full h-3.5 bg-[#EBE5D9] rounded-full overflow-hidden p-0.5">
+                          <div
+                            className="h-full bg-gradient-to-r from-[#0A1E3F] to-[#2563EB] rounded-full transition-all duration-700"
+                            style={{ width: `${cat.views > 0 ? Math.max(barWidth, 6) : 0}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Column: New Assistant Choices + Top Products Added to Cart (5 cols) */}
+              <div className="lg:col-span-5 space-y-8">
+
+                {/* New Assistant "Where do you want to use the charger?" Breakdown */}
+                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-5">
+                  <div className="pb-3 border-b border-[#E2DAC8]">
+                    <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F] flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-[#0A1E3F]" />
+                      Assistant Charging Space Choices
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      User responses to &ldquo;Where do you want to use the charger?&rdquo; in the updated Assistant
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {(analyticsStats?.assistantSpaceDistribution || []).map((space: any, idx: number) => (
+                      <div key={idx} className="bg-white border border-[#E2DAC8] rounded-2xl p-3.5 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <div>
+                            <span className="font-bold text-[#0A1E3F] block">{space.label}</span>
+                            <span className="text-[10px] text-purple-700 font-semibold">Recommends: {space.comboName}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-gray-600 text-xs">{space.count} chosen</span>
+                            <span className="font-bold text-[#0A1E3F] bg-[#EBE5D9] px-2 py-0.5 rounded">
+                              {space.percentage}%
+                            </span>
+                          </div>
+                        </div>
+                        <div className="w-full h-2.5 bg-[#EBE5D9] rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-purple-700 rounded-full transition-all duration-500"
+                            style={{ width: `${space.count > 0 ? Math.max(space.percentage, 8) : 0}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Top Combos & Products Added to Cart */}
+                <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-4">
+                  <div className="pb-3 border-b border-[#E2DAC8] flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F] flex items-center gap-2">
+                        <ShoppingBag className="w-5 h-5 text-[#0A1E3F]" />
+                        Top Products Added to Cart
+                      </h3>
+                      <p className="text-xs text-gray-500">Most popular combos &amp; chargers added to bag</p>
+                    </div>
+                  </div>
+
+                  {(!analyticsStats?.topCartProducts || analyticsStats.topCartProducts.length === 0) ? (
+                    <div className="py-8 text-center text-gray-400 text-xs">
+                      No cart additions recorded in this date window yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5 max-h-[220px] overflow-y-auto pr-1">
+                      {analyticsStats.topCartProducts.slice(0, 6).map((prod: any, idx: number) => (
+                        <div
+                          key={idx}
+                          className="bg-white border border-[#E2DAC8] rounded-xl p-3 flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#0A1E3F] block truncate">{prod.productName}</span>
+                            <span className="text-[10px] text-emerald-700 font-semibold">
+                              Cart Value: ₹{(prod.totalValue || 0).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                          <span className="shrink-0 bg-amber-100 text-amber-900 font-bold font-mono px-2.5 py-1 rounded-lg">
+                            {prod.count}x added
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
               </div>
             </div>
 
-            {/* Visual Charts Row */}
+            {/* ROW 2: CAR CONSOLE DOCK SELECTIONS & PRESERVED HISTORICAL CAR MODELS/BRANDS */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              
-              {/* Chart 1: Bar Chart of Car Models Selected (7 cols) */}
+
+              {/* Chart 1: Car Console Dock Models Selected (New Configurator + Preserved Legacy Assistant Records) (7 cols) */}
               <div className="lg:col-span-7 bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-6">
                 <div className="flex justify-between items-center pb-4 border-b border-[#E2DAC8]">
                   <div>
                     <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F] flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5 text-[#0A1E3F]" />
-                      Most Popular Car Models in Assistant (Bar Chart)
+                      <Car className="w-5 h-5 text-[#0A1E3F]" />
+                      Popular Car Console Docks &amp; Vehicle Models (Live + Preserved)
                     </h3>
                     <p className="text-xs text-gray-500">
-                      Real-time user selections when asking for their vehicle model
+                      Combines car dock selections on 3-in-1, 5-in-1 &amp; Vehicle-Specific pages with preserved historical records
                     </p>
                   </div>
                   <span className="text-xs font-bold bg-[#0A1E3F]/10 text-[#0A1E3F] px-2.5 py-1 rounded-full">
@@ -469,18 +945,17 @@ export default function AdminPage() {
                   </span>
                 </div>
 
-                {/* SVG / Styled Bar Chart */}
                 {(!analyticsStats?.modelDistribution || analyticsStats.modelDistribution.length === 0) ? (
-                  <div className="py-16 text-center text-gray-400 text-sm">
+                  <div className="py-12 text-center text-gray-400 text-sm">
                     <Car className="w-10 h-10 mx-auto mb-2 opacity-40" />
-                    No assistant selections recorded yet. Interact with the Car Finder to see real bars populate!
+                    No car console dock selections recorded yet. Select a car dock on the 3-in-1, 5-in-1, or Vehicle Specific page!
                   </div>
                 ) : (
-                  <div className="space-y-4 pt-2">
-                    {analyticsStats.modelDistribution.slice(0, 7).map((item: any, idx: number) => {
+                  <div className="space-y-3.5 pt-1">
+                    {analyticsStats.modelDistribution.slice(0, 9).map((item: any, idx: number) => {
                       const maxCount = Math.max(...analyticsStats.modelDistribution.map((m: any) => m.count), 1);
                       const barWidth = Math.round((item.count / maxCount) * 100);
-                      
+
                       return (
                         <div key={idx} className="space-y-1.5">
                           <div className="flex justify-between items-center text-xs">
@@ -494,16 +969,13 @@ export default function AdminPage() {
                               {item.count} selection{item.count > 1 ? 's' : ''}
                             </span>
                           </div>
-                          
-                          {/* Visual Bar Track */}
-                          <div className="w-full h-5 bg-[#EBE5D9] rounded-full overflow-hidden p-0.5">
-                            <div 
-                              className="h-full bg-gradient-to-r from-[#0A1E3F] to-[#2563EB] rounded-full transition-all duration-700 relative group flex items-center justify-end pr-2"
+
+                          <div className="w-full h-4 bg-[#EBE5D9] rounded-full overflow-hidden p-0.5">
+                            <div
+                              className="h-full bg-gradient-to-r from-[#0A1E3F] to-[#2563EB] rounded-full transition-all duration-700 flex items-center justify-end pr-2"
                               style={{ width: `${Math.max(barWidth, 8)}%` }}
                             >
-                              <span className="text-[9px] font-bold text-white leading-none">
-                                {barWidth}%
-                              </span>
+                              <span className="text-[9px] font-bold text-white leading-none">{barWidth}%</span>
                             </div>
                           </div>
                         </div>
@@ -513,49 +985,36 @@ export default function AdminPage() {
                 )}
               </div>
 
-              {/* Chart 2: Donut / Pie Chart for Brand Distribution (5 cols) */}
+              {/* Chart 2: Car Brand Share (New Configurator + Preserved Historical Records) (5 cols) */}
               <div className="lg:col-span-5 bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-6 flex flex-col justify-between">
                 <div className="flex justify-between items-center pb-4 border-b border-[#E2DAC8]">
                   <div>
                     <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F] flex items-center gap-2">
                       <PieChartIcon className="w-5 h-5 text-[#0A1E3F]" />
-                      Car Brand Breakdown (Pie / Donut)
+                      Vehicle Brand Share (Live + Preserved)
                     </h3>
-                    <p className="text-xs text-gray-500">Share of questions answered by brand</p>
+                    <p className="text-xs text-gray-500">Breakdown by car manufacturer (Maruti Suzuki, Mahindra, Toyota, Universal)</p>
                   </div>
                 </div>
 
                 {(!analyticsStats?.brandDistribution || analyticsStats.brandDistribution.length === 0) ? (
-                  <div className="py-16 text-center text-gray-400 text-sm">
+                  <div className="py-12 text-center text-gray-400 text-sm">
                     <PieChartIcon className="w-10 h-10 mx-auto mb-2 opacity-40" />
                     No brand data recorded yet.
                   </div>
                 ) : (
-                  <div className="space-y-6 my-auto">
-                    {/* Visual Segmented Progress Wheel */}
-                    <div className="flex items-center justify-center relative py-2">
-                      <div className="w-36 h-36 rounded-full border-8 border-[#0A1E3F] flex flex-col items-center justify-center bg-[#F4F0E6] shadow-inner text-center p-2">
-                        <span className="text-2xl font-['Anton'] text-[#0A1E3F] leading-none">
-                          {analyticsStats.assistantAnswers}
-                        </span>
-                        <span className="text-[10px] font-bold text-gray-500 uppercase mt-0.5">
-                          Total Answers
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Brand Legend Breakdown */}
+                  <div className="space-y-4 my-auto">
                     <div className="space-y-2.5">
                       {analyticsStats.brandDistribution.map((b: any, idx: number) => {
                         const color = brandColors[idx % brandColors.length];
                         return (
-                          <div key={idx} className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#EBE5D9]/60">
+                          <div key={idx} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[#EBE5D9]/60">
                             <div className="flex items-center gap-2.5">
                               <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }}></span>
                               <span className="font-bold text-[#0A1E3F]">{b.brand}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-gray-500">{b.count} clicks</span>
+                              <span className="font-mono text-gray-500">{b.count} selections</span>
                               <span className="font-bold text-[#0A1E3F] bg-[#FAF7F0] px-2 py-0.5 rounded border border-[#D6CDB8]">
                                 {b.percentage}%
                               </span>
@@ -569,55 +1028,57 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Funnel & Real-Time Event Feed */}
+            {/* ROW 3: CONVERSION FUNNEL (5 COLS) & LIVE USER INTERACTION STREAM (7 COLS) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              
+
               {/* Conversion Funnel Breakdown (5 cols) */}
               <div className="lg:col-span-5 bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-5">
                 <div className="pb-3 border-b border-[#E2DAC8]">
                   <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F] flex items-center gap-2">
                     <Activity className="w-5 h-5 text-[#0A1E3F]" />
-                    E-Commerce Conversion Funnel
+                    Storefront Conversion Funnel
                   </h3>
-                  <p className="text-xs text-gray-500">Progression from initial visit to completed purchase</p>
+                  <p className="text-xs text-gray-500">Progression from visitor session to completed order</p>
                 </div>
 
                 <div className="space-y-3 pt-1">
-                  {/* Step 1 */}
                   <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider block">1. Site Visitors</span>
-                      <span className="text-base font-bold text-[#0A1E3F]">{analyticsStats?.totalVisitors || 0} sessions</span>
+                      <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider block">1. Unique Site Visitors</span>
+                      <span className="text-base font-bold text-[#0A1E3F]">
+                        {analyticsStats?.totalVisitors || 0} sessions ({analyticsStats?.totalPageViews || 0} page views)
+                      </span>
                     </div>
                     <span className="text-xs font-bold text-blue-900 bg-white px-2.5 py-1 rounded-full shadow-sm">100%</span>
                   </div>
 
-                  {/* Step 2 */}
                   <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider block">2. Used Car Assistant</span>
+                      <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider block">2. Engaged with Assistant</span>
                       <span className="text-base font-bold text-[#0A1E3F]">{analyticsStats?.assistantEngagements || 0} engaged</span>
                     </div>
                     <span className="text-xs font-bold text-purple-900 bg-white px-2.5 py-1 rounded-full shadow-sm">
-                      {analyticsStats?.totalVisitors ? Math.round(((analyticsStats.assistantEngagements || 0) / analyticsStats.totalVisitors) * 100) : 0}%
+                      {analyticsStats?.totalVisitors
+                        ? Math.round(((analyticsStats.assistantEngagements || 0) / analyticsStats.totalVisitors) * 100)
+                        : 0}%
                     </span>
                   </div>
 
-                  {/* Step 3 */}
                   <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">3. Added Product to Cart</span>
+                      <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">3. Added Combo / Charger to Cart</span>
                       <span className="text-base font-bold text-[#0A1E3F]">{analyticsStats?.totalAddToCart || 0} cart adds</span>
                     </div>
                     <span className="text-xs font-bold text-amber-900 bg-white px-2.5 py-1 rounded-full shadow-sm">
-                      {analyticsStats?.totalVisitors ? Math.round(((analyticsStats.totalAddToCart || 0) / analyticsStats.totalVisitors) * 100) : 0}%
+                      {analyticsStats?.totalVisitors
+                        ? Math.round(((analyticsStats.totalAddToCart || 0) / analyticsStats.totalVisitors) * 100)
+                        : 0}%
                     </span>
                   </div>
 
-                  {/* Step 4 */}
                   <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">4. Orders Placed</span>
+                      <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">4. Completed Orders</span>
                       <span className="text-base font-bold text-emerald-900">{analyticsStats?.totalOrdersCount || 0} purchases</span>
                     </div>
                     <span className="text-xs font-bold text-emerald-900 bg-white px-2.5 py-1 rounded-full shadow-sm">
@@ -627,74 +1088,62 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Real-Time Live Activity & Answers Log (7 cols) */}
-              <div className="lg:col-span-7 bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-4">
-                <div className="flex justify-between items-center pb-3 border-b border-[#E2DAC8]">
+              {/* Category Engagement Time (Time Spent) Breakdown (7 cols) */}
+              <div className="lg:col-span-7 bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2DAC8]">
                   <div>
                     <h3 className="text-lg font-bold font-['Anton'] uppercase tracking-wide text-[#0A1E3F] flex items-center gap-2">
                       <Clock className="w-5 h-5 text-[#0A1E3F]" />
-                      Live User Interaction Stream
+                      Engagement Time Spent by Category (3-in-1, 5-in-1 &amp; Storefront)
                     </h3>
-                    <p className="text-xs text-gray-500">Live answers and events recorded directly from users</p>
+                    <p className="text-xs text-gray-500">
+                      Tracks active visible time users spend comparing combos and configuring docks on each category page
+                    </p>
                   </div>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Live Feed
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
+                      Avg: {analyticsStats?.formattedAvgEngagementTime || '0s'} / visitor
+                    </span>
+                    <span className="text-xs font-bold text-[#0A1E3F] bg-[#EBE5D9] px-3 py-1 rounded-full">
+                      Total: {analyticsStats?.formattedTotalEngagementTime || '0s'}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-                  {(!analyticsStats?.recentEvents || analyticsStats.recentEvents.length === 0) ? (
-                    <div className="py-12 text-center text-gray-400 text-sm">
-                      No live events recorded yet. Try choosing a car brand in the assistant to watch the feed update in real-time!
-                    </div>
-                  ) : (
-                    analyticsStats.recentEvents.map((evt: any, i: number) => {
-                      const timeStr = new Date(evt.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                      
-                      return (
-                        <div key={i} className="bg-white border border-[#E2DAC8] rounded-xl p-3 shadow-xs flex items-start justify-between gap-3 text-xs">
-                          <div className="flex items-start gap-2.5">
-                            <div className="mt-0.5">
-                              {evt.eventType === 'assistant_answer' && <Car className="w-4 h-4 text-purple-600" />}
-                              {evt.eventType === 'assistant_open' && <Sparkles className="w-4 h-4 text-blue-600" />}
-                              {evt.eventType === 'add_to_cart' && <ShoppingBag className="w-4 h-4 text-amber-600" />}
-                              {evt.eventType === 'combo_upgrade_click' && <TrendingUp className="w-4 h-4 text-emerald-600" />}
-                              {evt.eventType === 'page_view' && <Activity className="w-4 h-4 text-gray-400" />}
-                            </div>
-                            
-                            <div>
-                              {evt.eventType === 'assistant_answer' && (
-                                <p className="font-semibold text-[#0A1E3F]">
-                                  Answered: <strong className="text-purple-700">{evt.answer}</strong> {evt.brand ? `(${evt.brand})` : ''}
-                                </p>
-                              )}
-                              {evt.eventType === 'assistant_open' && (
-                                <p className="font-medium text-gray-700">Opened Car Finder Chatbot Assistant</p>
-                              )}
-                              {evt.eventType === 'add_to_cart' && (
-                                <p className="font-semibold text-amber-800">
-                                  Added to Cart: <strong className="text-[#0A1E3F]">{evt.productName || 'Product'}</strong> (₹{evt.price}) {evt.source === 'assistant' ? '(via Assistant)' : ''}
-                                </p>
-                              )}
-                              {evt.eventType === 'combo_upgrade_click' && (
-                                <p className="font-semibold text-emerald-800">
-                                  Clicked Combo Upgrade to <strong className="text-[#0A1E3F]">{evt.productName}</strong>
-                                </p>
-                              )}
-                              {evt.eventType === 'page_view' && (
-                                <p className="text-gray-500">Visited page: <span className="font-mono text-[11px]">{evt.url || '/'}</span></p>
-                              )}
-                              <span className="text-[10px] text-gray-400 font-mono">Session: {evt.sessionId.substring(0, 14)}...</span>
-                            </div>
-                          </div>
+                <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                  {(analyticsStats?.categoryViewsDistribution || []).slice(0, 7).map((cat: any, idx: number) => {
+                    const maxTime = Math.max(
+                      ...(analyticsStats?.categoryViewsDistribution || []).map((c: any) => c.totalDurationSeconds || 0),
+                      1
+                    );
+                    const timeWidth = cat.totalDurationSeconds > 0 ? Math.round((cat.totalDurationSeconds / maxTime) * 100) : 0;
 
-                          <span className="text-[10px] text-gray-400 font-mono whitespace-nowrap bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100">
-                            {timeStr}
-                          </span>
+                    return (
+                      <div key={idx} className="bg-white border border-[#E2DAC8] rounded-2xl p-3.5 space-y-2 shadow-2xs">
+                        <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#0A1E3F] block truncate">{cat.category}</span>
+                            <span className="text-[10px] font-mono text-gray-400 block truncate">{cat.path}</span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-[11px] font-mono text-gray-600 bg-[#FAF7F0] px-2 py-0.5 rounded border border-[#E2DAC8]">
+                              Avg: <strong>{cat.formattedAvgTime || '0s'}</strong> / visitor
+                            </span>
+                            <span className="text-xs font-bold font-mono text-indigo-900 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-lg">
+                              {cat.formattedTotalTime || '0s'} total
+                            </span>
+                          </div>
                         </div>
-                      );
-                    })
-                  )}
+
+                        <div className="w-full h-3 bg-[#EBE5D9] rounded-full overflow-hidden p-0.5">
+                          <div
+                            className="h-full bg-gradient-to-r from-indigo-700 to-blue-500 rounded-full transition-all duration-700"
+                            style={{ width: `${cat.totalDurationSeconds > 0 ? Math.max(timeWidth, 6) : 0}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -704,11 +1153,10 @@ export default function AdminPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB: CUSTOMER PHONE LEADS */}
+        {/* TAB 2: CUSTOMER PHONE LEADS */}
         {/* ========================================================================= */}
         {activeTab === 'leads' && (
           <div className="space-y-6 animate-in fade-in duration-300">
-            {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-5 shadow-sm flex items-center justify-between">
                 <div>
@@ -748,20 +1196,19 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Search & Filter Header */}
             <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
               <div className="flex-1 max-w-md">
                 <input
                   type="text"
                   value={leadSearch}
-                  onChange={(e) => setLeadSearch(e.target.value)}
+                  onChange={e => setLeadSearch(e.target.value)}
                   placeholder="Search by phone, car model, brand..."
                   className="w-full bg-white border border-[#D6CDB8] rounded-xl px-4 py-2.5 text-xs font-semibold text-[#0A1E3F] placeholder:text-gray-400 focus:outline-none focus:border-[#0A1E3F]"
                 />
               </div>
 
               <div className="flex items-center gap-2">
-                {(['ALL', 'New', 'Contacted'] as const).map((st) => (
+                {(['ALL', 'New', 'Contacted'] as const).map(st => (
                   <button
                     key={st}
                     onClick={() => setLeadStatusFilter(st)}
@@ -777,7 +1224,6 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Leads Table */}
             <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl overflow-hidden shadow-sm">
               <div className="p-5 border-b border-[#E2DAC8] flex items-center justify-between">
                 <h3 className="font-['Anton'] uppercase text-lg text-[#0A1E3F] tracking-wide flex items-center gap-2">
@@ -785,16 +1231,19 @@ export default function AdminPage() {
                   Customer Numbers &amp; Call Enquiries
                 </h3>
                 <span className="text-xs font-bold text-gray-500">
-                  Showing {
+                  Showing{' '}
+                  {
                     leads.filter(l => {
-                      const matchesSearch = !leadSearch || 
+                      const matchesSearch =
+                        !leadSearch ||
                         (l.phone && l.phone.includes(leadSearch)) ||
                         (l.brand && l.brand.toLowerCase().includes(leadSearch.toLowerCase())) ||
                         (l.model && l.model.toLowerCase().includes(leadSearch.toLowerCase()));
                       const matchesFilter = leadStatusFilter === 'ALL' || (l.status || 'New') === leadStatusFilter;
                       return matchesSearch && matchesFilter;
                     }).length
-                  } of {leads.length} leads
+                  }{' '}
+                  of {leads.length} leads
                 </span>
               </div>
 
@@ -805,7 +1254,7 @@ export default function AdminPage() {
               ) : leads.length === 0 ? (
                 <div className="py-16 text-center text-xs text-gray-500 space-y-1">
                   <p className="font-bold text-sm text-[#0A1E3F]">No customer phone leads captured yet</p>
-                  <p>When users enter their mobile numbers in the Chatbot Assistant, they will appear here live.</p>
+                  <p>When users enter their mobile numbers, they will appear here live.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -823,14 +1272,15 @@ export default function AdminPage() {
                     <tbody className="divide-y divide-[#E2DAC8]">
                       {leads
                         .filter(l => {
-                          const matchesSearch = !leadSearch || 
+                          const matchesSearch =
+                            !leadSearch ||
                             (l.phone && l.phone.includes(leadSearch)) ||
                             (l.brand && l.brand.toLowerCase().includes(leadSearch.toLowerCase())) ||
                             (l.model && l.model.toLowerCase().includes(leadSearch.toLowerCase()));
                           const matchesFilter = leadStatusFilter === 'ALL' || (l.status || 'New') === leadStatusFilter;
                           return matchesSearch && matchesFilter;
                         })
-                        .map((lead) => {
+                        .map(lead => {
                           const isContacted = lead.status === 'Contacted';
                           return (
                             <tr key={lead.id} className="hover:bg-white/60 transition-colors">
@@ -842,7 +1292,7 @@ export default function AdminPage() {
                                   <button
                                     onClick={() => copyToClipboard(lead.phone, lead.id)}
                                     title="Copy Phone Number"
-                                    className="p-1 rounded-md text-gray-400 hover:text-[#0A1E3F] hover:bg-gray-100 transition-colors"
+                                    className="p-1 rounded-md text-gray-400 hover:text-[#0A1E3F] hover:bg-gray-100 transition-colors cursor-pointer"
                                   >
                                     {copiedLeadId === lead.id ? (
                                       <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -853,7 +1303,9 @@ export default function AdminPage() {
                                 </div>
                               </td>
                               <td className="p-3.5">
-                                <div className="font-bold text-[#0A1E3F]">{lead.brand} - {lead.model}</div>
+                                <div className="font-bold text-[#0A1E3F]">
+                                  {lead.brand} - {lead.model}
+                                </div>
                                 <div className="text-[10px] text-gray-500">{lead.productName || 'Custom Vehicle Dock'}</div>
                               </td>
                               <td className="p-3.5">
@@ -862,20 +1314,24 @@ export default function AdminPage() {
                                 </span>
                               </td>
                               <td className="p-3.5 text-gray-600 text-[11px]">
-                                {lead.createdAt ? new Date(lead.createdAt).toLocaleString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit'
-                                }) : 'Recently'}
+                                {lead.createdAt
+                                  ? new Date(lead.createdAt).toLocaleString('en-US', {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })
+                                  : 'Recently'}
                               </td>
                               <td className="p-3.5">
-                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                  isContacted 
-                                    ? 'bg-blue-50 text-blue-700 border border-blue-200' 
-                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
-                                }`}>
+                                <span
+                                  className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                    isContacted
+                                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                      : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                  }`}
+                                >
                                   {isContacted ? 'Contacted' : 'New Lead'}
                                 </span>
                               </td>
@@ -912,7 +1368,7 @@ export default function AdminPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 2: ORDERS MANAGEMENT */}
+        {/* TAB 3: ORDERS MANAGEMENT */}
         {/* ========================================================================= */}
         {activeTab === 'orders' && (
           <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm animate-in fade-in duration-300">
@@ -1010,9 +1466,7 @@ export default function AdminPage() {
                           </div>
                         ) : (
                           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pt-1">
-                            <p className="text-amber-800 text-[11px]">
-                              Shiprocket shipment creation pending or required retry.
-                            </p>
+                            <p className="text-amber-800 text-[11px]">Shiprocket shipment creation pending or required retry.</p>
                             <button
                               onClick={() => handleRetryShiprocket(order.id)}
                               disabled={retryingOrderId === order.id}
@@ -1030,7 +1484,9 @@ export default function AdminPage() {
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Purchased Items:</span>
                         {(order.items || []).map((it: any, i: number) => (
                           <div key={i} className="flex justify-between items-center py-1 border-b border-gray-50">
-                            <span className="font-medium text-[#0A1E3F]">{it.name || it.title} {it.variant ? `(${it.variant})` : ''} x {it.quantity || 1}</span>
+                            <span className="font-medium text-[#0A1E3F]">
+                              {it.name || it.title} {it.variant ? `(${it.variant})` : ''} x {it.quantity || 1}
+                            </span>
                             <span className="font-mono font-bold text-gray-700">₹{(it.price || 0) * (it.quantity || 1)}</span>
                           </div>
                         ))}
@@ -1040,7 +1496,8 @@ export default function AdminPage() {
                       {order.shippingDetails && (
                         <div className="text-[11px] text-gray-500 bg-gray-50 p-2.5 rounded-xl">
                           <strong className="text-gray-700 block mb-0.5">Shipping to:</strong>
-                          {order.shippingDetails.name}, {order.shippingDetails.addressLine}, {order.shippingDetails.city || ''} {order.shippingDetails.state} - {order.shippingDetails.pincode} • Phone: {order.shippingDetails.phone}
+                          {order.shippingDetails.name}, {order.shippingDetails.addressLine}, {order.shippingDetails.city || ''}{' '}
+                          {order.shippingDetails.state} - {order.shippingDetails.pincode} • Phone: {order.shippingDetails.phone}
                         </div>
                       )}
                     </div>
@@ -1052,22 +1509,25 @@ export default function AdminPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 3: INVENTORY CONTROL */}
+        {/* TAB 4: INVENTORY CONTROL */}
         {/* ========================================================================= */}
         {activeTab === 'inventory' && (
           <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm animate-in fade-in duration-300">
             <div className="flex justify-between items-center mb-6 pb-4 border-b border-[#E2DAC8]">
               <div>
-                <h2 className="text-2xl font-bold font-['Anton'] uppercase text-[#0A1E3F]">Product Stock Control</h2>
-                <p className="text-xs text-gray-500">Toggle In Stock / Sold Out badges in real-time across the entire store</p>
+                <h2 className="text-2xl font-bold font-['Anton'] uppercase text-[#0A1E3F]">Product &amp; Category Stock Control</h2>
+                <p className="text-xs text-gray-500">Toggle In Stock / Sold Out badges in real-time across all combos and car console docks</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {ALL_PRODUCTS.map((prod) => {
+              {ALL_PRODUCTS.map(prod => {
                 const soldOut = isSoldOut(prod.id);
                 return (
-                  <div key={prod.id} className="bg-white border border-[#E2DAC8] rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs">
+                  <div
+                    key={prod.id}
+                    className="bg-white border border-[#E2DAC8] rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs"
+                  >
                     <div>
                       <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider block">{prod.category}</span>
                       <h4 className="text-sm font-bold text-[#0A1E3F] leading-snug">{prod.name}</h4>
@@ -1075,7 +1535,7 @@ export default function AdminPage() {
 
                     <button
                       onClick={() => toggleSoldOut(prod.id)}
-                      className={`px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
                         soldOut
                           ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
                           : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
@@ -1090,40 +1550,132 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* ========================================================================= */}
+        {/* TAB 5: SUPABASE DB SETUP & MIGRATION COMMANDS                             */}
+        {/* ========================================================================= */}
+        {activeTab === 'database' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="bg-emerald-950 text-[#F4F0E6] border border-emerald-800 rounded-3xl p-6 shadow-sm space-y-3">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
+                  Zero-Data-Loss Configuration Active • qicdock.store Only
+                </span>
+              </div>
+              <h3 className="text-xl font-['Anton'] uppercase tracking-wide text-white">
+                How Adding New Categories Works Without Losing Old Data
+              </h3>
+              <ul className="text-xs text-emerald-100/90 space-y-1.5 list-disc pl-5 leading-relaxed">
+                <li>
+                  <strong>Automatic Future Category Detection:</strong> Any new category URL added to the website (e.g.,{' '}
+                  <code className="bg-emerald-900/80 px-1.5 py-0.5 rounded text-emerald-200">/category/new-combo-name</code> or{' '}
+                  <code className="bg-emerald-900/80 px-1.5 py-0.5 rounded text-emerald-200">/product/new-car-dock</code>) is automatically detected, formatted into a clean category title, and added to the Analytics &amp; Engagement Time charts without affecting any existing category rows.
+                </li>
+                <li>
+                  <strong>Schema-Resilient Supabase Storage:</strong> Every event stores its category and engagement time in both top-level columns and <code className="bg-emerald-900/80 px-1.5 py-0.5 rounded text-emerald-200">metadata</code> JSONB with automatic fallback—meaning even before you run any SQL update, <strong>0 events are ever dropped</strong>.
+                </li>
+                <li>
+                  <strong>Permanent Historical Preservation:</strong> Old records (legacy categories, assistant answers, car models, orders, and phone leads) remain permanently merged from Supabase across all future code deployments.
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2DAC8]">
+                <div>
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full mb-1">
+                    Recommended • 100% Non-Destructive (Preserves All Historical Data)
+                  </span>
+                  <h2 className="text-2xl font-bold font-['Anton'] uppercase text-[#0A1E3F]">
+                    Option 1: Upgrade Schema &amp; Preserve Old Records
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    Safe to run anytime you add new categories or features. Uses <code className="font-mono">IF NOT EXISTS</code> and <code className="font-mono">ON CONFLICT DO NOTHING</code> so existing analytics, orders, leads, and inventory are 100% preserved.
+                  </p>
+                </div>
+                <button
+                  onClick={() => copySql(SUPABASE_PRESERVE_SQL, 'preserve')}
+                  className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer shrink-0"
+                >
+                  {copiedSqlType === 'preserve' ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedSqlType === 'preserve' ? 'Copied SQL!' : 'Copy Safe Upgrade SQL'}</span>
+                </button>
+              </div>
+
+              <pre className="bg-[#0A1E3F] text-[#F4F0E6] p-4 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">
+                {SUPABASE_PRESERVE_SQL}
+              </pre>
+            </div>
+
+            <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2DAC8]">
+                <div>
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full mb-1">
+                    Optional Clean Analytics Reset (Use Only When Starting From Zero)
+                  </span>
+                  <h2 className="text-2xl font-bold font-['Anton'] uppercase text-[#0A1E3F]">
+                    Option 2: Drop Old Analytics Table &amp; Create Fresh One
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    Do NOT run this if you want to keep historical analytics. Use this ONLY if you intentionally want to wipe analytics_events and start at 0.
+                  </p>
+                </div>
+                <button
+                  onClick={() => copySql(SUPABASE_RESET_ANALYTICS_SQL, 'reset')}
+                  className="bg-amber-700 hover:bg-amber-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer shrink-0"
+                >
+                  {copiedSqlType === 'reset' ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedSqlType === 'reset' ? 'Copied SQL!' : 'Copy Clean Reset SQL'}</span>
+                </button>
+              </div>
+
+              <pre className="bg-[#0A1E3F] text-[#F4F0E6] p-4 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">
+                {SUPABASE_RESET_ANALYTICS_SQL}
+              </pre>
+            </div>
+          </div>
+        )}
+
         {/* Live Tracking Modal */}
         {trackingModal && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 max-w-lg w-full shadow-2xl relative animate-in zoom-in-95">
-              <button 
-                onClick={() => setTrackingModal(null)} 
+              <button
+                onClick={() => setTrackingModal(null)}
                 className="absolute top-4 right-4 text-gray-500 hover:text-black p-1 rounded-full bg-[#EBE5D9] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <h3 className="text-xl font-['Anton'] uppercase text-[#0A1E3F] mb-4">
-                Live Shipment Tracking
-              </h3>
+              <h3 className="text-xl font-['Anton'] uppercase text-[#0A1E3F] mb-4">Live Shipment Tracking</h3>
 
               {trackingModal.loading ? (
                 <div className="py-12 text-center text-sm font-bold flex items-center justify-center gap-2">
                   <RefreshCw className="w-4 h-4 animate-spin" /> Fetching live tracking from Shiprocket...
                 </div>
               ) : trackingModal.error ? (
-                <div className="bg-red-50 text-red-600 p-4 rounded-xl text-xs font-bold">
-                  {trackingModal.error}
-                </div>
+                <div className="bg-red-50 text-red-600 p-4 rounded-xl text-xs font-bold">{trackingModal.error}</div>
               ) : (
                 <div className="space-y-4 text-xs">
                   <div className="bg-white border border-[#E2DAC8] rounded-xl p-4 space-y-1.5">
                     <p className="font-bold text-[#0A1E3F]">
-                      AWB: <span className="font-mono">{trackingModal.data?.awbCode || trackingModal.order?.awbCode || trackingModal.order?.awb_code || 'Pending'}</span>
+                      AWB:{' '}
+                      <span className="font-mono">
+                        {trackingModal.data?.awbCode || trackingModal.order?.awbCode || trackingModal.order?.awb_code || 'Pending'}
+                      </span>
                     </p>
                     <p className="text-gray-600">
-                      Courier: <strong>{trackingModal.data?.courierName || trackingModal.order?.courierName || trackingModal.order?.courier_name || 'Shiprocket'}</strong>
+                      Courier:{' '}
+                      <strong>
+                        {trackingModal.data?.courierName ||
+                          trackingModal.order?.courierName ||
+                          trackingModal.order?.courier_name ||
+                          'Shiprocket'}
+                      </strong>
                     </p>
                     <p className="text-emerald-700 font-bold">
-                      Live Status: <span className="uppercase">{trackingModal.data?.status || trackingModal.order?.status || 'Processing'}</span>
+                      Live Status:{' '}
+                      <span className="uppercase">{trackingModal.data?.status || trackingModal.order?.status || 'Processing'}</span>
                     </p>
                     {trackingModal.data?.etd && (
                       <p className="text-gray-600">
@@ -1132,15 +1684,21 @@ export default function AdminPage() {
                     )}
                   </div>
 
-                  {(trackingModal.data?.activities?.length > 0 || trackingModal.data?.liveTracking?.shipment_track_activities?.length > 0) && (
+                  {(trackingModal.data?.activities?.length > 0 ||
+                    trackingModal.data?.liveTracking?.shipment_track_activities?.length > 0) && (
                     <div className="bg-white border border-[#E2DAC8] rounded-xl p-4 max-h-56 overflow-y-auto space-y-3">
                       <p className="font-bold uppercase text-[10px] text-gray-500 tracking-wider">Courier Scan History</p>
-                      {(trackingModal.data.activities || trackingModal.data.liveTracking.shipment_track_activities).map((act: any, idx: number) => (
-                        <div key={idx} className="border-l-2 border-emerald-500 pl-3 py-0.5">
-                          <p className="font-bold text-[#0A1E3F]">{act['sr-status-label'] || act.activity || act.status}</p>
-                          <p className="text-[11px] text-gray-500">{act.location ? `${act.location} • ` : ''}{act.date}</p>
-                        </div>
-                      ))}
+                      {(trackingModal.data.activities || trackingModal.data.liveTracking.shipment_track_activities).map(
+                        (act: any, idx: number) => (
+                          <div key={idx} className="border-l-2 border-emerald-500 pl-3 py-0.5">
+                            <p className="font-bold text-[#0A1E3F]">{act['sr-status-label'] || act.activity || act.status}</p>
+                            <p className="text-[11px] text-gray-500">
+                              {act.location ? `${act.location} • ` : ''}
+                              {act.date}
+                            </p>
+                          </div>
+                        )
+                      )}
                     </div>
                   )}
                 </div>

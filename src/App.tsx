@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import CarFinderChatbot from './components/CarFinderChatbot';
 import { AuthProvider } from './context/AuthContext';
 import { InventoryProvider } from './context/InventoryContext';
+import { trackPageView, trackHeartbeat } from './lib/analytics';
 
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const AllInOneCombo = lazy(() => import('./pages/AllInOneCombo'));
@@ -27,6 +28,7 @@ const FiveInOneCombo = lazy(() => import('./pages/FiveInOneCombo'));
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
+    trackPageView(pathname);
     if (hash) {
       const element = document.getElementById(hash.replace('#', ''));
       if (element) {
@@ -36,6 +38,50 @@ function ScrollToTop() {
     }
     window.scrollTo(0, 0);
   }, [pathname, hash]);
+
+  useEffect(() => {
+    let lastFlushTime = Date.now();
+    const currentPath = pathname;
+
+    const flushEngagement = (force = false) => {
+      if (!force && document.visibilityState !== 'visible') {
+        lastFlushTime = Date.now();
+        return;
+      }
+      const now = Date.now();
+      const elapsedSec = Math.round((now - lastFlushTime) / 1000);
+      if (elapsedSec >= 3 && elapsedSec <= 300) {
+        trackHeartbeat(currentPath, elapsedSec);
+        lastFlushTime = now;
+      }
+    };
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        flushEngagement(false);
+      } else {
+        lastFlushTime = Date.now();
+      }
+    }, 15000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushEngagement(true);
+      } else {
+        lastFlushTime = Date.now();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (document.visibilityState === 'visible') {
+        flushEngagement(true);
+      }
+    };
+  }, [pathname]);
+
   return null;
 }
 

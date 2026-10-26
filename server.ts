@@ -387,42 +387,194 @@ async function startServer() {
     }
   });
 
+  function formatSlugToTitle(slug: string): string {
+    return slug
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase())
+      .trim();
+  }
+
+  // Helper to map any URL or path to the website's category structure (preserving old & auto-detecting future categories)
+  function mapUrlToCategory(rawUrl?: string | null, explicitCategory?: string | null): { category: string; path: string } {
+    const cleanPath = (rawUrl || "/").split("?")[0];
+    const decoded = decodeURIComponent(cleanPath).toLowerCase();
+
+    if (decoded.includes("admin_qicdock") || decoded.includes("admin_quickdoc")) {
+      return { category: "Admin Portal", path: cleanPath };
+    }
+    // Canonical remapping for legacy & current core categories first
+    if (
+      decoded.includes("3-in-1") ||
+      decoded.includes("car-combo") ||
+      decoded.includes("three-charger") ||
+      decoded.includes("four-charger") ||
+      decoded.includes("car-wireless-car-charger-combo")
+    ) {
+      return { category: "3-in-1 Car Combo", path: "/category/3-in-1-car-combo-25W-wireless-charger" };
+    }
+    if (decoded.includes("5-in-1") || decoded.includes("all-in-one")) {
+      return {
+        category: "5-in-1 Car + Home & Office Combo",
+        path: "/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands"
+      };
+    }
+    if (decoded.includes("home-and-office") || decoded.includes("home-office")) {
+      return { category: "2-in-1 Home & Office Combo", path: "/category/home-and-office-combo-25W-wireless-charger" };
+    }
+    if (decoded.includes("vehicle-specific")) {
+      return { category: "Vehicle Specific (XUV 3XO / Custom Dock)", path: "/category/vehicle-specific" };
+    }
+    if (decoded.includes("stand-alone")) {
+      return { category: "Stand-Alone Mounts", path: "/category/stand-alone" };
+    }
+    if (decoded.includes("individual")) {
+      return { category: "Individual Chargers", path: "/category/individual" };
+    }
+    // Preserve any explicit historical or newly-added category label stored on the event
+    if (
+      explicitCategory &&
+      explicitCategory !== "Other Page" &&
+      explicitCategory !== "Four-Charger — Complete Car Combo" &&
+      explicitCategory !== "Three-Charger — Driver & Rear Combo"
+    ) {
+      return { category: explicitCategory, path: cleanPath };
+    }
+    // Automatically format any newly added /category/<new-slug> route in the future
+    if (decoded.startsWith("/category/")) {
+      const slug = cleanPath.replace(/^\/category\//i, "").split("/")[0];
+      return {
+        category: slug ? formatSlugToTitle(decodeURIComponent(slug)) : "Custom Category",
+        path: cleanPath
+      };
+    }
+    if (decoded.startsWith("/product/") || decoded.startsWith("/car-product/")) {
+      const slug = cleanPath.replace(/^\/(car-)?product\//i, "").split("/")[0];
+      return {
+        category: slug ? `Vehicle Product: ${formatSlugToTitle(decodeURIComponent(slug))}` : "Vehicle Product Detail",
+        path: cleanPath
+      };
+    }
+    if (decoded === "/" || decoded === "") {
+      return { category: "Home / Landing Page", path: "/" };
+    }
+    if (decoded === "/category" || decoded === "/categories") {
+      return { category: "All Categories Hub", path: "/category" };
+    }
+    if (decoded === "/cart") {
+      return { category: "Cart & Checkout", path: "/cart" };
+    }
+    if (decoded === "/orders") {
+      return { category: "Orders & Live Tracking", path: "/orders" };
+    }
+    if (decoded === "/support") {
+      return { category: "Customer Support", path: "/support" };
+    }
+    if (decoded === "/about") {
+      return { category: "About QicDock", path: "/about" };
+    }
+    if (decoded === "/login") {
+      return { category: "Customer Login", path: "/login" };
+    }
+    return { category: explicitCategory || "Other Page", path: cleanPath };
+  }
+
+  function formatDurationLabel(totalSecs: number): string {
+    const secs = Math.max(0, Math.round(totalSecs || 0));
+    if (secs === 0) return "0s";
+    if (secs < 60) return `${secs}s`;
+    const mins = Math.floor(secs / 60);
+    const remSecs = secs % 60;
+    if (mins < 60) {
+      return remSecs > 0 ? `${mins}m ${remSecs}s` : `${mins}m`;
+    }
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    return remMins > 0 ? `${hrs}h ${remMins}m` : `${hrs}h`;
+  }
+
   // --- Analytics Tracking API ---
   app.post("/api/analytics/track", async (req, res) => {
     try {
-      const event = {
+      const rawUrl = req.body.url || req.body.page || "/";
+      if (String(rawUrl).includes("admin_qicdock") || String(rawUrl).includes("admin_quickdoc")) {
+        return res.json({ success: true, ignored: true });
+      }
+
+      // Strictly record traffic only from qicdock.store (ignore Google AI Studio preview / run.app / localhost)
+      const clientHost = String(
+        req.body.metadata?.hostname ||
+        req.headers["x-forwarded-host"] ||
+        req.headers.origin ||
+        req.headers.host ||
+        ""
+      ).toLowerCase();
+
+      if (!clientHost.includes("qicdock.store")) {
+        return res.json({ success: true, ignored: true, reason: "non_production_domain" });
+      }
+
+      const { category, path: normalizedPath } = mapUrlToCategory(rawUrl, req.body.category || req.body.metadata?.category);
+      const durationSeconds = Number(req.body.durationSeconds || req.body.metadata?.durationSeconds || 0) || 0;
+
+      // Base event compatible with every version of the Supabase analytics_events table
+      const baseEvent = {
         id: "evt_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7),
         sessionId: req.body.sessionId || "sess_unknown",
         eventType: req.body.eventType || "unknown",
         timestamp: req.body.timestamp || new Date().toISOString(),
-        url: req.body.url || null,
+        url: normalizedPath,
         referrer: req.body.referrer || null,
         brand: req.body.brand || null,
         model: req.body.model || null,
         question: req.body.question || null,
         answer: req.body.answer || null,
         productId: req.body.productId || null,
-        productName: req.body.productName || null,
-        price: req.body.price || null,
-        amount: req.body.amount || null,
+        productName: req.body.productName || category || null,
+        price: req.body.price !== undefined ? req.body.price : null,
+        amount: req.body.amount !== undefined ? req.body.amount : null,
         source: req.body.source || "direct",
-        metadata: req.body.metadata || {}
+        metadata: {
+          ...(req.body.metadata || {}),
+          category,
+          durationSeconds
+        }
       };
 
-      analyticsEvents.push(event);
-      if (analyticsEvents.length > 5000) {
-        analyticsEvents = analyticsEvents.slice(-5000);
+      const fullEvent = {
+        ...baseEvent,
+        category,
+        duration_seconds: durationSeconds
+      };
+
+      analyticsEvents.push(fullEvent);
+      if (analyticsEvents.length > 10000) {
+        analyticsEvents = analyticsEvents.slice(-10000);
       }
       saveAnalyticsLocal();
 
-      // Non-blocking async write to Supabase table if configured
-      supabase.from("analytics_events").insert([event]).then(({ error }) => {
-        if (error && error.code !== "42P01") {
-          // Table may not exist yet, graceful fallback to local memory/file
+      // Persist events to Supabase with automatic schema fallback so data is NEVER lost
+      // even if new columns haven't been added via SQL yet
+      supabase.from("analytics_events").insert([fullEvent]).then(({ error }) => {
+        if (error) {
+          supabase.from("analytics_events").insert([baseEvent]).then(() => {}, () => {});
         }
       }, () => {});
 
       res.json({ success: true });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // --- Analytics Reset API (Clear all test/old analytics data to 0) ---
+  app.post("/api/analytics/reset", async (req, res) => {
+    try {
+      analyticsEvents = [];
+      saveAnalyticsLocal();
+      try {
+        await supabase.from("analytics_events").delete().neq("id", "__none__");
+      } catch {}
+      res.json({ success: true, message: "All analytics data reset to 0." });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
@@ -433,15 +585,110 @@ async function startServer() {
     try {
       const range = (req.query.range as string) || "all";
       const now = Date.now();
-      
-      let filteredEvents = [...analyticsEvents];
+
+      // Merge historical Supabase events with in-memory/local file events so old data is never lost
+      try {
+        const { data: dbEvents, error: dbErr } = await supabase
+          .from("analytics_events")
+          .select("*")
+          .order("timestamp", { ascending: false })
+          .limit(10000);
+
+        if (!dbErr && dbEvents && dbEvents.length > 0) {
+          const existingIds = new Set(analyticsEvents.map((e: any) => e.id));
+          let addedAny = false;
+          for (const row of dbEvents) {
+            const rowMeta = row.metadata || {};
+            const rowDuration = Number(row.duration_seconds ?? row.durationSeconds ?? rowMeta.durationSeconds ?? 0) || 0;
+            const normalizedRow = {
+              id: row.id,
+              sessionId: row.sessionId || row.session_id || "sess_legacy",
+              eventType: row.eventType || row.event_type || "page_view",
+              timestamp: row.timestamp || row.created_at || new Date().toISOString(),
+              url: row.url || "/",
+              category: row.category || rowMeta.category || undefined,
+              durationSeconds: rowDuration,
+              referrer: row.referrer || null,
+              brand: row.brand || null,
+              model: row.model || null,
+              question: row.question || null,
+              answer: row.answer || null,
+              productId: row.productId || row.product_id || null,
+              productName: row.productName || row.product_name || null,
+              price: row.price ?? null,
+              amount: row.amount ?? null,
+              source: row.source || "direct",
+              metadata: {
+                ...rowMeta,
+                durationSeconds: rowDuration,
+                category: row.category || rowMeta.category || undefined
+              }
+            };
+            if (!existingIds.has(normalizedRow.id)) {
+              analyticsEvents.push(normalizedRow);
+              existingIds.add(normalizedRow.id);
+              addedAny = true;
+            }
+          }
+          if (addedAny) {
+            analyticsEvents.sort((a: any, b: any) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+            if (analyticsEvents.length > 10000) {
+              analyticsEvents = analyticsEvents.slice(-10000);
+            }
+            saveAnalyticsLocal();
+          }
+        }
+      } catch {}
+
+      // Exclude admin portal visits
+      const customerEvents = analyticsEvents.filter((e: any) => {
+        const u = String(e.url || "");
+        return !u.includes("admin_qicdock") && !u.includes("admin_quickdoc");
+      });
+
+      // 1. Live Active Users (active within last 5 minutes across the entire site)
+      const fiveMinsAgo = now - 5 * 60 * 1000;
+      const activeSessionsMap = new Map<string, { category: string; path: string; lastSeen: string }>();
+
+      customerEvents.forEach((e: any) => {
+        const ts = new Date(e.timestamp).getTime();
+        if (ts >= fiveMinsAgo) {
+          const { category, path } = mapUrlToCategory(e.url, e.metadata?.category || e.category);
+          activeSessionsMap.set(e.sessionId, {
+            category,
+            path,
+            lastSeen: e.timestamp
+          });
+        }
+      });
+
+      const activeUsersNow = activeSessionsMap.size;
+      const activeByCategoryCounts: Record<string, { category: string; path: string; activeUsers: number; lastSeen: string }> = {};
+      activeSessionsMap.forEach((info) => {
+        if (!activeByCategoryCounts[info.category]) {
+          activeByCategoryCounts[info.category] = {
+            category: info.category,
+            path: info.path,
+            activeUsers: 0,
+            lastSeen: info.lastSeen
+          };
+        }
+        activeByCategoryCounts[info.category].activeUsers += 1;
+        if (new Date(info.lastSeen) > new Date(activeByCategoryCounts[info.category].lastSeen)) {
+          activeByCategoryCounts[info.category].lastSeen = info.lastSeen;
+        }
+      });
+      const activeUsersByCategory = Object.values(activeByCategoryCounts).sort((a, b) => b.activeUsers - a.activeUsers);
+
+      // 2. Filter events by requested date window (today, 7days, all)
+      let filteredEvents = [...customerEvents];
       if (range === "today") {
         const startOfDay = new Date();
         startOfDay.setHours(0, 0, 0, 0);
-        filteredEvents = filteredEvents.filter(e => new Date(e.timestamp).getTime() >= startOfDay.getTime());
+        filteredEvents = filteredEvents.filter((e: any) => new Date(e.timestamp).getTime() >= startOfDay.getTime());
       } else if (range === "7days") {
         const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
-        filteredEvents = filteredEvents.filter(e => new Date(e.timestamp).getTime() >= sevenDaysAgo);
+        filteredEvents = filteredEvents.filter((e: any) => new Date(e.timestamp).getTime() >= sevenDaysAgo);
       }
 
       // Fetch latest orders count & revenue
@@ -455,26 +702,157 @@ async function startServer() {
         }
       } catch {}
 
-      // Unique visitors (sessions)
-      const sessionSet = new Set(filteredEvents.map(e => e.sessionId));
-      const totalVisitors = Math.max(sessionSet.size, filteredEvents.length > 0 ? 1 : 0);
+      // Unique visitors (strictly actual distinct sessions, 0 when empty)
+      const sessionSet = new Set(filteredEvents.map((e: any) => e.sessionId).filter(Boolean));
+      const totalVisitors = sessionSet.size;
 
-      // Assistant engagement
+      // 3. Category Page Views & Engagement Time Breakdown (New Website Categories)
+      const ALL_KNOWN_CATEGORIES: Array<{ category: string; path: string }> = [
+        { category: "3-in-1 Car Combo", path: "/category/3-in-1-car-combo-25W-wireless-charger" },
+        { category: "5-in-1 Car + Home & Office Combo", path: "/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands" },
+        { category: "2-in-1 Home & Office Combo", path: "/category/home-and-office-combo-25W-wireless-charger" },
+        { category: "Vehicle Specific (XUV 3XO / Custom Dock)", path: "/category/vehicle-specific" },
+        { category: "All Categories Hub", path: "/category" },
+        { category: "Home / Landing Page", path: "/" },
+        { category: "Cart & Checkout", path: "/cart" },
+        { category: "Stand-Alone Mounts", path: "/category/stand-alone" },
+        { category: "Individual Chargers", path: "/category/individual" },
+        { category: "Orders & Live Tracking", path: "/orders" }
+      ];
+
+      const categoryStatsMap: Record<
+        string,
+        { category: string; path: string; views: number; sessions: Set<string>; cartAdds: number; durationSeconds: number }
+      > = {};
+      ALL_KNOWN_CATEGORIES.forEach(c => {
+        categoryStatsMap[c.category] = {
+          category: c.category,
+          path: c.path,
+          views: 0,
+          sessions: new Set(),
+          cartAdds: 0,
+          durationSeconds: 0
+        };
+      });
+
+      let totalPageViews = 0;
+      let totalEngagementSeconds = 0;
+
+      filteredEvents.forEach((e: any) => {
+        const { category, path } = mapUrlToCategory(e.url, e.metadata?.category || e.category);
+        if (!categoryStatsMap[category]) {
+          categoryStatsMap[category] = { category, path, views: 0, sessions: new Set(), cartAdds: 0, durationSeconds: 0 };
+        }
+        categoryStatsMap[category].sessions.add(e.sessionId);
+
+        if (e.eventType === "page_view") {
+          totalPageViews++;
+          categoryStatsMap[category].views++;
+        }
+        if (e.eventType === "add_to_cart") {
+          categoryStatsMap[category].cartAdds++;
+        }
+
+        // Accumulate active engagement time from heartbeat & interaction events
+        const evtDuration = Number(e.durationSeconds ?? e.duration_seconds ?? e.metadata?.durationSeconds ?? 0) || 0;
+        if (evtDuration > 0) {
+          totalEngagementSeconds += evtDuration;
+          categoryStatsMap[category].durationSeconds += evtDuration;
+        } else if (e.eventType === "heartbeat") {
+          // Fallback for any older heartbeat without explicit durationSeconds
+          totalEngagementSeconds += 15;
+          categoryStatsMap[category].durationSeconds += 15;
+        }
+      });
+
+      const avgEngagementSecondsPerVisitor = totalVisitors > 0 ? Math.round(totalEngagementSeconds / totalVisitors) : 0;
+      const formattedTotalEngagementTime = formatDurationLabel(totalEngagementSeconds);
+      const formattedAvgEngagementTime = formatDurationLabel(avgEngagementSecondsPerVisitor);
+
+      const categoryViewsDistribution = Object.values(categoryStatsMap)
+        .map(item => {
+          const visitorCount = item.sessions.size;
+          const avgCategorySeconds = visitorCount > 0 ? Math.round(item.durationSeconds / visitorCount) : 0;
+          return {
+            category: item.category,
+            path: item.path,
+            views: item.views,
+            uniqueVisitors: visitorCount,
+            cartAdds: item.cartAdds,
+            activeNow: activeByCategoryCounts[item.category]?.activeUsers || 0,
+            percentage: totalPageViews > 0 ? Math.round((item.views / totalPageViews) * 100) : 0,
+            totalDurationSeconds: item.durationSeconds,
+            avgDurationSeconds: avgCategorySeconds,
+            formattedTotalTime: formatDurationLabel(item.durationSeconds),
+            formattedAvgTime: formatDurationLabel(avgCategorySeconds),
+            timeSharePercentage: totalEngagementSeconds > 0 ? Math.round((item.durationSeconds / totalEngagementSeconds) * 100) : 0
+          };
+        })
+        .sort((a, b) => b.views - a.views || b.totalDurationSeconds - a.totalDurationSeconds || b.uniqueVisitors - a.uniqueVisitors);
+
+      // 4. Assistant engagement & New Assistant Space Choices + Preserved Legacy Car Models
       const assistantSessions = new Set(
         filteredEvents
-          .filter(e => e.eventType === "assistant_open" || e.eventType === "assistant_answer")
-          .map(e => e.sessionId)
+          .filter((e: any) => e.eventType === "assistant_open" || e.eventType === "assistant_answer")
+          .map((e: any) => e.sessionId)
       );
       const assistantEngagements = assistantSessions.size;
 
-      // Question / Answer breakdown
+      const spaceCounts: Record<string, { label: string; comboName: string; count: number }> = {
+        "Home and Office space": {
+          label: "Home and Office space",
+          comboName: "2-in-1 Home & Office Combo",
+          count: 0
+        },
+        "Car Space": {
+          label: "Car Space",
+          comboName: "3-in-1 Car Combo",
+          count: 0
+        },
+        "Both": {
+          label: "Both (Car + Home & Office)",
+          comboName: "5-in-1 Car Combo",
+          count: 0
+        }
+      };
+
       const brandCounts: Record<string, number> = {};
       const modelCounts: Record<string, number> = {};
       let totalAnswers = 0;
+      let totalSpaceAnswers = 0;
 
-      filteredEvents.forEach(e => {
+      filteredEvents.forEach((e: any) => {
         if (e.eventType === "assistant_answer") {
           totalAnswers++;
+          const ans = (e.answer || "").trim();
+          if (ans === "Home and Office space" || ans.toLowerCase().includes("home")) {
+            spaceCounts["Home and Office space"].count++;
+            totalSpaceAnswers++;
+          } else if (ans === "Car Space" || ans.toLowerCase() === "car space") {
+            spaceCounts["Car Space"].count++;
+            totalSpaceAnswers++;
+          } else if (ans === "Both" || ans.toLowerCase().includes("both")) {
+            spaceCounts["Both"].count++;
+            totalSpaceAnswers++;
+          } else {
+            // Legacy Car Brand / Model answer from previous chatbot version (preserved!)
+            if (e.brand) {
+              brandCounts[e.brand] = (brandCounts[e.brand] || 0) + 1;
+            }
+            if (e.model) {
+              modelCounts[e.model] = (modelCounts[e.model] || 0) + 1;
+            } else if (ans) {
+              modelCounts[ans] = (modelCounts[ans] || 0) + 1;
+            }
+          }
+        } else if (e.eventType === "car_dock_select") {
+          if (e.brand) {
+            brandCounts[e.brand] = (brandCounts[e.brand] || 0) + 1;
+          }
+          if (e.model) {
+            modelCounts[e.model] = (modelCounts[e.model] || 0) + 1;
+          }
+        } else if (e.eventType === "add_to_cart") {
           if (e.brand) {
             brandCounts[e.brand] = (brandCounts[e.brand] || 0) + 1;
           }
@@ -484,42 +862,73 @@ async function startServer() {
         }
       });
 
-      // Format brand breakdown for charts
-      const brandDistribution = Object.entries(brandCounts).map(([brand, count]) => ({
-        brand,
-        count,
-        percentage: totalAnswers > 0 ? Math.round((count / totalAnswers) * 100) : 0
-      })).sort((a, b) => b.count - a.count);
+      const assistantSpaceDistribution = Object.values(spaceCounts)
+        .map(s => ({
+          ...s,
+          percentage: totalSpaceAnswers > 0 ? Math.round((s.count / totalSpaceAnswers) * 100) : 0
+        }))
+        .sort((a, b) => b.count - a.count);
 
-      // Format model breakdown for charts
-      const modelDistribution = Object.entries(modelCounts).map(([model, count]) => ({
-        model,
-        count
-      })).sort((a, b) => b.count - a.count);
+      const totalBrandSelections = Object.values(brandCounts).reduce((a, b) => a + b, 0);
+      const brandDistribution = Object.entries(brandCounts)
+        .map(([brand, count]) => ({
+          brand,
+          count,
+          percentage: totalBrandSelections > 0 ? Math.round((count / totalBrandSelections) * 100) : 0
+        }))
+        .sort((a, b) => b.count - a.count);
 
-      // Add to cart & upgrades
-      const addToCartEvents = filteredEvents.filter(e => e.eventType === "add_to_cart");
+      const modelDistribution = Object.entries(modelCounts)
+        .map(([model, count]) => ({
+          model,
+          count
+        }))
+        .sort((a, b) => b.count - a.count);
+
+      // 5. Add to cart & Top Products & Combo Upgrades
+      const addToCartEvents = filteredEvents.filter((e: any) => e.eventType === "add_to_cart");
       const totalAddToCart = addToCartEvents.length;
-      const addedFromAssistant = addToCartEvents.filter(e => e.source === "assistant" || e.source === "chatbot").length;
-      const comboUpgrades = filteredEvents.filter(e => e.eventType === "combo_upgrade_click").length;
+      const addedFromAssistant = addToCartEvents.filter(
+        (e: any) => e.source === "assistant" || e.source === "chatbot" || e.source === "assistant_deal"
+      ).length;
+
+      const productCartMap: Record<string, { productName: string; count: number; totalValue: number }> = {};
+      addToCartEvents.forEach((e: any) => {
+        const name = e.productName || "QicDock Wireless Charger";
+        if (!productCartMap[name]) {
+          productCartMap[name] = { productName: name, count: 0, totalValue: 0 };
+        }
+        productCartMap[name].count += 1;
+        productCartMap[name].totalValue += Number(e.price) || 0;
+      });
+      const topCartProducts = Object.values(productCartMap).sort((a, b) => b.count - a.count);
+
+      const upgradeEvents = filteredEvents.filter((e: any) => e.eventType === "combo_upgrade_click");
+      const comboUpgrades = upgradeEvents.length;
 
       // Conversion rate
       const conversionRate = totalVisitors > 0 ? Number(((totalOrdersCount / totalVisitors) * 100).toFixed(1)) : 0;
       const assistantToCartRate = assistantEngagements > 0 ? Number(((addedFromAssistant / assistantEngagements) * 100).toFixed(1)) : 0;
 
-      // Daily Trends (last 7 days)
-      const dailyTrends: Record<string, { date: string; label: string; visitors: Set<string>; assistant: Set<string>; carts: number; orders: number }> = {};
+      // 6. Daily Trends (last 7 days)
+      const dailyTrends: Record<
+        string,
+        { date: string; label: string; visitors: Set<string>; pageViews: number; assistant: Set<string>; carts: number; orders: number }
+      > = {};
       for (let i = 6; i >= 0; i--) {
         const d = new Date(now - i * 24 * 60 * 60 * 1000);
         const dateKey = d.toISOString().split("T")[0];
         const label = d.toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric" });
-        dailyTrends[dateKey] = { date: dateKey, label, visitors: new Set(), assistant: new Set(), carts: 0, orders: 0 };
+        dailyTrends[dateKey] = { date: dateKey, label, visitors: new Set(), pageViews: 0, assistant: new Set(), carts: 0, orders: 0 };
       }
 
-      analyticsEvents.forEach(e => {
-        const dateKey = e.timestamp.split("T")[0];
+      customerEvents.forEach((e: any) => {
+        const dateKey = String(e.timestamp || "").split("T")[0];
         if (dailyTrends[dateKey]) {
           dailyTrends[dateKey].visitors.add(e.sessionId);
+          if (e.eventType === "page_view") {
+            dailyTrends[dateKey].pageViews++;
+          }
           if (e.eventType === "assistant_open" || e.eventType === "assistant_answer") {
             dailyTrends[dateKey].assistant.add(e.sessionId);
           }
@@ -533,30 +942,23 @@ async function startServer() {
         date: t.date,
         label: t.label,
         visitors: t.visitors.size,
+        pageViews: t.pageViews,
         assistant: t.assistant.size,
         carts: t.carts,
         orders: 0
       }));
 
-      // Recent Event Stream
-      const recentEvents = [...filteredEvents].reverse().slice(0, 35).map(e => ({
-        id: e.id,
-        sessionId: e.sessionId,
-        eventType: e.eventType,
-        timestamp: e.timestamp,
-        brand: e.brand,
-        model: e.model,
-        question: e.question,
-        answer: e.answer,
-        productName: e.productName,
-        price: e.price,
-        source: e.source
-      }));
-
       res.json({
         success: true,
         stats: {
+          activeUsersNow,
+          activeUsersByCategory,
           totalVisitors,
+          totalPageViews,
+          totalEngagementSeconds,
+          avgEngagementSecondsPerVisitor,
+          formattedTotalEngagementTime,
+          formattedAvgEngagementTime,
           assistantEngagements,
           assistantAnswers: totalAnswers,
           totalAddToCart,
@@ -566,10 +968,12 @@ async function startServer() {
           totalRevenue,
           conversionRate,
           assistantToCartRate,
+          categoryViewsDistribution,
+          assistantSpaceDistribution,
           brandDistribution,
           modelDistribution,
-          dailyTrends: trendsArray,
-          recentEvents
+          topCartProducts,
+          dailyTrends: trendsArray
         }
       });
     } catch (err: any) {
@@ -1252,26 +1656,24 @@ async function startServer() {
     process.env.NODE_ENV === "production" ||
     Boolean(process.argv[1] && (process.argv[1].endsWith("server.cjs") || process.argv[1].endsWith("server.js")));
 
-  if (!isProduction) {
+  if (isProduction) {
+    const distPath = path.resolve(process.cwd(), "dist");
+    app.use(express.static(distPath));
+    app.get("*", (_req, res) => {
+      res.sendFile(path.join(distPath, "index.html"));
+    });
+  } else {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
-  } else {
-    const candidateDist = path.join(process.cwd(), "dist");
-    const distPath = fs.existsSync(path.join(candidateDist, "index.html"))
-      ? candidateDist
-      : __dirname;
-    app.use(express.static(distPath));
-    app.get("*", (_req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
-    });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://0.0.0.0:${PORT}`);
+  const serverPort = Number(process.env.PORT) || PORT;
+  app.listen(serverPort, "0.0.0.0", () => {
+    console.log(`Server running on http://0.0.0.0:${serverPort}`);
   });
 }
 

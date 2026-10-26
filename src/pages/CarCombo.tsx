@@ -29,6 +29,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
+import { trackCarDockSelect } from '../lib/analytics';
 import CompareModal from '../components/CompareModal';
 import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
@@ -708,7 +709,10 @@ export default function CarCombo() {
                       <button
                         type="button"
                         key={car.id} 
-                        onClick={() => setSelectedCarId(car.id)}
+                        onClick={() => {
+                          setSelectedCarId(car.id);
+                          trackCarDockSelect(car.name, car.brand);
+                        }}
                         className={`cursor-pointer shrink-0 snap-start w-[116px] min-w-[116px] flex flex-col rounded-[6px] select-none text-left transition-all group/card ${
                           isSelected 
                             ? 'shadow-sm' 
