@@ -345,6 +345,27 @@ export default function CartPage() {
         carBrand: prev.carBrand || detectedBrand,
         carModel: prev.carModel || detectedModel
       }));
+
+      try {
+        const w = window as any;
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({ ecommerce: null });
+        w.dataLayer.push({
+          event: 'begin_checkout',
+          ecommerce: {
+            currency: 'INR',
+            value: total,
+            items: cartItems.map(item => ({
+              item_id: String(item.id || ''),
+              item_name: String(item.name || ''),
+              item_variant: String(item.variant || ''),
+              price: Number(item.price) || 0,
+              quantity: Number(item.quantity) || 1
+            }))
+          }
+        });
+      } catch (e) {}
+
       setCheckoutStep('ADDRESS');
       return;
     }
@@ -359,6 +380,27 @@ export default function CartPage() {
       alert("Please enter your Car Model Year (Compulsory field for 100% Fit Guarantee)");
       return;
     }
+
+    try {
+      const w = window as any;
+      w.dataLayer = w.dataLayer || [];
+      w.dataLayer.push({ ecommerce: null });
+      w.dataLayer.push({
+        event: 'add_shipping_info',
+        ecommerce: {
+          currency: 'INR',
+          value: total,
+          payment_type: paymentGateway,
+          items: cartItems.map(item => ({
+            item_id: String(item.id || ''),
+            item_name: String(item.name || ''),
+            item_variant: String(item.variant || ''),
+            price: Number(item.price) || 0,
+            quantity: Number(item.quantity) || 1
+          }))
+        }
+      });
+    } catch (e) {}
 
     setIsProcessing(true);
 

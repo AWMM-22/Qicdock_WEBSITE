@@ -18,7 +18,36 @@ export default function ThankYouPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+
+    if (latestOrder?.id) {
+      try {
+        const storageKey = `qicdock_dl_purchased_${latestOrder.id}`;
+        if (!sessionStorage.getItem(storageKey)) {
+          const w = window as any;
+          w.dataLayer = w.dataLayer || [];
+          w.dataLayer.push({ ecommerce: null });
+          w.dataLayer.push({
+            event: 'purchase',
+            ecommerce: {
+              transaction_id: String(latestOrder.id),
+              value: Number(latestOrder.total) || 0,
+              currency: 'INR',
+              items: Array.isArray(latestOrder.items)
+                ? latestOrder.items.map((item: any) => ({
+                    item_id: String(item.id || ''),
+                    item_name: String(item.name || ''),
+                    item_variant: String(item.variant || ''),
+                    price: Number(item.price) || 0,
+                    quantity: Number(item.quantity) || 1,
+                  }))
+                : [],
+            },
+          });
+          sessionStorage.setItem(storageKey, '1');
+        }
+      } catch (e) {}
+    }
+  }, [latestOrder]);
 
   return (
     <div className="min-h-[75vh] bg-[#EBE5D9] text-[#0A1E3F] py-8 sm:py-14 px-3 sm:px-4 md:px-5 font-['Ubuntu'] flex items-center justify-center">
