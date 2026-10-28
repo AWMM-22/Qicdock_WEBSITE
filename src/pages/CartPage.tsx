@@ -283,11 +283,10 @@ export default function CartPage() {
     existingOrders.unshift(orderRecord);
     localStorage.setItem("quickdoc_orders", JSON.stringify(existingOrders));
 
-    setCheckoutStep('SUCCESS');
     setCartItems([]);
     saveCartItems([]);
     setIsProcessing(false);
-    window.scrollTo(0, 0);
+    navigate('/thank-you', { state: { order: orderRecord } });
   };
 
   const handleCheckout = async () => {
@@ -814,6 +813,7 @@ export default function CartPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {/* Razorpay Option */}
                         <div 
+                          id="gateway-card-razorpay"
                           onClick={() => setPaymentGateway('razorpay')}
                           className={`cursor-pointer border-2 rounded-xl p-2 flex flex-col justify-between transition-all ${
                             paymentGateway === 'razorpay' 
@@ -844,6 +844,7 @@ export default function CartPage() {
 
                         {/* Cashfree Option */}
                         <div 
+                          id="gateway-card-cashfree"
                           onClick={() => setPaymentGateway('cashfree')}
                           className={`cursor-pointer border-2 rounded-xl p-2 flex flex-col justify-between transition-all ${
                             paymentGateway === 'cashfree' 
@@ -913,6 +914,7 @@ export default function CartPage() {
                 </div>
 
                 <button 
+                  id="checkout-action-btn"
                   onClick={handleCheckout}
                   disabled={isProcessing}
                   className="w-full bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-70 disabled:cursor-not-allowed text-[#F4F0E6] py-2 sm:py-2.5 rounded-lg font-bold uppercase tracking-widest text-xs transition-colors flex justify-center items-center gap-1.5 mb-1.5 cursor-pointer shadow-sm"

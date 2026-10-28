@@ -398,7 +398,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <main className="relative flex flex-col items-center overflow-hidden pt-1 pb-5 sm:pt-2 sm:pb-6 md:pt-3 md:pb-7">
+      <main className="relative flex flex-col items-center overflow-hidden pt-1 pb-5 sm:pt-2 sm:pb-6 md:pt-4 md:pb-8">
         
         {/* Abstract Background Curves */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-[0.04]">
@@ -415,17 +415,17 @@ export default function HomePage() {
           </svg>
         </div>
 
-        {/* Foreground Content - Centered Layout with tight spacing */}
+        {/* Foreground Content - Centered Layout optimized for both Mobile and Desktop */}
         <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 flex flex-col items-center justify-center text-center">
 
           {/* Hero Section Main Image Carousel */}
-          <div className="w-full max-w-[760px] mx-auto relative z-30 mt-0 mb-2 sm:mb-3 transition-all duration-300">
+          <div className="w-full max-w-[460px] sm:max-w-[490px] md:max-w-[510px] lg:max-w-[530px] mx-auto relative z-30 mt-0 mb-2 sm:mb-2.5 transition-all duration-300">
             <div
               onTouchStart={(e) => handleHeroPointerDown(e.touches[0].clientX)}
               onTouchEnd={(e) => handleHeroPointerUp(e.changedTouches[0].clientX)}
               onMouseDown={(e) => handleHeroPointerDown(e.clientX)}
               onMouseUp={(e) => handleHeroPointerUp(e.clientX)}
-              className="relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[2.1/2.6] sm:aspect-[2.1/2] select-none"
+              className="relative group overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-[#D6CDB8] hover:border-[#0A1E3F] bg-[#FAF7F0] shadow-[0_8px_25px_rgba(10,30,63,0.08)] hover:shadow-[0_14px_35px_rgba(10,30,63,0.18)] transition-all duration-300 aspect-[827/1023] select-none"
             >
               <div
                 className="flex w-full h-full transition-transform duration-300 ease-out"
@@ -448,13 +448,13 @@ export default function HomePage() {
                       fetchPriority={idx === 0 ? 'high' : 'low'}
                       decoding={idx === 0 ? 'sync' : 'async'}
                       draggable={false}
-                      className="w-full h-full object-contain select-none pointer-events-none"
+                      className="w-full h-full object-cover select-none pointer-events-none"
                     />
                   </div>
                 ))}
               </div>
 
-              {/* Left / Right Carousel Controls */}
+              {/* Mobile Carousel Controls (Inside frame on small screens) */}
               <button
                 type="button"
                 aria-label="Previous slide"
@@ -462,7 +462,7 @@ export default function HomePage() {
                   e.stopPropagation();
                   goToSlideIndex(currentSlideIndex - 1);
                 }}
-                className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FAF7F0]/85 hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#FAF7F0] border border-[#0A1E3F]/20 flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                className="md:hidden absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FAF7F0]/85 hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#FAF7F0] border border-[#0A1E3F]/20 flex items-center justify-center shadow-md transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -473,11 +473,35 @@ export default function HomePage() {
                   e.stopPropagation();
                   goToSlideIndex(currentSlideIndex + 1);
                 }}
-                className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FAF7F0]/85 hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#FAF7F0] border border-[#0A1E3F]/20 flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                className="md:hidden absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FAF7F0]/85 hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#FAF7F0] border border-[#0A1E3F]/20 flex items-center justify-center shadow-md transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </div>
+
+            {/* Desktop Carousel Controls (Outside frame so Hero Section 1 graphics are 100% unobstructed) */}
+            <button
+              type="button"
+              aria-label="Previous slide"
+              onClick={(e) => {
+                e.stopPropagation();
+                goToSlideIndex(currentSlideIndex - 1);
+              }}
+              className="hidden md:flex absolute -left-13 lg:-left-15 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-[#FAF7F0] hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#FAF7F0] border-2 border-[#0A1E3F]/25 hover:border-[#0A1E3F] items-center justify-center shadow-md transition-all duration-200 cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={(e) => {
+                e.stopPropagation();
+                goToSlideIndex(currentSlideIndex + 1);
+              }}
+              className="hidden md:flex absolute -right-13 lg:-right-15 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-[#FAF7F0] hover:bg-[#0A1E3F] text-[#0A1E3F] hover:text-[#FAF7F0] border-2 border-[#0A1E3F]/25 hover:border-[#0A1E3F] items-center justify-center shadow-md transition-all duration-200 cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
 
             {/* Carousel Dots Below Image Div */}
             <div className="flex items-center justify-center gap-1.5 mt-2">
@@ -495,20 +519,20 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Hero Section Action Bar */}
-          <div className="flex flex-col items-center justify-center text-center mt-1 mb-1 z-30 w-full max-w-[760px] px-4 gap-2">
+          {/* Hero Section Action Bar - Width locked to match Hero Carousel on Desktop & Mobile */}
+          <div className="flex flex-col items-center justify-center text-center mt-0.5 mb-1 z-30 w-full max-w-[460px] sm:max-w-[490px] md:max-w-[510px] lg:max-w-[530px] gap-2">
             <div className="flex w-full gap-2">
               <button
                 type="button"
                 onClick={() => setIsCompareOpen(true)}
-                className="flex-1 bg-[#FAF7F0] border-2 border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] font-bold text-sm sm:text-base uppercase tracking-wider px-3 py-3 sm:py-3.5 rounded-md flex items-center justify-center gap-1.5 cursor-pointer transition font-['Anton'] shadow-md"
+                className="flex-1 bg-[#FAF7F0] border-2 border-[#0A1E3F] text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] font-bold text-sm sm:text-base uppercase tracking-wider px-3 py-2.5 sm:py-3 rounded-md flex items-center justify-center gap-1.5 cursor-pointer transition font-['Anton'] shadow-md"
               >
                 <SlidersHorizontal className="w-4 h-4 shrink-0" />
                 <span>COMPARE</span>
               </button>
               <button 
                 onClick={() => navigate(currentHeroTab.path)}
-                className="flex-[2] bg-[#0A1E3F] text-[#FAF7F0] font-bold text-sm sm:text-base uppercase tracking-wider px-4 py-3 sm:py-3.5 rounded-md flex items-center justify-center cursor-pointer hover:bg-[#152B52] transition font-['Anton'] shadow-md"
+                className="flex-[2] bg-[#0A1E3F] text-[#FAF7F0] font-bold text-sm sm:text-base uppercase tracking-wider px-4 py-2.5 sm:py-3 rounded-md flex items-center justify-center cursor-pointer hover:bg-[#152B52] transition font-['Anton'] shadow-md"
               >
                 KNOW MORE
               </button>

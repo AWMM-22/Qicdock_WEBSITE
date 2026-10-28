@@ -24,6 +24,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const CarProductDetailPage = lazy(() => import('./pages/CarProductDetailPage'));
 const CarCombo = lazy(() => import('./pages/CarCombo'));
 const FiveInOneCombo = lazy(() => import('./pages/FiveInOneCombo'));
+const ThankYouPage = lazy(() => import('./pages/ThankYouPage'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -98,6 +99,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path="/thank-you" element={<ThankYouPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/category" element={<CategoriesPage />} />
                 <Route path="/categories" element={<Navigate to="/category" replace />} />

@@ -72,6 +72,9 @@ export function getCategoryFromPath(rawPath?: string, explicitCategory?: string)
   if (decoded === '/cart') {
     return { category: 'Cart & Checkout', path: '/cart' };
   }
+  if (decoded === '/thank-you') {
+    return { category: 'Order Confirmed / Thank You', path: '/thank-you' };
+  }
   if (decoded === '/orders') {
     return { category: 'Orders & Live Tracking', path: '/orders' };
   }
