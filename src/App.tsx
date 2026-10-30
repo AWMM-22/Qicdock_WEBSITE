@@ -16,6 +16,7 @@ const IndividualChargers = lazy(() => import('./pages/IndividualChargers'));
 const VehicleSpecific = lazy(() => import('./pages/VehicleSpecific'));
 const StandAloneMounts = lazy(() => import('./pages/StandAloneMounts'));
 const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -99,6 +100,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/thank-you" element={<ThankYouPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/category" element={<CategoriesPage />} />
