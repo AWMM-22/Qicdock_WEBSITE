@@ -4,14 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getCartItems, saveCartItems, getAppliedCoupon, setAppliedCoupon, clearAppliedCoupon } from '../lib/cart';
 import { trackAddToCart as trackAnalyticsAddToCart, trackComboUpgrade } from '../lib/analytics';
-import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
-import airVentImg from '../assets/images/air_vent_mount.webp';
-import tableStandImg from '../assets/images/table_stand_mount.webp';
-import wallStandImg from '../assets/images/wall_stand_mount.webp';
-import combinedImg from '../assets/images/3in1 copy.webp';
-import fiveInOneImg from '../assets/images/5in1image.jpeg';
 import fiveInOneCarousel1 from '../assets/images/5in1combo_carousal1.jpeg';
-import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
 import mainCarousel2 from '../assets/images/main carousel 2 .png';
 import homeOffice1 from '../assets/images/homeoffice1.jpeg';
 
@@ -72,35 +65,19 @@ export default function CartPage() {
     modelYear: ''
   });
   const [cartItems, setCartItems] = useState<any[]>(() => {
-    const saved = getCartItems();
-    if (saved && saved.length > 0) return saved;
-    return [
-      {
-        id: 1,
-        name: 'Ultimate All-in-One Kit',
-        variant: 'Charger + 5 Mounts',
-        price: 2594,
-        originalPrice: 3694,
-        quantity: 1,
-        image: combinedImg,
-      },
-      {
-        id: 2,
-        name: 'Car Pad Core Mount',
-        variant: 'Universal Fit',
-        price: 899,
-        originalPrice: 1299,
-        quantity: 1,
-        image: centerMountImg,
-      }
-    ];
+    return getCartItems();
   });
 
   useEffect(() => {
-    const saved = getCartItems();
-    if (!saved || saved.length === 0) {
-      saveCartItems(cartItems);
-    }
+    const handleCartUpdate = (e: any) => {
+      if (e?.detail) {
+        setCartItems(e.detail);
+      } else {
+        setCartItems(getCartItems());
+      }
+    };
+    window.addEventListener('cartUpdated', handleCartUpdate);
+    return () => window.removeEventListener('cartUpdated', handleCartUpdate);
   }, []);
 
   useEffect(() => {
