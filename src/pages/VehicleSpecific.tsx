@@ -749,14 +749,14 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
               
               {/* Pricing Row */}
               <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-                <span className="text-xl sm:text-2xl font-extrabold text-[#0A1E3F] tracking-tight leading-none">
+                <span className="text-2xl sm:text-[26px] font-extrabold text-[#0A1E3F] tracking-tight leading-none">
                   ₹{totalPrice.toLocaleString('en-IN')}
                 </span>
-                <span className="text-xs sm:text-sm text-[#0A1E3F]/50 line-through font-normal">
+                <span className="text-sm sm:text-base text-[#0A1E3F]/50 line-through font-normal">
                   ₹{totalMrp.toLocaleString('en-IN')}
                 </span>
                 {discountPercent > 0 && (
-                  <span className="text-[10px] sm:text-xs font-bold text-[#0A1E3F] bg-[#0A1E3F]/10 px-1.5 py-0.5 rounded leading-none">
+                  <span className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] bg-[#0A1E3F]/10 px-1.5 py-0.5 rounded leading-none">
                     {discountPercent}% OFF
                   </span>
                 )}
@@ -774,8 +774,8 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
             {/* COMBO COMPARISON: CURRENT & 3-IN-1 COMPARE WITH HALF-VISIBLE BLUR & DEFAULT 3-IN-1 SELECTION */}
             <section className="pt-1 pb-1 relative">
               <div
-                className={`relative overflow-hidden transition-[max-height] duration-500 ease-in-out ${
-                  isComparisonExpanded ? 'max-h-[600px]' : 'max-h-[118px] sm:max-h-[124px]'
+                className={`relative overflow-hidden p-0.5 transition-[max-height] duration-500 ease-in-out ${
+                  isComparisonExpanded ? 'max-h-[600px]' : 'max-h-[124px] sm:max-h-[130px]'
                 }`}
               >
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 items-stretch">
@@ -793,7 +793,13 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                           : 'bg-[#0A1E3F]/15 text-[#0A1E3F] group-hover:bg-[#0A1E3F]/25'
                       }`}
                     >
-                      <span className="w-full text-center text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                      <span
+                        className={`w-full text-center font-extrabold uppercase tracking-wider ${
+                          selectedComboType === '3in1'
+                            ? 'text-[10px] sm:text-xs'
+                            : 'text-xs sm:text-sm'
+                        }`}
+                      >
                         {selectedComboType === '3in1' ? 'Current' : '+ ₹419'}
                       </span>
                     </div>
@@ -805,7 +811,9 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                       }`}
                     >
                       <div>
-                        <div className="pb-2 mb-2.5 border-b border-[#0A1E3F]/15 text-center relative z-20">
+                        <div className={`pb-2 mb-2.5 border-b text-center relative z-20 transition-colors duration-500 ${
+                          isComparisonExpanded ? 'border-[#0A1E3F]/15' : 'border-transparent'
+                        }`}>
                           <div className="flex items-center justify-center gap-1.5">
                             <span
                               className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
@@ -824,7 +832,9 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                             Complete Car Kit
                           </p>
                         </div>
-                        <ul className={`space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F] transition-opacity duration-300 ${!isComparisonExpanded ? 'opacity-0 pointer-events-none select-none' : 'opacity-100'}`}>
+                        <ul className={`space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F] transition-all duration-500 ease-in-out ${
+                          !isComparisonExpanded ? 'opacity-65 blur-[1.5px] pointer-events-none select-none' : 'opacity-100 blur-0'
+                        }`}>
                           <li className="flex items-center justify-between gap-1">
                             <span className="leading-tight">25W Charger</span>
                             <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
@@ -872,7 +882,13 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                           : 'bg-[#0A1E3F]/15 text-[#0A1E3F] group-hover:bg-[#0A1E3F]/25'
                       }`}
                     >
-                      <span className="w-full text-center text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                      <span
+                        className={`w-full text-center font-extrabold uppercase tracking-wider ${
+                          selectedComboType === 'vehicle'
+                            ? 'text-[10px] sm:text-xs'
+                            : 'text-xs sm:text-sm'
+                        }`}
+                      >
                         {selectedComboType === 'vehicle' ? 'Current' : '₹2,152'}
                       </span>
                     </div>
@@ -884,7 +900,9 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                       }`}
                     >
                       <div>
-                        <div className="pb-2 mb-2.5 border-b border-[#0A1E3F]/15 text-center relative z-20">
+                        <div className={`pb-2 mb-2.5 border-b text-center relative z-20 transition-colors duration-500 ${
+                          isComparisonExpanded ? 'border-[#0A1E3F]/15' : 'border-transparent'
+                        }`}>
                           <div className="flex items-center justify-center gap-1.5">
                             <span
                               className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
@@ -903,7 +921,9 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                             Single Stand Setup
                           </p>
                         </div>
-                        <ul className={`space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F] transition-opacity duration-300 ${!isComparisonExpanded ? 'opacity-0 pointer-events-none select-none' : 'opacity-100'}`}>
+                        <ul className={`space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F] transition-all duration-500 ease-in-out ${
+                          !isComparisonExpanded ? 'opacity-65 blur-[1.5px] pointer-events-none select-none' : 'opacity-100 blur-0'
+                        }`}>
                           <li className="flex items-center justify-between gap-1">
                             <span className="leading-tight">25W Charger</span>
                             <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
@@ -940,24 +960,26 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
 
                 </div>
 
-                {/* Bottom Blur Overlay & Show More Trigger when collapsed */}
-                {!isComparisonExpanded && (
-                  <div
-                    onClick={() => setIsComparisonExpanded(true)}
-                    className="absolute inset-x-0 top-[76px] sm:top-[82px] bottom-0 bg-gradient-to-b from-[#F4F0E6]/40 via-[#F4F0E6]/90 to-[#F4F0E6] backdrop-blur-[2px] flex items-end justify-center pb-1.5 cursor-pointer z-30"
+                {/* Smooth Multi-Stop Fade Overlay & Show More Trigger */}
+                <div
+                  onClick={() => !isComparisonExpanded && setIsComparisonExpanded(true)}
+                  className={`absolute inset-x-0 top-[28px] sm:top-[32px] bottom-0 bg-[linear-gradient(to_bottom,rgba(244,240,230,0)_0%,rgba(244,240,230,0.14)_22%,rgba(244,240,230,0.52)_48%,rgba(244,240,230,0.88)_74%,rgba(244,240,230,0.98)_88%,rgba(244,240,230,1)_100%)] flex items-end justify-center pb-1.5 z-30 transition-opacity duration-500 ease-in-out ${
+                    !isComparisonExpanded
+                      ? 'opacity-100 cursor-pointer pointer-events-auto'
+                      : 'opacity-0 pointer-events-none'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsComparisonExpanded(true);
+                    }}
+                    className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#0A1E3F] text-[#FAF7F2] text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#152E58] transition-all cursor-pointer"
                   >
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsComparisonExpanded(true);
-                      }}
-                      className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#0A1E3F] text-[#FAF7F2] text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#152E58] transition-all cursor-pointer"
-                    >
-                      <span>Show More</span>
-                    </button>
-                  </div>
-                )}
+                    <span>Show More</span>
+                  </button>
+                </div>
               </div>
 
               {/* Show Less button when expanded */}
@@ -1613,12 +1635,12 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
             </section>
 
             {/* ======================================================== */}
-            {/* CHOOSE CAR CONSOLE DOCK TYPE (BELOW FAQ)                 */}
+            {/* COMPATIBLE WITH MULTIPLE CARS (BELOW FAQ)                */}
             {/* ======================================================== */}
             <section className="pt-3 pb-2 border-t border-[#0A1E3F]/15 space-y-1.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
-                  Choose <span className="text-[#0A1E3F]">Car Console</span> Dock Type
+                  Compatible with multiple cars
                 </h2>
                 <button
                   type="button"
@@ -1628,7 +1650,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                     }
                   }}
                   className="w-7 h-7 flex items-center justify-center rounded-full bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F]/20 transition cursor-pointer"
-                  aria-label="Next car console dock type"
+                  aria-label="Next compatible car"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1641,7 +1663,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                   className="flex gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth no-scrollbar scrollbar-none snap-x snap-mandatory"
                   style={{ WebkitOverflowScrolling: 'touch' }}
                 >
-                  {CAR_OPTIONS.map(car => {
+                  {CAR_OPTIONS.filter(car => car.id !== 'universal').map(car => {
                     const isSelected = selectedCarId === car.id;
                     const carSoldOut = isSoldOut(car.id);
                     return (
