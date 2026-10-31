@@ -29,6 +29,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
+import { useInventory } from '../context/InventoryContext';
 import CompareModal from '../components/CompareModal';
 import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
@@ -295,6 +296,8 @@ const FAQ_ITEMS = [
 
 export default function HomeOfficeCombo() {
   const navigate = useNavigate();
+  const { isSoldOut } = useInventory();
+  const isComboSoldOut = isSoldOut('home-office-combo');
 
   // State: selected car (defaults to Universal)
   const [selectedCarId, setSelectedCarId] = useState<string>('universal');
@@ -492,6 +495,7 @@ export default function HomeOfficeCombo() {
 
   // Handle Add To Cart
   const handleAddToCart = () => {
+    if (isComboSoldOut) return;
     const selectedNames = selectedModuleIds
       .map(id => MODULE_OPTIONS.find(m => m.id === id)?.name)
       .filter(Boolean)
@@ -676,6 +680,11 @@ export default function HomeOfficeCombo() {
                     {discountPercent}% OFF
                   </span>
                 )}
+                {isComboSoldOut && (
+                  <span className="text-[10px] sm:text-xs font-bold text-red-700 bg-red-100 border border-red-300 px-2 py-0.5 rounded uppercase tracking-wider leading-none">
+                    Sold Out
+                  </span>
+                )}
                 <span className="text-[10px] text-[#0A1E3F]/60 font-medium ml-1">
                   (Incl. all taxes)
                 </span>
@@ -762,11 +771,22 @@ export default function HomeOfficeCombo() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full h-[48px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded-md shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                disabled={isComboSoldOut}
+                className={`w-full h-[48px] font-bold text-xs uppercase tracking-wider rounded-md shadow-sm flex items-center justify-center gap-2 transition ${
+                  isComboSoldOut
+                    ? 'bg-red-100 text-red-700 border-2 border-red-300 cursor-not-allowed'
+                    : 'bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] cursor-pointer'
+                }`}
               >
-                <span>ADD TO CART</span>
-                <span>-</span>
-                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                {isComboSoldOut ? (
+                  <span>SOLD OUT</span>
+                ) : (
+                  <>
+                    <span>ADD TO CART</span>
+                    <span>-</span>
+                    <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                  </>
+                )}
               </button>
             </div>
 
@@ -1225,11 +1245,22 @@ export default function HomeOfficeCombo() {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex-[2] h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow cursor-pointer"
+            disabled={isComboSoldOut}
+            className={`flex-[2] h-[46px] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow ${
+              isComboSoldOut
+                ? 'bg-red-100 text-red-700 border-2 border-red-300 cursor-not-allowed'
+                : 'bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] cursor-pointer'
+            }`}
           >
-            <span>ADD TO CART</span>
-            <span>-</span>
-            <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+            {isComboSoldOut ? (
+              <span>SOLD OUT</span>
+            ) : (
+              <>
+                <span>ADD TO CART</span>
+                <span>-</span>
+                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+              </>
+            )}
           </button>
         </div>
 

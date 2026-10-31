@@ -11,9 +11,27 @@ import { ShiprocketService } from "./src/services/shiprocketService";
 
 dotenv.config();
 
-// In-memory fallback state
+// In-memory fallback state + local file persistence for inventory
 let orders: any[] = [];
+const INVENTORY_FILE = path.join(process.cwd(), "inventory_state.json");
 let inventory: Record<string, boolean> = {}; // { productId: isSoldOut }
+
+try {
+  if (fs.existsSync(INVENTORY_FILE)) {
+    const rawInv = fs.readFileSync(INVENTORY_FILE, "utf-8");
+    inventory = JSON.parse(rawInv);
+  }
+} catch (e) {
+  console.warn("[Inventory] Could not load local inventory file, starting fresh.");
+}
+
+function saveInventoryLocal() {
+  try {
+    fs.writeFileSync(INVENTORY_FILE, JSON.stringify(inventory, null, 2), "utf-8");
+  } catch (e) {
+    console.error("[Inventory] Error saving local inventory:", e);
+  }
+}
 
 // Analytics storage with local persistence fallback
 const ANALYTICS_FILE = path.join(process.cwd(), "analytics_events.json");
@@ -79,14 +97,58 @@ async function startServer() {
   app.use(cors());
   app.use(express.json());
 
-  // Inventory API
-  app.get("/api/inventory", (req, res) => {
+  // Inventory API (synced with Supabase + local file persistence)
+  app.get("/api/inventory", async (req, res) => {
+    try {
+      const { data, error } = await supabase
+        .from("inventory")
+        .select("product_id, is_sold_out");
+      if (!error && data && Array.isArray(data)) {
+        let changed = false;
+        for (const row of data) {
+          if (row.product_id && inventory[row.product_id] === undefined) {
+            inventory[row.product_id] = Boolean(row.is_sold_out);
+            changed = true;
+          }
+        }
+        if (changed) saveInventoryLocal();
+      }
+    } catch {}
     res.json(inventory);
   });
 
-  app.post("/api/inventory", (req, res) => {
+  app.post("/api/inventory", async (req, res) => {
     const { productId, isSoldOut } = req.body;
-    inventory[productId] = isSoldOut;
+    const status = Boolean(isSoldOut);
+    inventory[productId] = status;
+
+    // Keep aliases in sync so all pages reflect changes immediately
+    const aliasGroups: string[][] = [
+      ["car-combo-5in1", "five-in-one-combo", "5-in-1-combo"],
+      ["car-combo-3in1", "car-combo"],
+      ["home-office-combo", "ho-combo", "home-office"],
+      ["swift", "swift-2024"],
+      ["vehicle-specific-3xo", "vehicle-specific"]
+    ];
+    for (const group of aliasGroups) {
+      if (group.includes(productId)) {
+        for (const alias of group) {
+          inventory[alias] = status;
+        }
+      }
+    }
+
+    saveInventoryLocal();
+
+    try {
+      await supabase
+        .from("inventory")
+        .upsert(
+          { product_id: productId, is_sold_out: status, updated_at: new Date().toISOString() },
+          { onConflict: "product_id" }
+        );
+    } catch {}
+
     res.json({ success: true, inventory });
   });
 
@@ -424,12 +486,6 @@ async function startServer() {
     if (decoded.includes("vehicle-specific")) {
       return { category: "Vehicle Specific (XUV 3XO / Custom Dock)", path: "/category/vehicle-specific" };
     }
-    if (decoded.includes("stand-alone")) {
-      return { category: "Stand-Alone Mounts", path: "/category/stand-alone" };
-    }
-    if (decoded.includes("individual")) {
-      return { category: "Individual Chargers", path: "/category/individual" };
-    }
     // Preserve any explicit historical or newly-added category label stored on the event
     if (
       explicitCategory &&
@@ -715,8 +771,6 @@ async function startServer() {
         { category: "All Categories Hub", path: "/category" },
         { category: "Home / Landing Page", path: "/" },
         { category: "Cart & Checkout", path: "/cart" },
-        { category: "Stand-Alone Mounts", path: "/category/stand-alone" },
-        { category: "Individual Chargers", path: "/category/individual" },
         { category: "Orders & Live Tracking", path: "/orders" }
       ];
 

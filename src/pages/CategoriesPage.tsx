@@ -8,7 +8,7 @@ import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 const categoriesData = [
   {
-    productId: "five-in-one-combo",
+    productId: "car-combo-5in1",
     badgeText: "ULTIMATE BUNDLE",
     badgeIcon: Layers,
     title: "5 IN 1 CAR COMBO",
@@ -19,7 +19,7 @@ const categoriesData = [
     link: "/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands"
   },
   {
-    productId: "car-combo",
+    productId: "car-combo-3in1",
     badgeText: "COCKPIT READY",
     badgeIcon: Car,
     title: "3 IN 1 CAR COMBO",

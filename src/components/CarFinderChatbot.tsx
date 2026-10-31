@@ -854,7 +854,17 @@ export default function CarFinderChatbot() {
                         {/* Quick actions */}
                         <div className="flex gap-2 pt-1">
                           <Link
-                            to="/category/vehicle-specific"
+                            to={
+                              msg.product.id === 'fronx' ? '/category/vehicle-specific/Fronx-wireless-charging-combo' :
+                              msg.product.id === 'baleno' ? '/category/vehicle-specific/Baleno-wireless-charging-combo' :
+                              msg.product.id === 'swift-2024' ? '/category/vehicle-specific/Swift-wireless-charging-combo' :
+                              msg.product.id === 'dzire' ? '/category/vehicle-specific/Dzire-wireless-charging-combo' :
+                              msg.product.id === 'ertiga' ? '/category/vehicle-specific/Ertiga-wireless-charging-combo' :
+                              msg.product.id === 'taisor' ? '/category/vehicle-specific/Taisor-wireless-charging-combo' :
+                              msg.product.id === 'glanza' ? '/category/vehicle-specific/Glanza-wireless-charging-combo' :
+                              msg.product.id === '3xo' ? '/category/vehicle-specific/Mahindra3XO-wireless-charging-combo' :
+                              '/category/3-in-1-car-combo-25W-wireless-charger'
+                            }
                             onClick={() => setIsOpen(false)}
                             className="flex-1 text-center bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] border border-[#0A1E3F]/25 py-1.5 rounded-lg font-bold text-[11px] transition-colors"
                           >

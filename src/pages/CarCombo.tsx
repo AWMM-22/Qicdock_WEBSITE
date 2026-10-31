@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
 import { trackCarDockSelect } from '../lib/analytics';
+import { useInventory } from '../context/InventoryContext';
 import CompareModal from '../components/CompareModal';
 import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
@@ -313,9 +314,14 @@ const FAQ_ITEMS = [
 
 export default function CarCombo() {
   const navigate = useNavigate();
+  const { isSoldOut } = useInventory();
 
   // State: selected car (defaults to Universal)
   const [selectedCarId, setSelectedCarId] = useState<string>('universal');
+
+  const isComboSoldOut = isSoldOut('car-combo-3in1');
+  const isCarDockSoldOut = isSoldOut(selectedCarId);
+  const isCurrentSelectionSoldOut = isComboSoldOut || isCarDockSoldOut;
 
   // State: selected modules (default: all 3 modules selected)
   const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>(['vent', 'rear', 'tray']);
@@ -513,6 +519,7 @@ export default function CarCombo() {
 
   // Handle Add To Cart
   const handleAddToCart = () => {
+    if (isCurrentSelectionSoldOut) return;
     const selectedNames = selectedModuleIds
       .map(id => MODULE_OPTIONS.find(m => m.id === id)?.name)
       .filter(Boolean)
@@ -670,6 +677,11 @@ export default function CarCombo() {
                     {discountPercent}% OFF
                   </span>
                 )}
+                {isCurrentSelectionSoldOut && (
+                  <span className="text-[10px] sm:text-xs font-bold text-red-700 bg-red-100 border border-red-300 px-2 py-0.5 rounded uppercase tracking-wider leading-none">
+                    Sold Out
+                  </span>
+                )}
                 <span className="text-[10px] text-[#0A1E3F]/60 font-medium ml-1">
                   (Incl. all taxes)
                 </span>
@@ -705,6 +717,7 @@ export default function CarCombo() {
                 >
                   {CAR_OPTIONS.map(car => {
                     const isSelected = selectedCarId === car.id;
+                    const carSoldOut = isSoldOut(car.id);
                     return (
                       <button
                         type="button"
@@ -717,7 +730,7 @@ export default function CarCombo() {
                           isSelected 
                             ? 'shadow-sm' 
                             : 'hover:opacity-95'
-                        }`}
+                        } ${carSoldOut ? 'opacity-75' : ''}`}
                       >
                         {/* TOP DIV */}
                         <div className={`w-full p-2 h-[58px] flex flex-col justify-between rounded-t-[6px] bg-[#FAF7F2] ${
@@ -736,6 +749,11 @@ export default function CarCombo() {
                                 <div className="w-1 h-1 rounded-full bg-transparent" />
                               )}
                             </div>
+                            {carSoldOut && (
+                              <span className="text-[8px] font-bold uppercase tracking-wider text-red-700 bg-red-100 px-1 py-0.2 rounded">
+                                Sold Out
+                              </span>
+                            )}
                           </div>
 
                           {/* Title Text: Car Brand & Model */}
@@ -755,7 +773,9 @@ export default function CarCombo() {
                             ? 'border-b-2 border-x-2 border-t border-[#0A1E3F] bg-[#0A1E3F]/12' 
                             : 'border-[1.5px] border-t-0 border-[#0A1E3F]'
                         }`}>
-                          {car.id === 'universal' ? (
+                          {carSoldOut ? (
+                            <span className="w-full text-right text-[9px] font-bold text-red-700 uppercase tracking-wider">Sold Out</span>
+                          ) : car.id === 'universal' ? (
                             <span className="w-full text-right text-[9px] font-medium text-[#0A1E3F]/70">15cm x 8cm</span>
                           ) : (
                             <span className="w-full text-right text-[9px] font-bold text-[#0A1E3F]/60 uppercase tracking-wider">Customized</span>
@@ -846,11 +866,22 @@ export default function CarCombo() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full h-[48px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded-md shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                disabled={isCurrentSelectionSoldOut}
+                className={`w-full h-[48px] font-bold text-xs uppercase tracking-wider rounded-md shadow-sm flex items-center justify-center gap-2 transition ${
+                  isCurrentSelectionSoldOut
+                    ? 'bg-red-100 text-red-700 border-2 border-red-300 cursor-not-allowed'
+                    : 'bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] cursor-pointer'
+                }`}
               >
-                <span>ADD TO CART</span>
-                <span>-</span>
-                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                {isCurrentSelectionSoldOut ? (
+                  <span>SOLD OUT</span>
+                ) : (
+                  <>
+                    <span>ADD TO CART</span>
+                    <span>-</span>
+                    <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                  </>
+                )}
               </button>
             </div>
 
@@ -1407,11 +1438,22 @@ export default function CarCombo() {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex-[2] h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow cursor-pointer"
+            disabled={isCurrentSelectionSoldOut}
+            className={`flex-[2] h-[46px] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow ${
+              isCurrentSelectionSoldOut
+                ? 'bg-red-100 text-red-700 border-2 border-red-300 cursor-not-allowed'
+                : 'bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] cursor-pointer'
+            }`}
           >
-            <span>ADD TO CART</span>
-            <span>-</span>
-            <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+            {isCurrentSelectionSoldOut ? (
+              <span>SOLD OUT</span>
+            ) : (
+              <>
+                <span>ADD TO CART</span>
+                <span>-</span>
+                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+              </>
+            )}
           </button>
         </div>
 

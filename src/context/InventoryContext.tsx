@@ -50,10 +50,39 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   useEffect(() => {
     refreshInventory();
+    const handleFocus = () => refreshInventory();
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === INVENTORY_CACHE_KEY && e.newValue) {
+        try {
+          setInventory(JSON.parse(e.newValue));
+        } catch {}
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   const isSoldOut = (productId: string) => {
-    return !!inventory[productId];
+    if (!productId) return false;
+    if (inventory[productId]) return true;
+
+    const aliasGroups: string[][] = [
+      ['car-combo-5in1', 'five-in-one-combo', '5-in-1-combo'],
+      ['car-combo-3in1', 'car-combo'],
+      ['home-office-combo', 'ho-combo', 'home-office'],
+      ['swift', 'swift-2024'],
+      ['vehicle-specific-3xo', 'vehicle-specific']
+    ];
+    for (const group of aliasGroups) {
+      if (group.includes(productId)) {
+        return group.some((alias) => !!inventory[alias]);
+      }
+    }
+    return false;
   };
 
   return (

@@ -113,7 +113,17 @@ export default function App() {
                 <Route path="/category/home-and-office-combo–25W-wireless-charger" element={<HomeOfficeCombo />} />
                 <Route path="/category/home-and-office-combo-25W-wireless -charger" element={<HomeOfficeCombo />} />
                 <Route path="/category/home-office" element={<Navigate to="/category/home-and-office-combo-25W-wireless-charger" replace />} />
-                <Route path="/category/vehicle-specific" element={<VehicleSpecific />} />
+                <Route path="/category/vehicle-specific" element={<Navigate to="/category/vehicle-specific/Mahindra3XO-wireless-charging-combo" replace />} />
+                <Route path="/category/vehicle-specific/Mahindra3XO-wireless-charging-combo" element={<VehicleSpecific defaultCarId="3xo" />} />
+                <Route path="/category/vehicle-specific/Fronx-wireless-charging-combo" element={<VehicleSpecific defaultCarId="fronx" />} />
+                <Route path="/category/vehicle-specific/Baleno-wireless-charging-combo" element={<VehicleSpecific defaultCarId="baleno" />} />
+                <Route path="/category/vehicle-specific/Swift-wireless-charging-combo" element={<VehicleSpecific defaultCarId="swift" />} />
+                <Route path="/category/vehicle-specific/Swfit-wireless-charging-combo" element={<VehicleSpecific defaultCarId="swift" />} />
+                <Route path="/category/vehicle-specific/Dzire-wireless-charging-combo" element={<VehicleSpecific defaultCarId="dzire" />} />
+                <Route path="/category/vehicle-specific/Ertiga-wireless-charging-combo" element={<VehicleSpecific defaultCarId="ertiga" />} />
+                <Route path="/category/vehicle-specific/Taisor-wireless-charging-combo" element={<VehicleSpecific defaultCarId="taisor" />} />
+                <Route path="/category/vehicle-specific/Glanza-wireless-charging-combo" element={<VehicleSpecific defaultCarId="glanza" />} />
+                <Route path="/category/vehicle-specific/:carSlug" element={<VehicleSpecific />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/orders" element={<OrdersPage />} />

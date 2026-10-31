@@ -5,6 +5,7 @@ import CompareModal from '../components/CompareModal';
 import WhatsAppChatButton from '../components/WhatsAppChatButton';
 import { Search, User, ShoppingBag, ChevronDown, Car, Smartphone, Check, RefreshCw, Zap, Star, Eye, CreditCard, Wind, MonitorSmartphone, Lightbulb, Layers, Home, BatteryCharging, Plus, ArrowRight, Facebook, Twitter, Instagram, Truck, ShieldCheck, CheckCircle2, Sparkles, Play, Pause, ChevronLeft, ChevronRight, Wrench, SlidersHorizontal } from 'lucide-react';
 import { trackPageView } from '../lib/analytics';
+import { useInventory } from '../context/InventoryContext';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import centerMountTransparentImg from '../assets/images/center-mount-transparent.webp';
 import sharedHeroImg from '../assets/images/shared image.jpg';
@@ -146,6 +147,7 @@ const HOW_IT_WORKS_STEPS = [
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { isSoldOut } = useInventory();
   const [activeHeroTabId, setActiveHeroTabId] = useState('hero-1');
   const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
@@ -239,7 +241,7 @@ export default function HomePage() {
   const categoryProductsMap: Record<string, CategoryItem[]> = {
     'home-office': [
       {
-        id: 'ho-combo',
+        id: 'home-office-combo',
         title: '2-in-1 Home and Office Combo 25W Wireless Charging Pad + 2 Stands',
         tag: 'Workstation Pack',
         desc: '',
@@ -494,6 +496,11 @@ export default function HomePage() {
                       <span className="font-['Anton'] font-bold text-base sm:text-xl md:text-2xl uppercase tracking-wider whitespace-nowrap">
                         {tab.name}
                       </span>
+                      {products[0] && isSoldOut(products[0].id) && (
+                        <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 bg-red-100 text-red-700 border border-red-300">
+                          Sold Out
+                        </span>
+                      )}
                     </div>
 
                     {/* Right Side Arrow Button - Rotates Down when Open, Right when Closed */}
@@ -578,6 +585,13 @@ export default function HomePage() {
                                       decoding="async" 
                                       className="w-full h-full object-contain rounded-none" 
                                     />
+                                    {isSoldOut(products[0].id) && (
+                                      <div className="absolute top-2 right-2">
+                                        <span className="text-[10px] font-bold tracking-wider uppercase text-red-700 bg-red-100 px-2 py-0.5 rounded-none border border-red-300">
+                                          Sold Out
+                                        </span>
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
 
@@ -593,14 +607,24 @@ export default function HomePage() {
                                         {products[0].price}
                                       </span>
                                     </div>
-                                    <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-none uppercase tracking-wider">
-                                      {products[0].badge}
-                                    </span>
+                                    {isSoldOut(products[0].id) ? (
+                                      <span className="bg-red-100 border border-red-300 text-red-700 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-none uppercase tracking-wider">
+                                        Sold Out
+                                      </span>
+                                    ) : (
+                                      <span className="bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#15803d] text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-none uppercase tracking-wider">
+                                        {products[0].badge}
+                                      </span>
+                                    )}
                                   </div>
                                   <div 
-                                    className="w-full bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] transition-all duration-200 py-2.5 rounded-none font-bold uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md text-center group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]"
+                                    className={`w-full transition-all duration-200 py-2.5 rounded-none font-bold uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md text-center ${
+                                      isSoldOut(products[0].id)
+                                        ? 'bg-red-100 text-red-700 border border-red-300'
+                                        : 'bg-[#0A1E3F] group-hover:bg-[#152B52] active:scale-98 text-[#FAF7F0] group-hover:shadow-[0_4px_16px_rgba(10,30,63,0.35)]'
+                                    }`}
                                   >
-                                    <span>{products[0].cta}</span>
+                                    <span>{isSoldOut(products[0].id) ? 'View (Sold Out)' : products[0].cta}</span>
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                   </div>
                                 </div>

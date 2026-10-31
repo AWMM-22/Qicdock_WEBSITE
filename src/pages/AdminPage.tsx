@@ -27,34 +27,24 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 
-// Updated list of all products aligned with the new website categories + preserved IDs
+// Active products aligned with the current website categories & car console docks
 const ALL_PRODUCTS = [
-  // Primary Combos (New Website)
+  // Primary Combos
   { id: 'car-combo-5in1', name: '5-in-1 Car Combo – 25W Wireless Charger + 5 Stands', category: 'Main Combos' },
   { id: 'car-combo-3in1', name: '3-in-1 Car Combo – 25W Wireless Charger + 3 Stands', category: 'Main Combos' },
   { id: 'home-office-combo', name: '2-in-1 Home and Office Combo – 25W Wireless Charger + 2 Stands', category: 'Main Combos' },
-  { id: 'vehicle-specific-3xo', name: 'Mahindra XUV 3XO Wireless Phone Charger | Charging Pad', category: 'Main Combos' },
-  { id: 'ultimate-kit', name: 'Ultimate All-in-One Kit (Legacy ID)', category: 'Main Combos' },
-  { id: 'car-combo', name: 'Car Essentials Combo (Legacy ID)', category: 'Main Combos' },
+  { id: 'vehicle-specific-3xo', name: 'Mahindra XUV 3XO Car Combo | 25W Wireless Charger', category: 'Main Combos' },
 
   // Car Console Dock Variants (Compatible Cars)
   { id: '3xo', name: 'Mahindra XUV 3XO Console Dock', category: 'Car Console Docks' },
   { id: 'fronx', name: 'Maruti Suzuki Fronx Console Dock', category: 'Car Console Docks' },
   { id: 'baleno', name: 'Maruti Suzuki Baleno Console Dock', category: 'Car Console Docks' },
-  { id: 'swift-2024', name: 'Maruti Suzuki Swift (2024–2025) Console Dock', category: 'Car Console Docks' },
+  { id: 'swift', name: 'Maruti Suzuki Swift (2024–2025) Console Dock', category: 'Car Console Docks' },
   { id: 'dzire', name: 'Maruti Suzuki Dzire Console Dock', category: 'Car Console Docks' },
   { id: 'ertiga', name: 'Maruti Suzuki Ertiga Console Dock', category: 'Car Console Docks' },
   { id: 'taisor', name: 'Toyota Urban Cruiser Taisor Console Dock', category: 'Car Console Docks' },
   { id: 'glanza', name: 'Toyota Glanza Console Dock', category: 'Car Console Docks' },
-  { id: 'universal', name: 'Universal Car Centre Console Dock', category: 'Car Console Docks' },
-
-  // Individual Stands & Chargers
-  { id: 'core-charger', name: '25W Qi2 Magnetic Wireless Charging Pad', category: 'Stands & Chargers' },
-  { id: 'car-vent', name: 'AC Air Vent Mobile Stand', category: 'Stands & Chargers' },
-  { id: 'car-rear', name: 'Rear Passenger Headrest Stand', category: 'Stands & Chargers' },
-  { id: 'table-stand', name: 'Table Stand (Home & Office)', category: 'Stands & Chargers' },
-  { id: 'wall-charger', name: 'Wall Stand (Home & Office)', category: 'Stands & Chargers' },
-  { id: 'table-base', name: 'Weighted Table Stand Base Add-On', category: 'Stands & Chargers' }
+  { id: 'universal', name: 'Universal Car Centre Console Dock', category: 'Car Console Docks' }
 ];
 
 const SUPABASE_PRESERVE_SQL = `-- ============================================================================
@@ -123,6 +113,8 @@ CREATE TABLE IF NOT EXISTS public.inventory (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+DELETE FROM public.inventory WHERE product_id IN ('ultimate-kit', 'core-charger', 'car-vent', 'car-rear', 'table-stand', 'wall-charger', 'table-base');
+
 INSERT INTO public.inventory (product_id, is_sold_out) VALUES
   ('car-combo-3in1', false),
   ('car-combo-5in1', false),
@@ -131,18 +123,12 @@ INSERT INTO public.inventory (product_id, is_sold_out) VALUES
   ('3xo', false),
   ('fronx', false),
   ('baleno', false),
-  ('swift-2024', false),
+  ('swift', false),
   ('dzire', false),
   ('ertiga', false),
   ('taisor', false),
   ('glanza', false),
-  ('universal', false),
-  ('core-charger', false),
-  ('car-vent', false),
-  ('car-rear', false),
-  ('table-stand', false),
-  ('wall-charger', false),
-  ('table-base', false)
+  ('universal', false)
 ON CONFLICT (product_id) DO NOTHING;
 
 -- 3. Create or upgrade customer_leads table (preserves old leads)
@@ -418,7 +404,7 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId, isSoldOut: !currentStatus })
       });
-      refreshInventory();
+      await refreshInventory();
     } catch (err) {
       console.error('Failed to update inventory:', err);
     }

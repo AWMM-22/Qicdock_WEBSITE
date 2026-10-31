@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { 
   ArrowLeft, 
   Share2, 
@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
 import { trackCarDockSelect } from '../lib/analytics';
+import { useInventory } from '../context/InventoryContext';
 import CompareModal from '../components/CompareModal';
 import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
@@ -53,13 +54,53 @@ import mainCarousel6 from '../assets/images/main carousel 6.png';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
-  { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK Mahindra XUV 3XO Car Combo Video' },
-  { type: 'image', src: mainCarousel2, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 2' },
-  { type: 'image', src: mainCarousel3, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 3' },
-  { type: 'image', src: mainCarousel4, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 4' },
-  { type: 'image', src: mainCarousel5, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 5' },
-  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 6' }
+  { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK Car Combo Video' },
+  { type: 'image', src: mainCarousel2, alt: 'QICDOCK Car Combo View 2' },
+  { type: 'image', src: mainCarousel3, alt: 'QICDOCK Car Combo View 3' },
+  { type: 'image', src: mainCarousel4, alt: 'QICDOCK Car Combo View 4' },
+  { type: 'image', src: mainCarousel5, alt: 'QICDOCK Car Combo View 5' },
+  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' }
 ];
+
+export const VEHICLE_SPECIFIC_PATHS: Record<string, string> = {
+  '3xo': '/category/vehicle-specific/Mahindra3XO-wireless-charging-combo',
+  'fronx': '/category/vehicle-specific/Fronx-wireless-charging-combo',
+  'baleno': '/category/vehicle-specific/Baleno-wireless-charging-combo',
+  'swift': '/category/vehicle-specific/Swift-wireless-charging-combo',
+  'dzire': '/category/vehicle-specific/Dzire-wireless-charging-combo',
+  'ertiga': '/category/vehicle-specific/Ertiga-wireless-charging-combo',
+  'taisor': '/category/vehicle-specific/Taisor-wireless-charging-combo',
+  'glanza': '/category/vehicle-specific/Glanza-wireless-charging-combo',
+};
+
+export const CAR_DISPLAY_NAMES: Record<string, string> = {
+  '3xo': 'Mahindra XUV 3XO',
+  'fronx': 'Maruti Suzuki Fronx',
+  'baleno': 'Maruti Suzuki Baleno',
+  'swift': 'Maruti Suzuki Swift',
+  'dzire': 'Maruti Suzuki Dzire',
+  'ertiga': 'Maruti Suzuki Ertiga',
+  'taisor': 'Toyota Taisor',
+  'glanza': 'Toyota Glanza',
+  'universal': 'Universal'
+};
+
+export function resolveCarIdFromSlug(slug?: string, defaultCarId?: string): string {
+  if (defaultCarId && CAR_DISPLAY_NAMES[defaultCarId]) {
+    return defaultCarId;
+  }
+  if (!slug) return '3xo';
+  const normalized = slug.toLowerCase();
+  if (normalized.includes('fronx')) return 'fronx';
+  if (normalized.includes('baleno')) return 'baleno';
+  if (normalized.includes('swift') || normalized.includes('swfit')) return 'swift';
+  if (normalized.includes('dzire')) return 'dzire';
+  if (normalized.includes('ertiga')) return 'ertiga';
+  if (normalized.includes('taisor')) return 'taisor';
+  if (normalized.includes('glanza')) return 'glanza';
+  if (normalized.includes('3xo') || normalized.includes('mahindra')) return '3xo';
+  return '3xo';
+}
 
 // CAR MODEL OPTIONS
 interface CarOption {
@@ -270,9 +311,9 @@ const WHATS_IN_THE_BOX = [
 ];
 
 // FAQ matching the 3-in-1 Car Combo 25W Wireless Charging Ecosystem
-const FAQ_ITEMS = [
+const getFaqItems = (carDisplayName: string) => [
   {
-    q: '1. Why should I buy the Mahindra XUV 3XO Car Combo instead of a regular car charger?',
+    q: `1. Why should I buy the ${carDisplayName} Car Combo instead of a regular car charger?`,
     a: 'Unlike regular chargers with one fixed charging spot, QICDOCK offers three mounting locations using a single 25W charging pad, providing flexibility and reducing cable clutter.'
   },
   {
@@ -292,7 +333,7 @@ const FAQ_ITEMS = [
     a: "QICDOCK's magnetic charging pad is designed to hold compatible phones during normal driving. For better grip, use a MagSafe-compatible phone or magnetic case."
   },
   {
-    q: '6. Can I charge three phones simultaneously with the Mahindra XUV 3XO Car Combo?',
+    q: `6. Can I charge three phones simultaneously with the ${carDisplayName} Car Combo?`,
     a: 'No. The combo includes one wireless charging pad and three interchangeable stands. You can charge one compatible phone at a time.'
   },
   {
@@ -305,20 +346,46 @@ const FAQ_ITEMS = [
   },
   {
     q: '9. Does QICDOCK work only in cars?',
-    a: 'No! QICDOCK is a modular charging ecosystem designed for your car, home, and office. Choose from the Mahindra XUV 3XO Car Combo, 2-in-1 Home & Office Combo, or 5-in-1 All-in-One Combo, all using the same interchangeable wireless charging pad.'
+    a: `No! QICDOCK is a modular charging ecosystem designed for your car, home, and office. Choose from the ${carDisplayName} Car Combo, 2-in-1 Home & Office Combo, or 5-in-1 All-in-One Combo, all using the same interchangeable wireless charging pad.`
   }
 ];
 
+interface VehicleSpecificProps {
+  defaultCarId?: string;
+}
 
-
-export default function VehicleSpecific() {
+export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps = {}) {
   const navigate = useNavigate();
+  const { carSlug } = useParams<{ carSlug?: string }>();
+  const { isSoldOut } = useInventory();
 
-  // State: selected car (defaults to Mahindra XUV 3XO)
-  const [selectedCarId, setSelectedCarId] = useState<string>('3xo');
+  const routeCarId = useMemo(
+    () => resolveCarIdFromSlug(carSlug, defaultCarId),
+    [carSlug, defaultCarId]
+  );
+
+  // State: selected car (defaults to the route's car)
+  const [selectedCarId, setSelectedCarId] = useState<string>(routeCarId);
+
+  useEffect(() => {
+    setSelectedCarId(routeCarId);
+  }, [routeCarId]);
+
+  const activeCarDisplayName = useMemo(() => {
+    const idForTitle = selectedCarId !== 'universal' ? selectedCarId : routeCarId;
+    return CAR_DISPLAY_NAMES[idForTitle] || 'Mahindra XUV 3XO';
+  }, [selectedCarId, routeCarId]);
+
+  const faqItems = useMemo(() => getFaqItems(activeCarDisplayName), [activeCarDisplayName]);
 
   // State: selected combo plan ('3in1' by default, or 'vehicle' for Vehicle Specific)
   const [selectedComboType, setSelectedComboType] = useState<'3in1' | 'vehicle'>('3in1');
+
+  const isComboSoldOut = selectedComboType === 'vehicle'
+    ? isSoldOut('vehicle-specific-3xo')
+    : (isSoldOut('vehicle-specific-3xo') || isSoldOut('car-combo-3in1'));
+  const isCarDockSoldOut = isSoldOut(selectedCarId);
+  const isCurrentSelectionSoldOut = isComboSoldOut || isCarDockSoldOut;
 
   // State: comparison expand/collapse (half-blur effect)
   const [isComparisonExpanded, setIsComparisonExpanded] = useState<boolean>(false);
@@ -533,6 +600,7 @@ export default function VehicleSpecific() {
 
   // Handle Add To Cart
   const handleAddToCart = () => {
+    if (isCurrentSelectionSoldOut) return;
     const selectedNames = selectedModuleIds
       .map(id => MODULE_OPTIONS.find(m => m.id === id)?.name)
       .filter(Boolean)
@@ -541,8 +609,8 @@ export default function VehicleSpecific() {
     addToCart({
       id: `vehicle-specific-${selectedComboType}-${currentCar.id}-${selectedModuleIds.sort().join('-')}`,
       name: selectedComboType === 'vehicle'
-        ? `Mahindra XUV 3XO Wireless Phone Charger | Charging Pad + Console Dock`
-        : `Mahindra XUV 3XO Car Combo | 25W Wireless Charger | Charging Pad + 3 Stands`,
+        ? `${activeCarDisplayName} Wireless Phone Charger | Charging Pad + Console Dock`
+        : `${activeCarDisplayName} Car Combo | 25W Wireless Charger | Charging Pad + 3 Stands`,
       price: totalPrice,
       originalPrice: totalMrp,
       image: mainCarousel2,
@@ -561,7 +629,7 @@ export default function VehicleSpecific() {
       {addedToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:top-6 md:right-6 z-50 bg-[#0A1E3F] text-[#F4F0E6] px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 animate-fade-in text-sm font-semibold">
           <Check className="w-4 h-4 text-[#F4F0E6]" />
-          <span>Added Mahindra XUV 3XO Car Combo to your bag!</span>
+          <span>Added {activeCarDisplayName} Car Combo to your bag!</span>
         </div>
       )}
 
@@ -583,7 +651,7 @@ export default function VehicleSpecific() {
             <span>/</span>
             <span onClick={() => navigate('/category')} className="hover:underline cursor-pointer">Category</span>
             <span>/</span>
-            <span className="text-[#0A1E3F] font-semibold">Mahindra XUV 3XO Car Combo</span>
+            <span className="text-[#0A1E3F] font-semibold">{activeCarDisplayName} Car Combo</span>
           </div>
 
           {/* Product Image Stage Carousel (Includes all_in_1combo, Matte Black Hook, Minimalist Wall-Mount, combo image 1) */}
@@ -676,7 +744,7 @@ export default function VehicleSpecific() {
             {/* Header: Title & Pricing */}
             <div className="border-b border-[#0A1E3F]/15 pb-2 sm:pb-3">
               <h1 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1">
-                Mahindra XUV 3XO Car Combo | 25W Wireless Charger | Charging Pad + 3 Stands
+                {activeCarDisplayName} Car Combo | 25W Wireless Charger | Charging Pad + 3 Stands
               </h1>
               
               {/* Pricing Row */}
@@ -690,6 +758,11 @@ export default function VehicleSpecific() {
                 {discountPercent > 0 && (
                   <span className="text-[10px] sm:text-xs font-bold text-[#0A1E3F] bg-[#0A1E3F]/10 px-1.5 py-0.5 rounded leading-none">
                     {discountPercent}% OFF
+                  </span>
+                )}
+                {isCurrentSelectionSoldOut && (
+                  <span className="text-[10px] sm:text-xs font-bold text-red-700 bg-red-100 border border-red-300 px-2 py-0.5 rounded uppercase tracking-wider leading-none">
+                    Sold Out
                   </span>
                 )}
                 <span className="text-[10px] text-[#0A1E3F]/60 font-medium ml-1">
@@ -984,11 +1057,22 @@ export default function VehicleSpecific() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full h-[48px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded-md shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                disabled={isCurrentSelectionSoldOut}
+                className={`w-full h-[48px] font-bold text-xs uppercase tracking-wider rounded-md shadow-sm flex items-center justify-center gap-2 transition ${
+                  isCurrentSelectionSoldOut
+                    ? 'bg-red-100 text-red-700 border-2 border-red-300 cursor-not-allowed'
+                    : 'bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] cursor-pointer'
+                }`}
               >
-                <span>ADD TO CART</span>
-                <span>-</span>
-                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                {isCurrentSelectionSoldOut ? (
+                  <span>SOLD OUT</span>
+                ) : (
+                  <>
+                    <span>ADD TO CART</span>
+                    <span>-</span>
+                    <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                  </>
+                )}
               </button>
             </div>
 
@@ -1143,7 +1227,7 @@ export default function VehicleSpecific() {
                     <Video className="w-7 h-7" />
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-white tracking-wide">
-                    Mahindra XUV 3XO Car Combo – 25W Fast Wireless Charger in Action
+                    {activeCarDisplayName} Car Combo – 25W Fast Wireless Charger in Action
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-300 max-w-md mx-auto leading-relaxed">
                     Place your video file in the codebase at:{' '}
@@ -1169,10 +1253,10 @@ export default function VehicleSpecific() {
             <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-4 sm:p-5 my-4 shadow-2xs">
               <div className="space-y-1.5 text-left">
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-[#0A1E3F] tracking-tight leading-snug my-0">
-                  QICDOCK Mahindra XUV 3XO Car Combo – One Charger, Three Mounting Options, Endless Convenience
+                  QICDOCK {activeCarDisplayName} Car Combo – One Charger, Three Mounting Options, Endless Convenience
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed my-0">
-                  Experience effortless in-car charging with the QICDOCK Mahindra XUV 3XO Car Combo, combining a powerful 25W magnetic wireless charger with three adaptable mounting solutions. Enjoy the freedom to position your phone on the AC vent, centre console, or rear passenger headrest for greater comfort and convenience.
+                  Experience effortless in-car charging with the QICDOCK {activeCarDisplayName} Car Combo, combining a powerful 25W magnetic wireless charger with three adaptable mounting solutions. Enjoy the freedom to position your phone on the AC vent, centre console, or rear passenger headrest for greater comfort and convenience.
                 </p>
               </div>
             </div>
@@ -1181,7 +1265,7 @@ export default function VehicleSpecific() {
             <div className="w-screen relative left-1/2 -translate-x-1/2 m-0 p-0 overflow-hidden select-none bg-black">
               <img
                 src={combined1Img}
-                alt="Mahindra XUV 3XO Car Combo All-in-One Setup"
+                alt={`${activeCarDisplayName} Car Combo All-in-One Setup`}
                 className="w-full h-auto block m-0 p-0 object-cover"
                 loading="lazy"
                 decoding="async"
@@ -1500,7 +1584,7 @@ export default function VehicleSpecific() {
               </div>
 
               <div className="divide-y divide-[#0A1E3F]/10 border-[1.5px] border-[#0A1E3F] rounded-lg overflow-hidden bg-[#FAF7F2] shadow-2xs">
-                {FAQ_ITEMS.map((faq, idx) => {
+                {faqItems.map((faq, idx) => {
                   const isOpen = openFaqIndex === idx;
                   return (
                     <div key={idx} className="transition-colors">
@@ -1559,6 +1643,7 @@ export default function VehicleSpecific() {
                 >
                   {CAR_OPTIONS.map(car => {
                     const isSelected = selectedCarId === car.id;
+                    const carSoldOut = isSoldOut(car.id);
                     return (
                       <button
                         type="button"
@@ -1566,12 +1651,15 @@ export default function VehicleSpecific() {
                         onClick={() => {
                           setSelectedCarId(car.id);
                           trackCarDockSelect(car.name, car.brand);
+                          if (VEHICLE_SPECIFIC_PATHS[car.id]) {
+                            navigate(VEHICLE_SPECIFIC_PATHS[car.id]);
+                          }
                         }}
                         className={`cursor-pointer shrink-0 snap-start w-[116px] min-w-[116px] flex flex-col rounded-[6px] select-none text-left transition-all group/card ${
                           isSelected 
                             ? 'shadow-sm' 
                             : 'hover:opacity-95'
-                        }`}
+                        } ${carSoldOut ? 'opacity-75' : ''}`}
                       >
                         {/* TOP DIV */}
                         <div className={`w-full p-2 h-[58px] flex flex-col justify-between rounded-t-[6px] bg-[#FAF7F2] ${
@@ -1590,6 +1678,11 @@ export default function VehicleSpecific() {
                                 <div className="w-1 h-1 rounded-full bg-transparent" />
                               )}
                             </div>
+                            {carSoldOut && (
+                              <span className="text-[8px] font-bold uppercase tracking-wider text-red-700 bg-red-100 px-1 py-0.2 rounded">
+                                Sold Out
+                              </span>
+                            )}
                           </div>
 
                           {/* Title Text: Car Brand & Model */}
@@ -1609,7 +1702,9 @@ export default function VehicleSpecific() {
                             ? 'border-b-2 border-x-2 border-t border-[#0A1E3F] bg-[#0A1E3F]/12' 
                             : 'border-[1.5px] border-t-0 border-[#0A1E3F]'
                         }`}>
-                          {car.id === 'universal' ? (
+                          {carSoldOut ? (
+                            <span className="w-full text-right text-[9px] font-bold text-red-700 uppercase tracking-wider">Sold Out</span>
+                          ) : car.id === 'universal' ? (
                             <span className="w-full text-right text-[9px] font-medium text-[#0A1E3F]/70">15cm x 8cm</span>
                           ) : (
                             <span className="w-full text-right text-[9px] font-bold text-[#0A1E3F]/60 uppercase tracking-wider">Customized</span>
@@ -1639,11 +1734,22 @@ export default function VehicleSpecific() {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex-[2] h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow cursor-pointer"
+            disabled={isCurrentSelectionSoldOut}
+            className={`flex-[2] h-[46px] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow ${
+              isCurrentSelectionSoldOut
+                ? 'bg-red-100 text-red-700 border-2 border-red-300 cursor-not-allowed'
+                : 'bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] cursor-pointer'
+            }`}
           >
-            <span>ADD TO CART</span>
-            <span>-</span>
-            <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+            {isCurrentSelectionSoldOut ? (
+              <span>SOLD OUT</span>
+            ) : (
+              <>
+                <span>ADD TO CART</span>
+                <span>-</span>
+                <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -1708,7 +1814,7 @@ export default function VehicleSpecific() {
                 </h3>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 mt-1.5 rounded bg-[#0A1E3F]/10 text-[#0A1E3F] text-xs font-bold uppercase tracking-wider">
                   <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Included in Mahindra XUV 3XO Car Combo</span>
+                  <span>Included in {activeCarDisplayName} Car Combo</span>
                 </div>
               </div>
 
