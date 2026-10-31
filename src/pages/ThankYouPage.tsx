@@ -7,13 +7,21 @@ export default function ThankYouPage() {
   const stateOrder = (location.state as any)?.order;
 
   const latestOrder = React.useMemo(() => {
-    if (stateOrder) return stateOrder;
+    // Clean up any leftover ₹5 test orders from localStorage
     try {
-      const savedOrders = JSON.parse(localStorage.getItem('quickdoc_orders') || '[]');
-      return savedOrders.length > 0 ? savedOrders[0] : null;
-    } catch {
-      return null;
+      const rawOrders = JSON.parse(localStorage.getItem('quickdoc_orders') || '[]');
+      const cleanedOrders = Array.isArray(rawOrders)
+        ? rawOrders.filter((o: any) => Number(o?.total ?? o?.amount ?? 0) > 10)
+        : [];
+      if (cleanedOrders.length !== rawOrders.length) {
+        localStorage.setItem('quickdoc_orders', JSON.stringify(cleanedOrders));
+      }
+    } catch {}
+
+    if (stateOrder && Number(stateOrder.total ?? stateOrder.amount ?? 0) > 10) {
+      return stateOrder;
     }
+    return null;
   }, [stateOrder]);
 
   useEffect(() => {

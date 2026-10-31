@@ -236,44 +236,6 @@ export default function CartPage() {
                     </div>
                   );
                 })}
-
-                {/* Smart Recommendation Upsell */}
-                {hasChargerWithoutStand && (
-                  <div className="bg-gradient-to-r from-[#0A1E3F] to-[#152B52] text-[#F4F0E6] rounded-xl p-3 border border-[#0A1E3F] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={airVentImg}
-                        alt="Recommended Mount"
-                        className="w-12 h-12 rounded-lg object-cover bg-white p-0.5 shrink-0"
-                      />
-                      <div>
-                        <div className="inline-flex items-center gap-1 text-amber-400 text-[9px] font-bold uppercase tracking-widest mb-0.5">
-                          <Sparkles className="w-2.5 h-2.5" /> Recommended Add-On
-                        </div>
-                        <h4 className="text-xs sm:text-sm font-bold leading-tight">
-                          Need a Mount for your Charging Pad?
-                        </h4>
-                        <p className="text-[11px] text-[#F4F0E6]/80">
-                          Add our 360° Air Vent Holder Base for just <span className="font-bold text-white">₹299</span>
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
-                      <Link
-                        to="/category/stand-alone"
-                        className="text-[10px] font-bold uppercase tracking-wider text-[#F4F0E6]/80 hover:text-white underline px-1.5 py-1"
-                      >
-                        View All
-                      </Link>
-                      <button
-                        onClick={handleAddRecommendedStand}
-                        className="bg-amber-400 hover:bg-amber-300 text-[#0A1E3F] px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1 cursor-pointer shrink-0 shadow-xs"
-                      >
-                        <Plus className="w-3 h-3" /> Add ₹299
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
 

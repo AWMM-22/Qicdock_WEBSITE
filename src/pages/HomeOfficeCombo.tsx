@@ -522,15 +522,15 @@ export default function HomeOfficeCombo() {
         </div>
       )}
 
-      {/* Main Container */}
-      <div className="flex flex-col lg:flex-row w-full max-w-[1720px] mx-auto min-h-screen relative">
+      {/* Main Top 2-Column Container */}
+      <div className="flex flex-col lg:flex-row w-full max-w-[1560px] mx-auto relative lg:items-start">
         
         {/* ======================================================== */}
         {/* TOP / LEFT: STICKY PREVIEW STAGE                         */}
         {/* ======================================================== */}
-        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-12 lg:self-start bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
+        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-20 lg:self-start bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
           shouldHideTopImage 
-            ? '-translate-y-full opacity-0 pointer-events-none' 
+            ? 'max-lg:-translate-y-full max-lg:opacity-0 max-lg:pointer-events-none lg:translate-y-0 lg:opacity-100' 
             : 'translate-y-0 opacity-100'
         }`}>
         
@@ -875,6 +875,16 @@ export default function HomeOfficeCombo() {
                 </div>
               </div>
             </div>
+
+          </div>
+        </div>
+      </div>
+
+      {/* ======================================================== */}
+      {/* BELOW-THE-FOLD: VIDEO, ECOSYSTEM, STAND SECTIONS & FAQS  */}
+      {/* ======================================================== */}
+      <div className="w-full px-3 sm:px-6 lg:px-10 pb-2 sm:pb-2 lg:pb-10 bg-[#F4F0E6]">
+        <div className="max-w-[620px] lg:max-w-[1040px] mx-auto w-full space-y-3 sm:space-y-4 lg:space-y-6">
 
             {/* ======================================================== */}
             {/* FULL-SCREEN WIDTH PRODUCT VIDEO SECTION                  */}
@@ -1228,8 +1238,6 @@ export default function HomeOfficeCombo() {
 
         {/* Comparison Modal */}
         <CompareModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
-
-      </div>
 
       {/* ======================================================== */}
       {/* MODAL: MODULE "VIEW MORE" DETAILS & GALLERY              */}

@@ -237,116 +237,6 @@ export default function HomePage() {
   ];
 
   const categoryProductsMap: Record<string, CategoryItem[]> = {
-    'vehicle-specific': [
-      {
-        id: 'fronx',
-        title: 'Maruti Suzuki Fronx 25W Dock',
-        tag: 'Fronx 2023-25',
-        desc: 'Custom console tray fast wireless charging dock with MagSafe hold.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'Best Seller',
-        img: fronxEtcImg,
-        link: '/product/fronx',
-        cta: 'View Fronx Dock'
-      },
-      {
-        id: 'ertiga',
-        title: 'Maruti Suzuki Ertiga 25W Dock',
-        tag: 'Ertiga 2019-25',
-        desc: 'Cooled console cavity integration with high-traction silicone.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'High Demand',
-        img: ertigaImg,
-        link: '/product/ertiga',
-        cta: 'View Ertiga Dock'
-      },
-      {
-        id: 'swift',
-        title: 'Maruti Suzuki Swift (4th Gen) Dock',
-        tag: 'Swift 2024-25',
-        desc: 'Contoured dashboard console tray 25W magnetic pad.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'Latest Gen',
-        img: swiftDzireImg,
-        link: '/product/swift',
-        cta: 'View Swift Dock'
-      },
-      {
-        id: '3xo',
-        title: 'Mahindra XUV 3XO 25W Dock',
-        tag: '3XO 2024-25',
-        desc: 'Center console tray dock tailored specifically for XUV 3XO cockpit.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'New Arrival',
-        img: threeXoImg,
-        link: '/product/3xo',
-        cta: 'View 3XO Dock'
-      },
-      {
-        id: 'baleno',
-        title: 'Maruti Suzuki Baleno 25W Dock',
-        tag: 'Baleno 2022-25',
-        desc: 'Direct drop-in console cavity 25W wireless charging pad.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'OEM Direct',
-        img: fronxEtcImg,
-        link: '/product/baleno',
-        cta: 'View Baleno Dock'
-      },
-      {
-        id: 'taisor',
-        title: 'Toyota Cruiser Taisor 25W Dock',
-        tag: 'Taisor 2024-25',
-        desc: 'Dashboard console OEM-fit 25W fast wireless dock.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'New Release',
-        img: fronxEtcImg,
-        link: '/product/taisor',
-        cta: 'View Taisor Dock'
-      },
-      {
-        id: 'glanza',
-        title: 'Toyota Glanza 25W Dock',
-        tag: 'Glanza 2022-25',
-        desc: 'Lower gear storage 25W rapid magnetic charging tray.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'Direct Fit',
-        img: fronxEtcImg,
-        link: '/product/glanza',
-        cta: 'View Glanza Dock'
-      },
-      {
-        id: 'dzire',
-        title: 'Maruti Suzuki Dzire 25W Dock',
-        tag: 'Dzire 2020-25',
-        desc: 'Custom console pocket 25W magnetic charging hub.',
-        price: '₹2,349',
-        originalPrice: '₹3,449',
-        badge: 'OEM Fit',
-        img: swiftDzireImg,
-        link: '/product/dzire',
-        cta: 'View Dzire Dock'
-      },
-      {
-        id: 'universal',
-        title: 'Universal Automotive Charging Pad',
-        tag: 'Universal Fit',
-        desc: 'High-friction nano-suction silicone 25W pad for any car dashboard or console.',
-        price: '₹2,098',
-        originalPrice: '₹3,299',
-        badge: 'All Vehicles',
-        img: universalPadImg,
-        link: '/product/universal',
-        cta: 'View Universal Pad'
-      }
-    ],
     'home-office': [
       {
         id: 'ho-combo',
@@ -836,7 +726,7 @@ export default function HomePage() {
       {/* About Us Highlight Section */}
       <section className="bg-[#FAF7F0] w-full py-6 sm:py-7 md:py-8 px-4 md:px-8 border-t border-[#0A1E3F]/20">
         <div className="max-w-[1400px] mx-auto">
-          <div className="space-y-3 max-w-4xl text-left">
+          <div className="space-y-3 max-w-4xl text-left lg:mx-auto lg:text-center">
             <span className="text-[#0A1E3F] text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase bg-[#0A1E3F]/10 border border-[#0A1E3F]/25 px-2.5 py-0.5 rounded-none inline-block">
               ABOUT QICDOCK
             </span>
@@ -851,7 +741,7 @@ export default function HomePage() {
                 The charger can be combined/used with car specific car console mount give it your car an aesthetic look. You can order custom car dock for Fronx, Baleno, Swift, Dzire, Ertiga, Glanza, Taisor and 3XO with more car models to be added soon.
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-start gap-4 pt-1.5">
+            <div className="flex flex-wrap items-center justify-start lg:justify-center gap-4 pt-1.5">
               <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#0A1E3F]">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 <span>100% Fit Guarantee</span>

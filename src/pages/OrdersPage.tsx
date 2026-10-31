@@ -59,10 +59,14 @@ export default function OrdersPage() {
 
   const filterOrdersForCurrentUser = (allLocalOrders: any[], currentEmail?: string | null) => {
     const normalizedEmail = (currentEmail || '').trim().toLowerCase();
+    // Exclude any old ₹5 test orders
+    const validOrders = (Array.isArray(allLocalOrders) ? allLocalOrders : []).filter(
+      (o) => Number(o?.total ?? o?.amount ?? 0) > 10
+    );
     if (!normalizedEmail) {
-      return allLocalOrders;
+      return validOrders;
     }
-    return allLocalOrders.filter((o) => {
+    return validOrders.filter((o) => {
       const oEmail = (o.email || o.userEmail || o.shippingDetails?.email || o.shippingDetails?.userEmail || '').trim().toLowerCase();
       // Keep orders that match the logged-in user's email or legacy local orders created in this browser without an email tag
       return !oEmail || oEmail === normalizedEmail;
@@ -71,7 +75,13 @@ export default function OrdersPage() {
 
   useEffect(() => {
     const savedOrders = JSON.parse(localStorage.getItem('quickdoc_orders') || '[]');
-    const userLocalOrders = filterOrdersForCurrentUser(savedOrders, user?.email);
+    const cleanedSaved = Array.isArray(savedOrders)
+      ? savedOrders.filter((o: any) => Number(o?.total ?? o?.amount ?? 0) > 10)
+      : [];
+    if (cleanedSaved.length !== savedOrders.length) {
+      localStorage.setItem('quickdoc_orders', JSON.stringify(cleanedSaved));
+    }
+    const userLocalOrders = filterOrdersForCurrentUser(cleanedSaved, user?.email);
     setOrders(userLocalOrders);
     fetchOrdersFromServer(userLocalOrders, user?.email);
   }, [user?.email]);
@@ -105,14 +115,16 @@ export default function OrdersPage() {
         if (res.ok) {
           const serverOrders = await res.json();
           if (Array.isArray(serverOrders) && serverOrders.length > 0) {
-            serverOrders.forEach((so: any) => {
-              const idx = merged.findIndex(o => o.id === so.id);
-              if (idx >= 0) {
-                merged[idx] = { ...merged[idx], ...so };
-              } else {
-                merged.push(so);
-              }
-            });
+            serverOrders
+              .filter((so: any) => Number(so?.total ?? so?.amount ?? 0) > 10)
+              .forEach((so: any) => {
+                const idx = merged.findIndex(o => o.id === so.id);
+                if (idx >= 0) {
+                  merged[idx] = { ...merged[idx], ...so };
+                } else {
+                  merged.push(so);
+                }
+              });
           }
         }
       }

@@ -25,14 +25,17 @@ import {
   ThermometerSnowflake,
   Smartphone,
   Layers,
-  Award
+  Award,
+  SlidersHorizontal
 } from 'lucide-react';
 import { addToCart, getCartItems } from '../lib/cart';
-import { trackComboUpgrade, trackCarDockSelect } from '../lib/analytics';
+import { trackCarDockSelect } from '../lib/analytics';
+import CompareModal from '../components/CompareModal';
+import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 // Real asset imports
 import allInOneComboImg from '../assets/images/homeoffice1.jpeg';
-import comboImage1Img from '../assets/images/xuv-3xo.png';
+import comboImage1Img from '../assets/images/3in1 copy.webp';
 import centerMountImg from '../assets/images/center_mount_1788721138616.webp';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 import headrestMountImg from '../assets/images/headrest_mount.webp';
@@ -40,20 +43,22 @@ import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp'
 import dzireSwiftImg from '../assets/images/Dzire and Swift.webp';
 import ertigaImg from '../assets/images/Ertiga.webp';
 import xuv3xoImg from '../assets/images/3XO.webp';
-import combinedImg from '../assets/images/xuv-3xo.png';
-import combined1Img from '../assets/images/xuv-3xo.png';
+import combinedImg from '../assets/images/3in1 copy.webp';
+import combined1Img from '../assets/images/threein1combomain.png';
+import mainCarousel2 from '../assets/images/main carousel 2 .png';
+import mainCarousel3 from '../assets/images/main carousel 3.png';
 import mainCarousel4 from '../assets/images/main carousel 4.jpeg';
-import mainCarousel5 from '../assets/images/homeoffice3.jpeg';
-import mainCarousel6 from '../assets/images/wallstand_1.jpeg';
+import mainCarousel5 from '../assets/images/main carousel 5.png';
+import mainCarousel6 from '../assets/images/main carousel 6.png';
 
 // TOP CAROUSEL ITEMS
 const TOP_CAROUSEL_ITEMS = [
-  { type: 'video', src: '/videos/carspecific-video.mp4', alt: 'Mahindra XUV 3XO Wireless Phone Charger Video' },
-  { type: 'image', src: comboImage1Img, alt: 'Mahindra XUV 3XO Wireless Phone Charger' },
-  { type: 'image', src: allInOneComboImg, alt: '3-in-1 Car Combo – 25W Wireless Charger | Charging Pad + 3 Stands' },
-  { type: 'image', src: mainCarousel4, alt: 'QICDOCK Car Combo View 4' },
-  { type: 'image', src: mainCarousel5, alt: 'QICDOCK Car Combo View 5' },
-  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Car Combo View 6' }
+  { type: 'video', src: '/videos/car-combo-video.mp4', alt: 'QICDOCK Mahindra XUV 3XO Car Combo Video' },
+  { type: 'image', src: mainCarousel2, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 2' },
+  { type: 'image', src: mainCarousel3, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 3' },
+  { type: 'image', src: mainCarousel4, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 4' },
+  { type: 'image', src: mainCarousel5, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 5' },
+  { type: 'image', src: mainCarousel6, alt: 'QICDOCK Mahindra XUV 3XO Car Combo View 6' }
 ];
 
 // CAR MODEL OPTIONS
@@ -187,6 +192,44 @@ interface ModuleOption {
 
 const MODULE_OPTIONS: ModuleOption[] = [
   {
+    id: 'vent',
+    name: 'AC Air Vent Mobile Stand',
+    price: 499,
+    mrp: 999,
+    thumbImg: airVentImg,
+    stageImg: airVentImg,
+    slotStyles: { left: '160px', top: '340px', width: '210px', height: '210px', zIndex: 100 },
+    description: 'A stable, secure mount for your car AC vent.',
+    features: [
+      '1. AC Airflow Cooling: Cool air from the AC vent helps manage heat buildup behind the charger, supporting consistent charging during navigation and long drives.',
+      '2. Secure Vent Grip: Durable metal hook attachment holds the stand firmly onto compatible car vent slats, helping minimize movement and maintain stability on the road.',
+      '3. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
+    ],
+    galleryImages: [
+      airVentImg,
+      combinedImg
+    ]
+  },
+  {
+    id: 'rear',
+    name: 'Rear Passenger Headrest Stand',
+    price: 499,
+    mrp: 999,
+    thumbImg: headrestMountImg,
+    stageImg: headrestMountImg,
+    slotStyles: { left: '460px', top: '340px', width: '210px', height: '210px', zIndex: 99 },
+    description: 'QICDOCK brings wireless charging to rear passengers with a dedicated headrest mount. Enjoy easy phone access, hands-free entertainment, and convenient 25W magnetic wireless charging throughout your journey.',
+    features: [
+      '1) Easy Access: One hand operation with easy phone access for convinient on the go.',
+      '2) Secure Headrest Grip: Strong metal hook design attaches firmly to the headrest rod, holding the mount steady even on bumpy rides.',
+      '3) Easy Install & Clean Setup: Installs quickly without tools and keeps the phone mounted neatly behind the seat for a clutter-free rear-seat experience.'
+    ],
+    galleryImages: [
+      headrestMountImg,
+      combinedImg
+    ]
+  },
+  {
     id: 'tray',
     name: 'Universal Centre Console Dock',
     price: 500,
@@ -208,6 +251,7 @@ const MODULE_OPTIONS: ModuleOption[] = [
   }
 ];
 
+
 const TECHNICAL_SPECS = [
   { label: 'Wireless Protocol', value: 'Qi Standards' },
   { label: 'Power Output', value: '25W Peak Wireless Fast Charging' },
@@ -225,40 +269,61 @@ const WHATS_IN_THE_BOX = [
   '1x Manual'
 ];
 
-// FAQ matching the Car Combo 25W Wireless Charging Ecosystem
+// FAQ matching the 3-in-1 Car Combo 25W Wireless Charging Ecosystem
 const FAQ_ITEMS = [
   {
-    q: 'What is the Car Combo 25W Wireless Charger Ecosystem?',
-    a: 'The QicDock Car Combo features a 25W Wireless Charger + 3 versatile stands (AC Air Vent Mobile Stand, Rear Passenger Headrest Stand, and Universal Centre Console Dock) for flexible mounting across your car. Designed for magnetic-safe iPhone charging, it keeps compatible phones aligned and charged at 25W.'
+    q: '1. Why should I buy the Mahindra XUV 3XO Car Combo instead of a regular car charger?',
+    a: 'Unlike regular chargers with one fixed charging spot, QICDOCK offers three mounting locations using a single 25W charging pad, providing flexibility and reducing cable clutter.'
   },
   {
-    q: 'What comes in the box with the Car Combo?',
-    a: 'The package contains: (1) 25W Wireless Charging Pad, (2) AC Air Vent Mobile Stand, (3) Rear Passenger Headrest Stand, (4) Universal Centre Console Dock, and (5) User Manual.'
+    q: '2. Can I keep all three stands installed in my car?',
+    a: 'Yes! All three stands can remain installed. Simply slide the charging pad from one stand to another whenever needed, without reinstalling the stands.'
   },
   {
-    q: 'Will the custom console dock fit my specific car model?',
-    a: 'Yes! When configuring your combo, you select your car or choose universal. Each dock is precision-molded for your specific vehicle console or universal fit to drop snugly into place without adhesives or drilling.'
+    q: "3. Will the AC Vent Stand fit my car's air vents?",
+    a: "The AC Vent Stand is designed for compatible horizontal air vents. Ensure your vehicle's vent slats are suitable for secure installation."
   },
   {
-    q: 'Which phone models are compatible?',
-    a: 'Supports Apple iPhones (12 through 18 Pro Max/Pro/Plus/mini/Air series), Samsung Galaxy, Google Pixel, and other Qi-standard compatible smartphones. Note: Some phones require an external magnetic case for optimal alignment.'
+    q: '4. Can rear-seat passengers use the QICDOCK charger?',
+    a: 'Yes! The Rear Passenger Headrest Stand attaches to a compatible headrest rod, allowing passengers to conveniently access the charger while travelling.'
+  },
+  {
+    q: '5. Will my phone stay securely attached while driving on rough roads?',
+    a: "QICDOCK's magnetic charging pad is designed to hold compatible phones during normal driving. For better grip, use a MagSafe-compatible phone or magnetic case."
+  },
+  {
+    q: '6. Can I charge three phones simultaneously with the Mahindra XUV 3XO Car Combo?',
+    a: 'No. The combo includes one wireless charging pad and three interchangeable stands. You can charge one compatible phone at a time.'
+  },
+  {
+    q: '7. Will I face heating-related issues while charging?',
+    a: 'Some heating is normal. Temperatures above 28°C, heavy phone usage, and poor ventilation, especially inside a centre console, may increase heat and reduce charging speed.'
+  },
+  {
+    q: '8. Which cars are compatible with QICDOCK?',
+    a: 'QICDOCK offers a Universal Centre Console Dock (15 × 8 cm) designed for most cars, along with dedicated variants for Maruti Suzuki Fronx, Baleno, Swift, Dzire, and Ertiga; Toyota Taisor and Glanza; and Mahindra XUV 3XO. Fitment depends on the selected variant.'
+  },
+  {
+    q: '9. Does QICDOCK work only in cars?',
+    a: 'No! QICDOCK is a modular charging ecosystem designed for your car, home, and office. Choose from the Mahindra XUV 3XO Car Combo, 2-in-1 Home & Office Combo, or 5-in-1 All-in-One Combo, all using the same interchangeable wireless charging pad.'
   }
 ];
 
-export default function VehicleSpecific() {
-    return (
-        <CarCombo />
-    );
-}
 
-// Re-using CarCombo component here is a temporary fix, ideally move CarCombo to a shared component
-function CarCombo() {
+
+export default function VehicleSpecific() {
   const navigate = useNavigate();
 
-  // State: selected car (defaults to Universal)
-  const [selectedCarId, setSelectedCarId] = useState<string>('universal');
+  // State: selected car (defaults to Mahindra XUV 3XO)
+  const [selectedCarId, setSelectedCarId] = useState<string>('3xo');
 
-  // State: selected modules (default: all 3 modules selected)
+  // State: selected combo plan ('3in1' by default, or 'vehicle' for Vehicle Specific)
+  const [selectedComboType, setSelectedComboType] = useState<'3in1' | 'vehicle'>('3in1');
+
+  // State: comparison expand/collapse (half-blur effect)
+  const [isComparisonExpanded, setIsComparisonExpanded] = useState<boolean>(false);
+
+  // State: selected modules (default: all 3 modules selected for 3-in-1)
   const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>(['vent', 'rear', 'tray']);
 
   // State: "See it in action" toggle
@@ -288,7 +353,7 @@ function CarCombo() {
   const [showAllFaqs, setShowAllFaqs] = useState<boolean>(false);
 
   // State: Product Video
-  const [videoUrl, setVideoUrl] = useState<string>('/videos/carspecific-video.mp4');
+  const [videoUrl, setVideoUrl] = useState<string>('/videos/car-combo-video.mp4');
   const [videoError, setVideoError] = useState<boolean>(false);
   const [isPastVideo, setIsPastVideo] = useState<boolean>(false);
   const [isVideoHovered, setIsVideoHovered] = useState<boolean>(false);
@@ -403,6 +468,7 @@ function CarCombo() {
   // State: Modal for "View more"
   const [activeModalModule, setActiveModalModule] = useState<ModuleOption | null>(null);
   const [activeModalImageIdx, setActiveModalImageIdx] = useState<number>(0);
+  const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);
 
   // Notification for added to cart
   const [addedToast, setAddedToast] = useState<boolean>(false);
@@ -435,16 +501,30 @@ function CarCombo() {
     }
   };
 
-  // Price calculations driven by selected car:
-  // Universal: ₹2,335 (cancelled ₹3,007 -> 22% OFF)
-  // All other cars: ₹2,571 (cancelled ₹3,255 -> 21% OFF)
+  // Switch between 3-in-1 Combo and Vehicle Specific
+  const handleSelectComboType = (type: '3in1' | 'vehicle') => {
+    setSelectedComboType(type);
+    if (type === 'vehicle') {
+      setSelectedModuleIds(['tray']);
+    } else {
+      setSelectedModuleIds(['vent', 'rear', 'tray']);
+    }
+  };
+
+  // Price calculations driven by selected combo type & car:
   const totalPrice = useMemo(() => {
+    if (selectedComboType === 'vehicle') {
+      return 2152;
+    }
     return currentCar.price;
-  }, [currentCar]);
+  }, [selectedComboType, currentCar]);
 
   const totalMrp = useMemo(() => {
+    if (selectedComboType === 'vehicle') {
+      return 2836;
+    }
     return currentCar.mrp;
-  }, [currentCar]);
+  }, [selectedComboType, currentCar]);
 
   const discountPercent = useMemo(() => {
     if (totalMrp <= totalPrice) return 0;
@@ -459,13 +539,15 @@ function CarCombo() {
       .join(', ');
 
     addToCart({
-      id: `car-combo-${currentCar.id}-${selectedModuleIds.sort().join('-')}`,
-      name: `Mahindra XUV 3XO Wireless Phone Charger | Charging Pad`,
+      id: `vehicle-specific-${selectedComboType}-${currentCar.id}-${selectedModuleIds.sort().join('-')}`,
+      name: selectedComboType === 'vehicle'
+        ? `Mahindra XUV 3XO Wireless Phone Charger | Charging Pad + Console Dock`
+        : `Mahindra XUV 3XO Car Combo | 25W Wireless Charger | Charging Pad + 3 Stands`,
       price: totalPrice,
       originalPrice: totalMrp,
-      image: currentCar.imgThumb,
+      image: mainCarousel2,
       quantity: 1,
-      variant: `${currentCar.name} (${currentCar.brand}) with ${selectedNames || 'Standard Modules'}`
+      variant: `${selectedComboType === 'vehicle' ? 'Vehicle Specific' : '3-in-1 Combo'} - ${currentCar.name} (${currentCar.brand}) with ${selectedNames || 'Standard Modules'}`
     });
 
     setAddedToast(true);
@@ -479,19 +561,19 @@ function CarCombo() {
       {addedToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:top-6 md:right-6 z-50 bg-[#0A1E3F] text-[#F4F0E6] px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 animate-fade-in text-sm font-semibold">
           <Check className="w-4 h-4 text-[#F4F0E6]" />
-          <span>Added Car Combo to your bag!</span>
+          <span>Added Mahindra XUV 3XO Car Combo to your bag!</span>
         </div>
       )}
 
-      {/* Main Container */}
-      <div className="flex flex-col lg:flex-row w-full max-w-[1720px] mx-auto min-h-screen relative">
+      {/* Main Top 2-Column Container */}
+      <div className="flex flex-col lg:flex-row w-full max-w-[1560px] mx-auto relative lg:items-start">
         
         {/* ======================================================== */}
         {/* TOP / LEFT: STICKY PREVIEW STAGE                         */}
         {/* ======================================================== */}
-        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-12 lg:self-start bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
+        <div className={`w-full lg:w-1/2 relative lg:sticky lg:top-20 lg:self-start bg-[#F4F0E6] border-b lg:border-b-0 lg:border-r border-[#0A1E3F]/10 flex flex-col z-20 overflow-hidden p-0 m-0 transition-all duration-500 ease-in-out ${
           shouldHideTopImage 
-            ? '-translate-y-full opacity-0 pointer-events-none' 
+            ? 'max-lg:-translate-y-full max-lg:opacity-0 max-lg:pointer-events-none lg:translate-y-0 lg:opacity-100' 
             : 'translate-y-0 opacity-100'
         }`}>
           
@@ -501,7 +583,7 @@ function CarCombo() {
             <span>/</span>
             <span onClick={() => navigate('/category')} className="hover:underline cursor-pointer">Category</span>
             <span>/</span>
-            <span className="text-[#0A1E3F] font-semibold">CarCombo</span>
+            <span className="text-[#0A1E3F] font-semibold">Mahindra XUV 3XO Car Combo</span>
           </div>
 
           {/* Product Image Stage Carousel (Includes all_in_1combo, Matte Black Hook, Minimalist Wall-Mount, combo image 1) */}
@@ -588,13 +670,13 @@ function CarCombo() {
         {/* ======================================================== */}
         {/* BOTTOM / RIGHT: CONFIGURATOR CONTROLS & SELECTION         */}
         {/* ======================================================== */}
-        <div className="w-full lg:w-1/2 flex flex-col justify-between px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-2 sm:pb-2 lg:pb-2 bg-[#F4F0E6]">
-          <div className="max-w-[660px] mx-auto w-full space-y-3 sm:space-y-4">
+        <div className="w-full lg:w-1/2 flex flex-col justify-between px-3 sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-2 sm:pb-2 lg:pb-2 bg-[#F4F0E6]">
+          <div className="max-w-[620px] mx-auto w-full space-y-3 sm:space-y-4">
             
             {/* Header: Title & Pricing */}
             <div className="border-b border-[#0A1E3F]/15 pb-2 sm:pb-3">
               <h1 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1">
-                Mahindra XUV 3XO Wireless Phone Charger | Charging Pad
+                Mahindra XUV 3XO Car Combo | 25W Wireless Charger | Charging Pad + 3 Stands
               </h1>
               
               {/* Pricing Row */}
@@ -616,306 +698,208 @@ function CarCombo() {
               </div>
             </div>
 
-            {/* COMBO COMPARISON: 3 LONG DIVS IN 1 ROW */}
-            <section className="pt-1 pb-1">
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 items-stretch">
-                
-                {/* 1st Column: Vehicle Specific */}
-                <div className="flex flex-col">
-                  {/* Top offset so card body aligns with columns 2 & 3 */}
-                  <div className="h-6 sm:h-7" />
-                  <div className="flex-1 flex flex-col justify-between rounded-xl border-2 border-[#0A1E3F] bg-[#FAF7F2] px-2.5 py-2.5 sm:px-3.5 sm:py-3 shadow-sm">
-                    <div>
-                      <div className="pb-2 mb-2.5 border-b border-[#0A1E3F]/15 text-center">
-                        <h3 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-wide text-[#0A1E3F] leading-tight">
-                          Vehicle Specific
-                        </h3>
-                        <p className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-[#0A1E3F]/60 mt-0.5">
-                          Single Stand Setup
-                        </p>
-                      </div>
-                      <ul className="space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F]">
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">25W Charger</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">Console Dock</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/45">
-                          <span className="leading-tight">AC Vent Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
-                            <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/45">
-                          <span className="leading-tight">Headrest Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
-                            <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/45">
-                          <span className="leading-tight">Table Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
-                            <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/45">
-                          <span className="leading-tight">Wall Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
-                            <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                    <div className="mt-3 pt-2 border-t border-[#0A1E3F]/10 text-center">
-                      <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#0A1E3F] bg-[#0A1E3F]/10 px-2.5 py-0.5 rounded">
-                        Selected
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2nd Column: 3-in-1 Combo */}
-                <div className="flex flex-col">
-                  {/* Amount Saved Header connected flush with 3-in-1 div */}
-                  <div className="h-6 sm:h-7 flex items-center justify-center bg-emerald-700 text-[#FAF7F2] rounded-t-xl border border-b-0 border-emerald-700 px-2">
-                    <span className="w-full text-center text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
-                      Save ₹{selectedCarId === 'universal' ? '672' : '684'}
-                    </span>
-                  </div>
+            {/* COMBO COMPARISON: CURRENT & 3-IN-1 COMPARE WITH HALF-VISIBLE BLUR & DEFAULT 3-IN-1 SELECTION */}
+            <section className="pt-1 pb-1 relative">
+              <div
+                className={`relative overflow-hidden transition-[max-height] duration-500 ease-in-out ${
+                  isComparisonExpanded ? 'max-h-[600px]' : 'max-h-[118px] sm:max-h-[124px]'
+                }`}
+              >
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 items-stretch">
+                  
+                  {/* 1st Column: 3-in-1 Car Combo (Selected by Default) */}
                   <div
-                    onClick={() => {
-                      trackComboUpgrade('Vehicle Specific', '3-in-1 Car Combo', selectedCarId === 'universal' ? 672 : 684);
-                      navigate('/category/3-in-1-car-combo-25W-wireless-charger');
-                    }}
-                    className="flex-1 flex flex-col justify-between rounded-b-xl border border-t-0 border-[#0A1E3F]/25 hover:border-[#0A1E3F] bg-[#FAF7F2] px-2.5 py-2.5 sm:px-3.5 sm:py-3 shadow-sm transition cursor-pointer group"
+                    onClick={() => handleSelectComboType('3in1')}
+                    className="flex flex-col cursor-pointer group"
                   >
-                    <div>
-                      <div className="pb-2 mb-2.5 border-b border-[#0A1E3F]/15 text-center">
-                        <h3 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-wide text-[#0A1E3F] leading-tight">
-                          3-in-1 Combo
-                        </h3>
-                        <p className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-[#0A1E3F]/60 mt-0.5">
-                          Complete Car Kit
-                        </p>
-                      </div>
-                      <ul className="space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F]">
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">25W Charger</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">Console Dock</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">AC Vent Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">Headrest Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/45">
-                          <span className="leading-tight">Table Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
-                            <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/45">
-                          <span className="leading-tight">Wall Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
-                            <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                    <div className="mt-3 pt-2 border-t border-[#0A1E3F]/10 text-center">
-                      <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FAF7F2] bg-[#0A1E3F] group-hover:bg-[#0A1E3F]/90 px-2.5 py-0.5 rounded transition">
-                        Upgrade →
+                    {/* Header connected flush with 3-in-1 Combo div */}
+                    <div
+                      className={`h-6 sm:h-7 flex items-center justify-center rounded-t-xl border-2 border-b-0 border-[#0A1E3F] px-2 transition-colors ${
+                        selectedComboType === '3in1'
+                          ? 'bg-[#0A1E3F] text-[#F4F0E6]'
+                          : 'bg-[#0A1E3F]/15 text-[#0A1E3F] group-hover:bg-[#0A1E3F]/25'
+                      }`}
+                    >
+                      <span className="w-full text-center text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                        {selectedComboType === '3in1' ? 'Current' : '+ ₹419'}
                       </span>
                     </div>
+                    <div
+                      className={`flex-1 flex flex-col justify-between rounded-b-xl border-2 border-[#0A1E3F] px-2.5 py-2.5 sm:px-3.5 sm:py-3 transition-all ${
+                        selectedComboType === '3in1'
+                          ? 'bg-[#0A1E3F]/10 shadow-md ring-1 ring-[#0A1E3F]'
+                          : 'bg-[#FAF7F2] shadow-sm opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <div>
+                        <div className="pb-2 mb-2.5 border-b border-[#0A1E3F]/15 text-center relative z-20">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <span
+                              className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                                selectedComboType === '3in1'
+                                  ? 'bg-[#0A1E3F] text-[#F4F0E6]'
+                                  : 'border border-[#0A1E3F]/40 bg-white'
+                              }`}
+                            >
+                              {selectedComboType === '3in1' && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                            </span>
+                            <h3 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-wide text-[#0A1E3F] leading-tight">
+                              3-in-1 Combo
+                            </h3>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-[#0A1E3F]/60 mt-0.5">
+                            Complete Car Kit
+                          </p>
+                        </div>
+                        <ul className={`space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F] transition-opacity duration-300 ${!isComparisonExpanded ? 'opacity-0 pointer-events-none select-none' : 'opacity-100'}`}>
+                          <li className="flex items-center justify-between gap-1">
+                            <span className="leading-tight">25W Charger</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                          <li className="flex items-center justify-between gap-1">
+                            <span className="leading-tight">Console Dock</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                          <li className="flex items-center justify-between gap-1">
+                            <span className="leading-tight">AC Vent Mount</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                          <li className="flex items-center justify-between gap-1">
+                            <span className="leading-tight">Rear Seat Mount</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div className="mt-3 pt-2 border-t border-[#0A1E3F]/15 text-center">
+                        <span className="inline-block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#0A1E3F]">
+                          {selectedComboType === '3in1' ? 'Selected' : 'Select 3-in-1'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
 
-                {/* 3rd Column: 5-in-1 Combo */}
-                <div className="flex flex-col">
-                  {/* Amount Saved Header connected flush with 5-in-1 div */}
-                  <div className="h-6 sm:h-7 flex items-center justify-center bg-[#0A1E3F] text-[#FAF7F2] rounded-t-xl border border-b-0 border-[#0A1E3F] px-2">
-                    <span className="w-full text-center text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
-                      Save ₹{selectedCarId === 'universal' ? '821' : '833'}
-                    </span>
-                  </div>
+                  {/* 2nd Column: Vehicle Specific */}
                   <div
-                    onClick={() => {
-                      trackComboUpgrade('Vehicle Specific', '5-in-1 Car Combo', selectedCarId === 'universal' ? 821 : 833);
-                      navigate('/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands');
-                    }}
-                    className="flex-1 flex flex-col justify-between rounded-b-xl border border-t-0 border-[#0A1E3F]/25 hover:border-[#0A1E3F] bg-[#FAF7F2] px-2.5 py-2.5 sm:px-3.5 sm:py-3 shadow-sm transition cursor-pointer group"
+                    onClick={() => handleSelectComboType('vehicle')}
+                    className="flex flex-col cursor-pointer group"
                   >
-                    <div>
-                      <div className="pb-2 mb-2.5 border-b border-[#0A1E3F]/15 text-center">
-                        <h3 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-wide text-[#0A1E3F] leading-tight">
-                          5-in-1 Combo
-                        </h3>
-                        <p className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-[#0A1E3F]/60 mt-0.5">
-                          Car + Home & Office
-                        </p>
-                      </div>
-                      <ul className="space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F]">
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">25W Charger</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">Console Dock</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">AC Vent Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">Headrest Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">Table Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-1">
-                          <span className="leading-tight">Wall Stand</span>
-                          <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                    <div className="mt-3 pt-2 border-t border-[#0A1E3F]/10 text-center">
-                      <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FAF7F2] bg-[#0A1E3F] group-hover:bg-[#0A1E3F]/90 px-2.5 py-0.5 rounded transition">
-                        Upgrade →
+                    {/* Header connected flush with Vehicle Specific div */}
+                    <div
+                      className={`h-6 sm:h-7 flex items-center justify-center rounded-t-xl border-2 border-b-0 border-[#0A1E3F] px-2 transition-colors ${
+                        selectedComboType === 'vehicle'
+                          ? 'bg-[#0A1E3F] text-[#F4F0E6]'
+                          : 'bg-[#0A1E3F]/15 text-[#0A1E3F] group-hover:bg-[#0A1E3F]/25'
+                      }`}
+                    >
+                      <span className="w-full text-center text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                        {selectedComboType === 'vehicle' ? 'Current' : '₹2,152'}
                       </span>
                     </div>
+                    <div
+                      className={`flex-1 flex flex-col justify-between rounded-b-xl border-2 border-[#0A1E3F] px-2.5 py-2.5 sm:px-3.5 sm:py-3 transition-all ${
+                        selectedComboType === 'vehicle'
+                          ? 'bg-[#0A1E3F]/10 shadow-md ring-1 ring-[#0A1E3F]'
+                          : 'bg-[#FAF7F2] shadow-sm opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <div>
+                        <div className="pb-2 mb-2.5 border-b border-[#0A1E3F]/15 text-center relative z-20">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <span
+                              className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                                selectedComboType === 'vehicle'
+                                  ? 'bg-[#0A1E3F] text-[#F4F0E6]'
+                                  : 'border border-[#0A1E3F]/40 bg-white'
+                              }`}
+                            >
+                              {selectedComboType === 'vehicle' && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                            </span>
+                            <h3 className="text-xs sm:text-[13px] font-extrabold uppercase tracking-wide text-[#0A1E3F] leading-tight">
+                              Vehicle Specific
+                            </h3>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-[#0A1E3F]/60 mt-0.5">
+                            Single Stand Setup
+                          </p>
+                        </div>
+                        <ul className={`space-y-2.5 text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#0A1E3F] transition-opacity duration-300 ${!isComparisonExpanded ? 'opacity-0 pointer-events-none select-none' : 'opacity-100'}`}>
+                          <li className="flex items-center justify-between gap-1">
+                            <span className="leading-tight">25W Charger</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                          <li className="flex items-center justify-between gap-1">
+                            <span className="leading-tight">Console Dock</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                          <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/40">
+                            <span className="leading-tight">AC Vent Mount</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-600/10 text-red-600/70 flex items-center justify-center shrink-0">
+                              <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                          <li className="flex items-center justify-between gap-1 text-[#0A1E3F]/40">
+                            <span className="leading-tight">Rear Seat Mount</span>
+                            <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-red-600/10 text-red-600/70 flex items-center justify-center shrink-0">
+                              <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
+                            </span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div className="mt-3 pt-2 border-t border-[#0A1E3F]/15 text-center">
+                        <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#0A1E3F]">
+                          {selectedComboType === 'vehicle' ? 'Selected' : 'Select Single'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
+
                 </div>
 
-              </div>
-            </section>
-
-            {/* SELECT CAR NAME */}
-            <section className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
-                  COMPATIBLE FOR DIFFERENT CARS
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (carScrollRef.current) {
-                      carScrollRef.current.scrollBy({ left: 240, behavior: 'smooth' });
-                    }
-                  }}
-                  className="w-7 h-7 flex items-center justify-center rounded-full bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F]/20 transition cursor-pointer"
-                  aria-label="Next car console dock type"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                {/* Bottom Blur Overlay & Show More Trigger when collapsed */}
+                {!isComparisonExpanded && (
+                  <div
+                    onClick={() => setIsComparisonExpanded(true)}
+                    className="absolute inset-x-0 top-[76px] sm:top-[82px] bottom-0 bg-gradient-to-b from-[#F4F0E6]/40 via-[#F4F0E6]/90 to-[#F4F0E6] backdrop-blur-[2px] flex items-end justify-center pb-1.5 cursor-pointer z-30"
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsComparisonExpanded(true);
+                      }}
+                      className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#0A1E3F] text-[#FAF7F2] text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#152E58] transition-all cursor-pointer"
+                    >
+                      <span>Show More</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Horizontal Scrollable Container */}
-              <div className="relative group">
-                <div 
-                  ref={carScrollRef}
-                  className="flex gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth no-scrollbar scrollbar-none snap-x snap-mandatory"
-                  style={{ WebkitOverflowScrolling: 'touch' }}
-                >
-                  {CAR_OPTIONS.map(car => {
-                    const isSelected = selectedCarId === car.id;
-                    return (
-                      <button
-                        type="button"
-                        key={car.id} 
-                        onClick={() => {
-                          setSelectedCarId(car.id);
-                          trackCarDockSelect(car.name, car.brand);
-                        }}
-                        className={`cursor-pointer shrink-0 snap-start w-[116px] min-w-[116px] flex flex-col rounded-[6px] select-none text-left transition-all group/card ${
-                          isSelected 
-                            ? 'shadow-sm' 
-                            : 'hover:opacity-95'
-                        }`}
-                      >
-                        {/* TOP DIV */}
-                        <div className={`w-full p-2 h-[58px] flex flex-col justify-between rounded-t-[6px] bg-[#FAF7F2] ${
-                          isSelected 
-                            ? 'border-t-2 border-x-2 border-[#0A1E3F] bg-[#0A1E3F]/8' 
-                            : 'border-[1.5px] border-b-[0.75px] border-[#0A1E3F]'
-                        }`}>
-                          {/* Status Checkmark */}
-                          <div className="flex items-center justify-between w-full">
-                            <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                              isSelected ? 'bg-[#0A1E3F] text-[#F4F0E6] shadow-2xs' : 'border border-[#0A1E3F]/25 bg-[#EFEAE1]'
-                            }`}>
-                              {isSelected ? (
-                                <Check className="w-2 h-2 stroke-[3]" />
-                              ) : (
-                                <div className="w-1 h-1 rounded-full bg-transparent" />
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Title Text: Car Brand & Model */}
-                          <div className="flex flex-col min-w-0">
-                            <span className="text-[10px] font-normal text-[#0A1E3F]/70 leading-tight truncate">
-                              {car.brand}
-                            </span>
-                            <span className="text-[12px] font-bold text-[#0A1E3F] leading-tight truncate">
-                              {car.name}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* BOTTOM DIV (Connected 2nd Div) */}
-                        <div className={`w-full h-[24px] px-2 flex items-center rounded-b-[6px] bg-[#FAF7F2] ${
-                          isSelected 
-                            ? 'border-b-2 border-x-2 border-t border-[#0A1E3F] bg-[#0A1E3F]/12' 
-                            : 'border-[1.5px] border-t-0 border-[#0A1E3F]'
-                        }`}>
-                          {car.id === 'universal' ? (
-                            <span className="w-full text-right text-[9px] font-medium text-[#0A1E3F]/70">15cm x 8cm</span>
-                          ) : (
-                            <span className="w-full text-right text-[9px] font-bold text-[#0A1E3F]/60 uppercase tracking-wider">Customized</span>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
+              {/* Show Less button when expanded */}
+              {isComparisonExpanded && (
+                <div className="flex justify-center mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsComparisonExpanded(false)}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0A1E3F]/10 hover:bg-[#0A1E3F]/20 text-[#0A1E3F] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer"
+                  >
+                    <span>Show Less</span>
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              </div>
+              )}
             </section>
 
             {/* SELECT MODULES */}
@@ -925,17 +909,18 @@ function CarCombo() {
                   Modules Included
                 </h2>
                 <span className="text-[11px] sm:text-xs font-semibold text-[#0A1E3F]/70">
-                  {selectedModuleIds.length} of {MODULE_OPTIONS.length} Added
+                  {selectedComboType === 'vehicle' ? 1 : MODULE_OPTIONS.length} of {MODULE_OPTIONS.length} Added
                 </span>
               </div>
               <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed">
-                <strong className="font-bold text-[#0A1E3F]">Designed for your car. Made for clutter-free charging.</strong> Keeps your cabin organised with a wireless charging dock tailored to your vehicle’s centre console.
+                <strong className="font-bold text-[#0A1E3F]">One charger, three stands, multiple ways to charge.</strong> Keep your car more organised with a dedicated charging setup instead of loose cables and chargers moving around the cabin.
               </p>
 
               {/* Module Cards Stack */}
               <div className="flex flex-col space-y-2.5 sm:space-y-3 w-full">
                 {MODULE_OPTIONS.map(mod => {
-                  const isSelected = selectedModuleIds.includes(mod.id);
+                  const isBlurredForVehicleSpecific = selectedComboType === 'vehicle' && (mod.id === 'vent' || mod.id === 'rear');
+                  const isSelected = !isBlurredForVehicleSpecific && selectedModuleIds.includes(mod.id);
                   const moduleDesc = 
                     mod.id === 'vent' ? 'Keep your phone easily visible and within reach at the front of the car. The vent-mounted design makes it convenient for everyday driving and navigation.' :
                     mod.id === 'rear' ? 'Give rear passengers their own convenient charging position, keeping a phone accessible and charged during longer drives and road trips.' :
@@ -944,15 +929,18 @@ function CarCombo() {
                   return (
                     <div
                       key={mod.id}
-                      className={`w-full p-2.5 sm:p-3 rounded-lg transition-all bg-[#FAF7F2] shadow-2xs flex items-center gap-2.5 sm:gap-3 ${
-                        isSelected 
-                          ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
-                          : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
+                      className={`w-full p-2.5 sm:p-3 rounded-lg transition-all duration-300 bg-[#FAF7F2] shadow-2xs flex items-center gap-2.5 sm:gap-3 ${
+                        isBlurredForVehicleSpecific
+                          ? 'border-[1.5px] border-[#0A1E3F]/30 opacity-45 blur-[2.5px] grayscale-[30%] select-none pointer-events-none'
+                          : isSelected 
+                            ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
+                            : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
                       }`}
                     >
                       {/* Left Thumbnail Box */}
                       <div 
                         onClick={() => {
+                          if (isBlurredForVehicleSpecific) return;
                           setActiveModalModule(mod);
                           setActiveModalImageIdx(0);
                         }}
@@ -983,8 +971,16 @@ function CarCombo() {
               </div>
             </section>
 
-            {/* Desktop-only Add to Cart Button */}
-            <div className="hidden lg:block pt-1.5">
+            {/* Desktop-only Add to Cart Button & Compare Button */}
+            <div className="hidden lg:block pt-1.5 space-y-2">
+              <button
+                type="button"
+                onClick={() => setIsCompareOpen(true)}
+                className="w-full h-[42px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded-md transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span>Compare Combos</span>
+              </button>
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -1102,6 +1098,16 @@ function CarCombo() {
               </div>
             </div>
 
+          </div>
+        </div>
+      </div>
+
+      {/* ======================================================== */}
+      {/* BELOW-THE-FOLD: VIDEO, ECOSYSTEM, STAND SECTIONS & FAQS  */}
+      {/* ======================================================== */}
+      <div className="w-full px-3 sm:px-6 lg:px-10 pb-2 sm:pb-2 lg:pb-10 bg-[#F4F0E6]">
+        <div className="max-w-[620px] lg:max-w-[1040px] mx-auto w-full space-y-3 sm:space-y-4 lg:space-y-6">
+
             {/* ======================================================== */}
             {/* FULL-SCREEN WIDTH PRODUCT VIDEO SECTION                  */}
             {/* (Stretched edge-to-edge across screen, no outer container)*/}
@@ -1127,7 +1133,7 @@ function CarCombo() {
                     onError={() => setVideoError(true)}
                   >
                     <source src={videoUrl} type="video/mp4" />
-                    <source src="/videos/carspecific-video.mp4" type="video/mp4" />
+                    <source src="/videos/car-combo-video.mp4" type="video/mp4" />
                     Your browser does not support HTML5 video.
                   </video>
                 </div>
@@ -1137,12 +1143,12 @@ function CarCombo() {
                     <Video className="w-7 h-7" />
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-white tracking-wide">
-                    Mahindra XUV 3XO – 25W Fast Wireless Charger in Action
+                    Mahindra XUV 3XO Car Combo – 25W Fast Wireless Charger in Action
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-300 max-w-md mx-auto leading-relaxed">
                     Place your video file in the codebase at:{' '}
                     <code className="bg-white/10 text-[#F4F0E6] px-2 py-0.5 rounded font-mono text-[11px] sm:text-xs">
-                      public/videos/carspecific-video.mp4
+                      public/videos/car-combo-video.mp4
                     </code>
                   </p>
                   <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#0A1E3F] hover:bg-[#152E58] border border-white/20 text-[#F4F0E6] text-xs font-bold uppercase tracking-wider rounded-md transition shadow mt-2">
@@ -1163,10 +1169,10 @@ function CarCombo() {
             <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-4 sm:p-5 my-4 shadow-2xs">
               <div className="space-y-1.5 text-left">
                 <h3 className="text-base sm:text-lg md:text-xl font-bold text-[#0A1E3F] tracking-tight leading-snug my-0">
-                  QICDOCK Car Combo – One Charger, Three Mounting Options, Endless Convenience
+                  QICDOCK Mahindra XUV 3XO Car Combo – One Charger, Three Mounting Options, Endless Convenience
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed my-0">
-                  Experience effortless in-car charging with the QICDOCK Car Combo, combining a powerful 25W magnetic wireless charger with three adaptable mounting solutions. Enjoy the freedom to position your phone on the AC vent, centre console, or rear passenger headrest for greater comfort and convenience.
+                  Experience effortless in-car charging with the QICDOCK Mahindra XUV 3XO Car Combo, combining a powerful 25W magnetic wireless charger with three adaptable mounting solutions. Enjoy the freedom to position your phone on the AC vent, centre console, or rear passenger headrest for greater comfort and convenience.
                 </p>
               </div>
             </div>
@@ -1175,12 +1181,212 @@ function CarCombo() {
             <div className="w-screen relative left-1/2 -translate-x-1/2 m-0 p-0 overflow-hidden select-none bg-black">
               <img
                 src={combined1Img}
-                alt="Car Combo All-in-One Setup"
+                alt="Mahindra XUV 3XO Car Combo All-in-One Setup"
                 className="w-full h-auto block m-0 p-0 object-cover"
                 loading="lazy"
                 decoding="async"
               />
             </div>
+
+            {/* ======================================================== */}
+            {/* SECTION 1: CAR VENT MOBILE STAND (USER SPECIFIED COPY)   */}
+            {/* ======================================================== */}
+            <section className="pt-4 pb-3 border-t border-[#0A1E3F]/15 space-y-3">
+              {/* All texts left-aligned */}
+              <div className="space-y-1 text-left">
+                <h2 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1 text-left">
+                  AC Air Vent Mobile Stand
+                </h2>
+                <p className="text-xs sm:text-sm font-normal uppercase tracking-wider text-[#0A1E3F]/80 leading-snug my-0 text-left">
+                  COOLER AIR. BETTER CHARGING.
+                </p>
+                <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed pt-0.5 my-0 text-left">
+                  Positioned right at your car’s AC vent, QICDOCK benefits from cool airflow to help reduce heat buildup and support consistent wireless charging performance.
+                </p>
+              </div>
+
+              {/* Video Placeholder for Car Vent Mobile Stand */}
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-[#0A1E3F] border border-[#0A1E3F]/20 shadow-md group">
+                {!ventVideoError ? (
+                  <div className="relative w-full h-full bg-[#0A1E3F] flex flex-col items-center justify-center">
+                    <video
+                      key={ventVideoUrl}
+                      className="w-full h-full object-cover mx-auto block bg-black"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      disablePictureInPicture
+                      onError={() => setVentVideoError(true)}
+                    >
+                      <source src={ventVideoUrl} type="video/mp4" />
+                      <source src="/videos/car-vent-stand.mp4" type="video/mp4" />
+                      Your browser does not support HTML5 video.
+                    </video>
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#0A1E3F] via-[#112D5E] to-[#0A1E3F] flex flex-col items-center justify-center p-4 text-center">
+                    <div className="w-12 h-12 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-[#F4F0E6] shadow-lg group-hover:scale-105 transition-transform duration-300">
+                      <Play className="w-5 h-5 fill-[#F4F0E6] text-[#F4F0E6] translate-x-0.5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F4F0E6] mt-2">
+                      Car Vent Stand in Action
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#F4F0E6]/70 max-w-xs mt-0.5">
+                      Place video file in codebase at <code className="text-[#F4F0E6] bg-white/10 px-1 py-0.5 rounded font-mono">public/videos/car-vent-stand.mp4</code>
+                    </span>
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-[#F4F0E6] text-[10px] font-bold uppercase tracking-wider rounded transition border border-white/20 mt-2.5">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Select Video File</span>
+                      <input 
+                        type="file" 
+                        accept="video/mp4,video/webm,video/*" 
+                        onChange={handleVentVideoUpload}
+                        className="hidden" 
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* Single div container holding all 3 features in a row */}
+              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+                <div className="px-2 sm:px-3 space-y-1 first:pl-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Wind className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    AC Airflow Cooling
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Cool air from the AC vent helps manage heat buildup behind the charger, supporting consistent charging during navigation and long drives.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Secure Vent Grip
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Durable metal hook attachment holds the stand firmly onto compatible car vent slats, helping minimize movement and maintain stability on the road.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1 last:pr-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    25W Wireless Charging
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 2: REAR PASSENGER HEADREST STAND                 */}
+            {/* ======================================================== */}
+            <section className="pt-4 pb-3 border-t border-[#0A1E3F]/15 space-y-3">
+              <div className="space-y-1 text-left">
+                <h2 className="text-base sm:text-lg md:text-xl font-semibold text-[#0A1E3F] tracking-tight uppercase leading-tight my-1 text-left">
+                  Rear Passenger Headrest Stand
+                </h2>
+                <p className="text-xs sm:text-[13px] text-[#0A1E3F]/80 leading-relaxed pt-0.5 my-0 text-left">
+                  QICDOCK brings wireless charging to rear passengers with a dedicated headrest mount. Enjoy easy phone access, hands-free entertainment, and convenient 25W magnetic wireless charging throughout your journey.
+                </p>
+              </div>
+
+              {/* Video for Rear Seat (No overlay text) */}
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-[#0A1E3F] border border-[#0A1E3F]/20 shadow-md group">
+                {!rearVideoError ? (
+                  <div className="relative w-full h-full bg-[#0A1E3F] flex flex-col items-center justify-center">
+                    <video
+                      key={rearVideoUrl}
+                      className="w-full h-full object-cover mx-auto block bg-black"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      disablePictureInPicture
+                      onError={() => setRearVideoError(true)}
+                    >
+                      <source src={rearVideoUrl} type="video/mp4" />
+                      <source src="/videos/rear-seat-mount.mp4" type="video/mp4" />
+                      Your browser does not support HTML5 video.
+                    </video>
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#0A1E3F] via-[#112D5E] to-[#0A1E3F] flex flex-col items-center justify-center p-4 text-center">
+                    <div className="w-12 h-12 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-[#F4F0E6] shadow-lg group-hover:scale-105 transition-transform duration-300">
+                      <Play className="w-5 h-5 fill-[#F4F0E6] text-[#F4F0E6] translate-x-0.5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F4F0E6] mt-2">
+                      Rear Seat Mount in Action
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#F4F0E6]/70 max-w-xs mt-0.5">
+                      Place video file in codebase at <code className="text-[#F4F0E6] bg-white/10 px-1 py-0.5 rounded font-mono">public/videos/rear-seat-mount.mp4</code>
+                    </span>
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-[#F4F0E6] text-[10px] font-bold uppercase tracking-wider rounded transition border border-white/20 mt-2.5">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Select Video File</span>
+                      <input 
+                        type="file" 
+                        accept="video/mp4,video/webm,video/*" 
+                        onChange={handleRearVideoUpload}
+                        className="hidden" 
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* Single div container holding all 3 features in a row */}
+              <div className="bg-[#FAF7F2] border-[1.5px] border-[#0A1E3F] rounded-lg p-2.5 sm:p-3 grid grid-cols-3 divide-x divide-[#0A1E3F]/30 shadow-2xs pt-2.5">
+                <div className="px-2 sm:px-3 space-y-1 first:pl-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Easy Access
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    One hand operation with easy phone access for convinient on the go.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Secure Headrest Grip
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Strong metal hook design attaches firmly to the headrest rod, holding the mount steady even on bumpy rides.
+                  </p>
+                </div>
+
+                <div className="px-2 sm:px-3 space-y-1 last:pr-0">
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#0A1E3F]/10 flex items-center justify-center text-[#0A1E3F]">
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#0A1E3F] leading-tight">
+                    Easy Install & Clean Setup
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-[#0A1E3F]/75 leading-tight m-0">
+                    Installs quickly without tools and keeps the phone mounted neatly behind the seat for a clutter-free rear-seat experience.
+                  </p>
+                </div>
+              </div>
+            </section>
 
             {/* ======================================================== */}
             {/* SECTION 3: VEHICLE-SPECIFIC CONSOLE DOCK TRAY             */}
@@ -1322,17 +1528,118 @@ function CarCombo() {
               </div>
             </section>
 
+            {/* ======================================================== */}
+            {/* CHOOSE CAR CONSOLE DOCK TYPE (BELOW FAQ)                 */}
+            {/* ======================================================== */}
+            <section className="pt-3 pb-2 border-t border-[#0A1E3F]/15 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0A1E3F] my-0">
+                  Choose <span className="text-[#0A1E3F]">Car Console</span> Dock Type
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (carScrollRef.current) {
+                      carScrollRef.current.scrollBy({ left: 240, behavior: 'smooth' });
+                    }
+                  }}
+                  className="w-7 h-7 flex items-center justify-center rounded-full bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F]/20 transition cursor-pointer"
+                  aria-label="Next car console dock type"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Horizontal Scrollable Container */}
+              <div className="relative group">
+                <div 
+                  ref={carScrollRef}
+                  className="flex gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth no-scrollbar scrollbar-none snap-x snap-mandatory"
+                  style={{ WebkitOverflowScrolling: 'touch' }}
+                >
+                  {CAR_OPTIONS.map(car => {
+                    const isSelected = selectedCarId === car.id;
+                    return (
+                      <button
+                        type="button"
+                        key={car.id} 
+                        onClick={() => {
+                          setSelectedCarId(car.id);
+                          trackCarDockSelect(car.name, car.brand);
+                        }}
+                        className={`cursor-pointer shrink-0 snap-start w-[116px] min-w-[116px] flex flex-col rounded-[6px] select-none text-left transition-all group/card ${
+                          isSelected 
+                            ? 'shadow-sm' 
+                            : 'hover:opacity-95'
+                        }`}
+                      >
+                        {/* TOP DIV */}
+                        <div className={`w-full p-2 h-[58px] flex flex-col justify-between rounded-t-[6px] bg-[#FAF7F2] ${
+                          isSelected 
+                            ? 'border-t-2 border-x-2 border-[#0A1E3F] bg-[#0A1E3F]/8' 
+                            : 'border-[1.5px] border-b-[0.75px] border-[#0A1E3F]'
+                        }`}>
+                          {/* Status Checkmark */}
+                          <div className="flex items-center justify-between w-full">
+                            <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                              isSelected ? 'bg-[#0A1E3F] text-[#F4F0E6] shadow-2xs' : 'border border-[#0A1E3F]/25 bg-[#EFEAE1]'
+                            }`}>
+                              {isSelected ? (
+                                <Check className="w-2 h-2 stroke-[3]" />
+                              ) : (
+                                <div className="w-1 h-1 rounded-full bg-transparent" />
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Title Text: Car Brand & Model */}
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-[10px] font-normal text-[#0A1E3F]/70 leading-tight truncate">
+                              {car.brand}
+                            </span>
+                            <span className="text-[12px] font-bold text-[#0A1E3F] leading-tight truncate">
+                              {car.name}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* BOTTOM DIV (Connected 2nd Div) */}
+                        <div className={`w-full h-[24px] px-2 flex items-center rounded-b-[6px] bg-[#FAF7F2] ${
+                          isSelected 
+                            ? 'border-b-2 border-x-2 border-t border-[#0A1E3F] bg-[#0A1E3F]/12' 
+                            : 'border-[1.5px] border-t-0 border-[#0A1E3F]'
+                        }`}>
+                          {car.id === 'universal' ? (
+                            <span className="w-full text-right text-[9px] font-medium text-[#0A1E3F]/70">15cm x 8cm</span>
+                          ) : (
+                            <span className="w-full text-right text-[9px] font-bold text-[#0A1E3F]/60 uppercase tracking-wider">Customized</span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
           </div>
         </div>
 
         {/* ======================================================== */}
-        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button)              */}
-        {/* ======================================================== */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)]">
+        {/* MOBILE STICKY BOTTOM BAR (Fixed CTA Button) */}
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F0E6]/95 backdrop-blur border-t border-[#0A1E3F]/15 px-3 py-2 shadow-[0_-4px_16px_rgba(10,30,63,0.08)] flex gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCompareOpen(true)}
+            className="flex-1 h-[46px] bg-[#FAF7F0] border-2 border-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#F4F0E6] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Compare</span>
+          </button>
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-2 transition shadow cursor-pointer"
+            className="flex-[2] h-[46px] bg-[#0A1E3F] hover:bg-[#152E58] active:scale-[0.99] text-[#F4F0E6] font-bold text-xs uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition shadow cursor-pointer"
           >
             <span>ADD TO CART</span>
             <span>-</span>
@@ -1340,7 +1647,11 @@ function CarCombo() {
           </button>
         </div>
 
-      </div>
+        {/* WhatsApp Floating Chat Button */}
+        <WhatsAppChatButton />
+
+        {/* Comparison Modal */}
+        <CompareModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
 
       {/* ======================================================== */}
       {/* MODAL: MODULE "VIEW MORE" DETAILS & GALLERY              */}
@@ -1397,7 +1708,7 @@ function CarCombo() {
                 </h3>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 mt-1.5 rounded bg-[#0A1E3F]/10 text-[#0A1E3F] text-xs font-bold uppercase tracking-wider">
                   <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Included in Car Combo</span>
+                  <span>Included in Mahindra XUV 3XO Car Combo</span>
                 </div>
               </div>
 

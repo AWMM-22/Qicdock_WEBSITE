@@ -145,7 +145,7 @@ export default function Header() {
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden xl:flex items-center justify-center gap-5 2xl:gap-8 text-[12px] font-bold tracking-[0.14em] uppercase text-gray-700 shrink-0">
+        <nav className="hidden lg:flex items-center justify-center gap-5 2xl:gap-8 text-[12px] font-bold tracking-[0.14em] uppercase text-gray-700 shrink-0">
           {navLinks.map((link) => {
             if (link.external) {
               return (
@@ -266,7 +266,7 @@ export default function Header() {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-gray-700 hover:text-[#0A1E3F] rounded-lg hover:bg-[#152B52]/5 transition-colors focus:outline-none"
+            className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-gray-700 hover:text-[#0A1E3F] rounded-lg hover:bg-[#152B52]/5 transition-colors focus:outline-none"
           >
             {mobileMenuOpen ? <X className="w-5 h-5 text-[#0A1E3F]" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -408,7 +408,7 @@ export default function Header() {
       {/* Mobile Drawer Menu / Sidebar */}
       {mobileMenuOpen && (
         <div 
-          className={`pointer-events-auto xl:hidden bg-[#FAF7F0] shadow-2xl transition-all animate-fadeIn px-5 py-6 max-h-[85vh] overflow-y-auto font-['Anton'] ${
+          className={`pointer-events-auto lg:hidden bg-[#FAF7F0] shadow-2xl transition-all animate-fadeIn px-5 py-6 max-h-[85vh] overflow-y-auto font-['Anton'] ${
             isScrolled ? 'mt-2 border-2 border-[#D6CDB8] rounded-2xl max-w-[1360px] mx-auto' : 'border-b border-[#E2DAC8]'
           }`}
           style={{ fontFamily: "'Anton', sans-serif" }}

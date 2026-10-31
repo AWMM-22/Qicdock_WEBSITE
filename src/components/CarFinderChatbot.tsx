@@ -808,9 +808,9 @@ export default function CarFinderChatbot() {
                             </p>
                           </div>
                           <Link
-                            to="/category/all-in-one"
+                            to="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands"
                             onClick={() => {
-                              trackComboUpgrade(msg.product?.name || 'Vehicle Dock', 'All In One Combo', 1100);
+                              trackComboUpgrade(msg.product?.name || 'Vehicle Dock', '5-in-1 Car Combo', 821);
                               setIsOpen(false);
                             }}
                             className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors"
@@ -854,7 +854,7 @@ export default function CarFinderChatbot() {
                         {/* Quick actions */}
                         <div className="flex gap-2 pt-1">
                           <Link
-                            to={`/product/${msg.product.id === 'swift-2024' ? 'swift' : msg.product.id}`}
+                            to="/category/vehicle-specific"
                             onClick={() => setIsOpen(false)}
                             className="flex-1 text-center bg-[#0A1E3F]/10 text-[#0A1E3F] hover:bg-[#0A1E3F] hover:text-[#FAF7F0] border border-[#0A1E3F]/25 py-1.5 rounded-lg font-bold text-[11px] transition-colors"
                           >

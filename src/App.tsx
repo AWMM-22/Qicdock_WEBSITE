@@ -10,11 +10,8 @@ import { InventoryProvider } from './context/InventoryContext';
 import { trackPageView, trackHeartbeat } from './lib/analytics';
 
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
-const AllInOneCombo = lazy(() => import('./pages/AllInOneCombo'));
 const HomeOfficeCombo = lazy(() => import('./pages/HomeOfficeCombo'));
-const IndividualChargers = lazy(() => import('./pages/IndividualChargers'));
 const VehicleSpecific = lazy(() => import('./pages/VehicleSpecific'));
-const StandAloneMounts = lazy(() => import('./pages/StandAloneMounts'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -22,7 +19,6 @@ const SupportPage = lazy(() => import('./pages/SupportPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const OrdersPage = lazy(() => import('./pages/OrdersPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
-const CarProductDetailPage = lazy(() => import('./pages/CarProductDetailPage'));
 const CarCombo = lazy(() => import('./pages/CarCombo'));
 const FiveInOneCombo = lazy(() => import('./pages/FiveInOneCombo'));
 const ThankYouPage = lazy(() => import('./pages/ThankYouPage'));
@@ -105,7 +101,6 @@ export default function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/category" element={<CategoriesPage />} />
                 <Route path="/categories" element={<Navigate to="/category" replace />} />
-                <Route path="/category/all-in-one" element={<AllInOneCombo />} />
                 <Route path="/category/3-in-1-car-combo-25W-wireless-charger" element={<CarCombo />} />
                 <Route path="/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands" element={<FiveInOneCombo />} />
                 <Route path="/category/car-wireless-three-charger-combo" element={<Navigate to="/category/3-in-1-car-combo-25W-wireless-charger" replace />} />
@@ -118,11 +113,7 @@ export default function App() {
                 <Route path="/category/home-and-office-combo–25W-wireless-charger" element={<HomeOfficeCombo />} />
                 <Route path="/category/home-and-office-combo-25W-wireless -charger" element={<HomeOfficeCombo />} />
                 <Route path="/category/home-office" element={<Navigate to="/category/home-and-office-combo-25W-wireless-charger" replace />} />
-                <Route path="/category/individual" element={<IndividualChargers />} />
                 <Route path="/category/vehicle-specific" element={<VehicleSpecific />} />
-                <Route path="/product/:slug" element={<CarProductDetailPage />} />
-                <Route path="/car-product/:slug" element={<CarProductDetailPage />} />
-                <Route path="/category/stand-alone" element={<StandAloneMounts />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
