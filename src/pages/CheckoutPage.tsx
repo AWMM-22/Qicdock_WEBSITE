@@ -67,9 +67,11 @@ export default function CheckoutPage() {
 
     if (!detectedBrand || !detectedModel) {
       const carMap = [
+        { keyword: 'universal', brand: 'Universal', model: 'Universal Fit' },
         { keyword: 'fronx', brand: 'Maruti Suzuki', model: 'Fronx' },
         { keyword: 'baleno', brand: 'Maruti Suzuki', model: 'Baleno' },
         { keyword: 'swift', brand: 'Maruti Suzuki', model: 'Swift' },
+        { keyword: 'dzire', brand: 'Maruti Suzuki', model: 'Dzire' },
         { keyword: 'ertiga', brand: 'Maruti Suzuki', model: 'Ertiga' },
         { keyword: '3xo', brand: 'Mahindra', model: 'XUV 3XO' },
         { keyword: 'glanza', brand: 'Toyota', model: 'Glanza' },
@@ -121,6 +123,9 @@ export default function CheckoutPage() {
       text.includes('3 in 1') ||
       text.includes('5-in-1') ||
       text.includes('5 in 1') ||
+      text.includes('vehicle-specific') ||
+      text.includes('vehicle specific') ||
+      text.includes('car combo') ||
       text.includes('combo-car-pad') ||
       text.includes('five-in-one')
     );
@@ -180,6 +185,7 @@ export default function CheckoutPage() {
       }
 
       const serverOrder = data.order || data.orderRecord;
+      const srData = data.shiprocket || {};
       const orderRecord = {
         ...(serverOrder || {}),
         id: serverOrder?.id || paymentId || 'ORD_' + Math.random().toString(36).substr(2, 9).toUpperCase(),
@@ -191,9 +197,16 @@ export default function CheckoutPage() {
         amount: total,
         total: total,
         items: cartItems,
-        shippingDetails,
+        shippingDetails: serverOrder?.shippingDetails || shippingDetails,
         address: addressDetails,
-        status: serverOrder?.status || 'Processing',
+        status: serverOrder?.status || srData?.status || 'Processing',
+        shiprocketOrderId: serverOrder?.shiprocketOrderId || srData?.shiprocketOrderId || null,
+        shiprocketShipmentId: serverOrder?.shiprocketShipmentId || srData?.shiprocketShipmentId || null,
+        awbCode: serverOrder?.awbCode || srData?.awbCode || null,
+        courierName: serverOrder?.courierName || srData?.courierName || null,
+        pickupStatus: serverOrder?.pickupStatus || srData?.pickupStatus || null,
+        pickupScheduledDate: serverOrder?.pickupScheduledDate || srData?.pickupScheduledDate || null,
+        trackingUrl: serverOrder?.trackingUrl || srData?.trackingUrl || null,
         date: serverOrder?.date || new Date().toISOString(),
         created_at: new Date().toISOString()
       };
@@ -271,37 +284,35 @@ export default function CheckoutPage() {
           })
         });
 
-        const orderData = await orderResponse.json();
-        if (!orderResponse.ok || !orderData.payment_session_id) {
-          throw new Error(orderData.error || 'Failed to initialize Cashfree payment session.');
+        const orderData = await orderResponse.json().catch(() => ({}));
+        if (orderResponse.ok && orderData.payment_session_id && window.Cashfree) {
+          const cashfree = window.Cashfree({
+            mode: orderData.environment || 'production'
+          });
+
+          cashfree.checkout({
+            paymentSessionId: orderData.payment_session_id,
+            redirectTarget: '_modal'
+          }).then((result: any) => {
+            if (result.error) {
+              console.error('Cashfree error:', result.error);
+              alert(`Payment Failed: ${result.error.message || 'Transaction cancelled or failed'}`);
+              setIsProcessing(false);
+            }
+            if (result.paymentDetails) {
+              processOrderSuccess(orderData.order_id);
+            }
+          });
+          return;
+        } else {
+          // If Cashfree is not configured in .env, seamlessly switch to Razorpay checkout instead of failing
+          console.warn('Cashfree unavailable, falling back to Razorpay:', orderData.error);
+          setPaymentGateway('razorpay');
         }
-
-        if (!window.Cashfree) {
-          throw new Error('Cashfree SDK failed to load. Please check your internet connection.');
-        }
-
-        const cashfree = window.Cashfree({
-          mode: orderData.environment || 'production'
-        });
-
-        cashfree.checkout({
-          paymentSessionId: orderData.payment_session_id,
-          redirectTarget: '_modal'
-        }).then((result: any) => {
-          if (result.error) {
-            console.error('Cashfree error:', result.error);
-            alert(`Payment Failed: ${result.error.message || 'Transaction cancelled or failed'}`);
-            setIsProcessing(false);
-          }
-          if (result.paymentDetails) {
-            processOrderSuccess(orderData.order_id);
-          }
-        });
-        return;
       }
 
       // Default: Razorpay Flow
-      const rzpKey = (import.meta as any).env.VITE_RAZORPAY_KEY_ID || 'rzp_live_Se717N240N1cN0';
+      let rzpKey = (import.meta as any).env.VITE_RAZORPAY_KEY_ID || 'rzp_live_Se717N240N1cN0';
 
       if (!rzpKey) {
         alert('Razorpay Key not found in environment. Simulating successful test payment...');
@@ -324,6 +335,9 @@ export default function CheckoutPage() {
       if (orderResponse.ok) {
         const orderData = await orderResponse.json();
         orderId = orderData.id;
+        if (orderData.key_id) {
+          rzpKey = orderData.key_id;
+        }
       } else {
         console.warn('Backend failed to generate order_id, falling back to direct client-side checkout.');
       }

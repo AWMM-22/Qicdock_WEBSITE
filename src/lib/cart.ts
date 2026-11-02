@@ -26,7 +26,9 @@ export function getCartItems(): CartItem[] {
 export function saveCartItems(items: CartItem[]): void {
   try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent('cartUpdated', { detail: items }));
+    queueMicrotask(() => {
+      window.dispatchEvent(new CustomEvent('cartUpdated', { detail: items }));
+    });
   } catch (e) {
     console.error('Failed to save cart items:', e);
   }

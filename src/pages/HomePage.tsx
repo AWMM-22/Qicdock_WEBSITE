@@ -236,6 +236,7 @@ export default function HomePage() {
     { id: '5-in-1-combo', name: '5-in-1 Car Combo', path: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands' },
     { id: 'car-combo', name: '3-in-1 Car Combo', path: '/category/3-in-1-car-combo-25W-wireless-charger' },
     { id: 'home-office', name: '2-in-1 Home and Office Combo', path: '/category/home-and-office-combo-25W-wireless-charger' },
+    { id: 'vehicle-specific', name: 'Vehicle Specific', path: '/category/vehicle-specific' },
   ];
 
   const categoryProductsMap: Record<string, CategoryItem[]> = {
@@ -279,6 +280,20 @@ export default function HomePage() {
         img: fiveInOneLandingImg,
         link: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands',
         cta: 'Go to page'
+      }
+    ],
+    'vehicle-specific': [
+      {
+        id: 'vehicle-specific-3xo',
+        title: 'Vehicle Specific 25W Wireless Charging Pad + Custom Console Dock',
+        tag: 'Custom Fit',
+        desc: '',
+        price: '₹1,916',
+        originalPrice: '₹2,571',
+        badge: '25% off',
+        img: fronxEtcImg,
+        link: '/category/vehicle-specific',
+        cta: 'Choose Your Car'
       }
     ]
   };
@@ -470,7 +485,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Six Horizontal Category Accordion List */}
+          {/* Horizontal Category Accordion List */}
           <div className="flex flex-col gap-2.5 sm:gap-3 max-w-5xl mx-auto">
             {categoryTabs.map((tab) => {
               const isOpen = openCategoryId === tab.id;
@@ -484,7 +499,13 @@ export default function HomePage() {
                 >
                   {/* Category Button Bar */}
                   <button
-                    onClick={() => toggleCategory(tab.id)}
+                    onClick={() => {
+                      if (tab.id === 'vehicle-specific') {
+                        navigate(tab.path);
+                      } else {
+                        toggleCategory(tab.id);
+                      }
+                    }}
                     aria-expanded={isOpen}
                     className={`w-full flex items-center justify-between px-5 sm:px-8 py-3.5 sm:py-4.5 md:py-5 rounded-none border-2 transition-all duration-300 text-left group cursor-pointer shadow-sm ${
                       isOpen
@@ -506,7 +527,7 @@ export default function HomePage() {
                     {/* Right Side Arrow Button - Rotates Down when Open, Right when Closed */}
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline opacity-80">
-                        {isOpen ? 'Close' : 'View Docks'}
+                        {tab.id === 'vehicle-specific' ? 'Choose Car' : isOpen ? 'Close' : 'View Docks'}
                       </span>
                       <span
                         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 border transition-transform duration-300 ease-in-out ${

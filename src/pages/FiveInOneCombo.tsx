@@ -197,21 +197,22 @@ interface ModuleOption {
 
 const MODULE_OPTIONS: ModuleOption[] = [
   {
-    id: 'vent',
-    name: 'AC Air Vent Mobile Stand',
-    price: 499,
-    mrp: 999,
-    thumbImg: airVentImg,
-    stageImg: airVentImg,
-    slotStyles: { left: '160px', top: '340px', width: '210px', height: '210px', zIndex: 100 },
-    description: 'A stable, secure mount for your car AC vent.',
+    id: 'tray',
+    name: 'Universal Centre Console Dock',
+    price: 500,
+    mrp: 899,
+    thumbImg: dzireSwiftImg,
+    stageImg: dzireSwiftImg,
+    slotStyles: { left: '300px', top: '510px', width: '220px', height: '220px', zIndex: 98 },
+    description: 'Precision molded charging base engineered for the lower center console with non-slip silicone backing and factory OEM dashboard finish.',
     features: [
-      '1. AC Airflow Cooling: Cool air from the AC vent helps manage heat buildup behind the charger, supporting consistent charging during navigation and long drives.',
-      '2. Secure Vent Grip: Durable metal hook attachment holds the stand firmly onto compatible car vent slats, helping minimize movement and maintain stability on the road.',
-      '3. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
+      'Direct OEM console fitment with zero rattle or slide during acceleration',
+      'Dual-coil 25W Qi2 fast charging architecture with thermal management',
+      'Copper dissipation core keeps device cool during continuous GPS navigation',
+      'Includes stealth low-profile Type-C power connector for clean cabin wiring'
     ],
     galleryImages: [
-      airVentImg,
+      dzireSwiftImg,
       combinedImg
     ]
   },
@@ -235,22 +236,21 @@ const MODULE_OPTIONS: ModuleOption[] = [
     ]
   },
   {
-    id: 'tray',
-    name: 'Universal Centre Console Dock',
-    price: 500,
-    mrp: 899,
-    thumbImg: dzireSwiftImg,
-    stageImg: dzireSwiftImg,
-    slotStyles: { left: '300px', top: '510px', width: '220px', height: '220px', zIndex: 98 },
-    description: 'Precision molded charging base engineered for the lower center console with non-slip silicone backing and factory OEM dashboard finish.',
+    id: 'vent',
+    name: 'AC Air Vent Mobile Stand',
+    price: 499,
+    mrp: 999,
+    thumbImg: airVentImg,
+    stageImg: airVentImg,
+    slotStyles: { left: '160px', top: '340px', width: '210px', height: '210px', zIndex: 100 },
+    description: 'A stable, secure mount for your car AC vent.',
     features: [
-      'Direct OEM console fitment with zero rattle or slide during acceleration',
-      'Dual-coil 25W Qi2 fast charging architecture with thermal management',
-      'Copper dissipation core keeps device cool during continuous GPS navigation',
-      'Includes stealth low-profile Type-C power connector for clean cabin wiring'
+      '1. AC Airflow Cooling: Cool air from the AC vent helps manage heat buildup behind the charger, supporting consistent charging during navigation and long drives.',
+      '2. Secure Vent Grip: Durable metal hook attachment holds the stand firmly onto compatible car vent slats, helping minimize movement and maintain stability on the road.',
+      '3. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
     ],
     galleryImages: [
-      dzireSwiftImg,
+      airVentImg,
       combinedImg
     ]
   },

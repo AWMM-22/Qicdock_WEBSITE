@@ -33,7 +33,16 @@ const ALL_PRODUCTS = [
   { id: 'car-combo-5in1', name: '5-in-1 Car Combo – 25W Wireless Charger + 5 Stands', category: 'Main Combos' },
   { id: 'car-combo-3in1', name: '3-in-1 Car Combo – 25W Wireless Charger + 3 Stands', category: 'Main Combos' },
   { id: 'home-office-combo', name: '2-in-1 Home and Office Combo – 25W Wireless Charger + 2 Stands', category: 'Main Combos' },
-  { id: 'vehicle-specific-3xo', name: 'Mahindra XUV 3XO Car Combo | 25W Wireless Charger', category: 'Main Combos' },
+
+  // Vehicle Specific Car Combos
+  { id: 'vehicle-specific-3xo', name: 'Mahindra XUV 3XO Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
+  { id: 'vehicle-specific-fronx', name: 'Maruti Suzuki Fronx Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
+  { id: 'vehicle-specific-baleno', name: 'Maruti Suzuki Baleno Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
+  { id: 'vehicle-specific-swift', name: 'Maruti Suzuki Swift Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
+  { id: 'vehicle-specific-dzire', name: 'Maruti Suzuki Dzire Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
+  { id: 'vehicle-specific-ertiga', name: 'Maruti Suzuki Ertiga Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
+  { id: 'vehicle-specific-taisor', name: 'Toyota Taisor Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
+  { id: 'vehicle-specific-glanza', name: 'Toyota Glanza Car Combo | 25W Wireless Charger', category: 'Vehicle Specific Combos' },
 
   // Car Console Dock Variants (Compatible Cars)
   { id: '3xo', name: 'Mahindra XUV 3XO Console Dock', category: 'Car Console Docks' },
@@ -48,12 +57,50 @@ const ALL_PRODUCTS = [
 ];
 
 const SUPABASE_PRESERVE_SQL = `-- ============================================================================
--- OPTION 1 (RECOMMENDED): UPGRADE SCHEMA FOR ENGAGEMENT TIME + 3-IN-1 / 5-IN-1
+-- OPTION 1 (RECOMMENDED): UPGRADE SCHEMA FOR ORDERS, SHIPROCKET & ANALYTICS
 -- Run this in Supabase SQL Editor. It keeps 100% of your existing orders,
--- leads, and analytics while adding engagement time & new 3-in-1 / 5-in-1 items.
+-- leads, and analytics while adding Shiprocket tracking & engagement columns.
 -- ============================================================================
 
--- 1. Create or upgrade analytics_events table (with engagement time & category)
+-- 1. Create or upgrade orders table (with full Shiprocket tracking columns)
+CREATE TABLE IF NOT EXISTS public.orders (
+  id TEXT PRIMARY KEY,
+  payment_id TEXT,
+  payment_gateway TEXT DEFAULT 'Razorpay',
+  amount NUMERIC,
+  email TEXT,
+  shipping_details JSONB DEFAULT '{}'::jsonb,
+  items JSONB DEFAULT '[]'::jsonb,
+  status TEXT DEFAULT 'Processing',
+  shiprocket_order_id TEXT,
+  shiprocket_shipment_id TEXT,
+  awb_code TEXT,
+  courier_name TEXT,
+  pickup_status TEXT,
+  pickup_scheduled_date TEXT,
+  tracking_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_id TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_gateway TEXT DEFAULT 'Razorpay';
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS amount NUMERIC;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS email TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_details JSONB DEFAULT '{}'::jsonb;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS items JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Processing';
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shiprocket_order_id TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shiprocket_shipment_id TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS awb_code TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS courier_name TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS pickup_status TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS pickup_scheduled_date TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS tracking_url TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+
+-- 2. Create or upgrade analytics_events table (with engagement time & category)
 CREATE TABLE IF NOT EXISTS public.analytics_events (
   id TEXT PRIMARY KEY,
   "sessionId" TEXT NOT NULL,
@@ -106,7 +153,7 @@ CREATE INDEX IF NOT EXISTS idx_analytics_events_type ON public.analytics_events 
 CREATE INDEX IF NOT EXISTS idx_analytics_events_session ON public.analytics_events ("sessionId");
 CREATE INDEX IF NOT EXISTS idx_analytics_events_category ON public.analytics_events (category);
 
--- 2. Sync inventory table with new 3-in-1, 5-in-1, 2-in-1 & Vehicle-Specific combos
+-- 3. Sync inventory table with new 3-in-1, 5-in-1, 2-in-1 & Vehicle-Specific combos
 CREATE TABLE IF NOT EXISTS public.inventory (
   product_id TEXT PRIMARY KEY,
   is_sold_out BOOLEAN DEFAULT FALSE,
@@ -120,6 +167,13 @@ INSERT INTO public.inventory (product_id, is_sold_out) VALUES
   ('car-combo-5in1', false),
   ('home-office-combo', false),
   ('vehicle-specific-3xo', false),
+  ('vehicle-specific-fronx', false),
+  ('vehicle-specific-baleno', false),
+  ('vehicle-specific-swift', false),
+  ('vehicle-specific-dzire', false),
+  ('vehicle-specific-ertiga', false),
+  ('vehicle-specific-taisor', false),
+  ('vehicle-specific-glanza', false),
   ('3xo', false),
   ('fronx', false),
   ('baleno', false),
@@ -131,7 +185,7 @@ INSERT INTO public.inventory (product_id, is_sold_out) VALUES
   ('universal', false)
 ON CONFLICT (product_id) DO NOTHING;
 
--- 3. Create or upgrade customer_leads table (preserves old leads)
+-- 4. Create or upgrade customer_leads table (preserves old leads)
 CREATE TABLE IF NOT EXISTS public.customer_leads (
   id TEXT PRIMARY KEY,
   phone TEXT NOT NULL,
@@ -147,7 +201,12 @@ CREATE TABLE IF NOT EXISTS public.customer_leads (
   "createdAt" TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 4. Enable permissive RLS for server/anon tracking & admin reads
+-- 5. Enable permissive RLS for server/anon tracking & admin reads
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all operations on orders" ON public.orders;
+CREATE POLICY "Allow all operations on orders"
+  ON public.orders FOR ALL USING (true) WITH CHECK (true);
+
 ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow all operations on analytics_events" ON public.analytics_events;
 CREATE POLICY "Allow all operations on analytics_events"
@@ -1411,7 +1470,7 @@ export default function AdminPage() {
                               </span>
                             ) : (
                               <span className="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
-                                {srOrderId ? 'Awaiting AWB' : 'Pending Sync'}
+                                {srOrderId ? 'In Shiprocket (Awaiting Ship Now)' : 'Pending Sync'}
                               </span>
                             )}
                           </div>
@@ -1421,11 +1480,11 @@ export default function AdminPage() {
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
                             <div>
                               <span className="text-gray-500 block">AWB Code:</span>
-                              <strong className="font-mono text-[#0A1E3F]">{awb || 'Pending'}</strong>
+                              <strong className="font-mono text-[#0A1E3F]">{awb || 'Awaiting Ship Now'}</strong>
                             </div>
                             <div>
                               <span className="text-gray-500 block">Courier:</span>
-                              <strong className="text-[#0A1E3F]">{courier || 'Shiprocket'}</strong>
+                              <strong className="text-[#0A1E3F]">{courier || 'Unassigned'}</strong>
                             </div>
                             <div>
                               <span className="text-gray-500 block">SR Order ID:</span>
@@ -1445,21 +1504,21 @@ export default function AdminPage() {
                                   className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
                                 >
                                   <RefreshCw className={`w-3 h-3 ${retryingOrderId === order.id ? 'animate-spin' : ''}`} />
-                                  {retryingOrderId === order.id ? 'Retrying...' : 'Assign AWB'}
+                                  {retryingOrderId === order.id ? 'Syncing...' : 'Sync Status'}
                                 </button>
                               )}
                             </div>
                           </div>
                         ) : (
                           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pt-1">
-                            <p className="text-amber-800 text-[11px]">Shiprocket shipment creation pending or required retry.</p>
+                            <p className="text-amber-800 text-[11px]">Order not yet pushed to Shiprocket.</p>
                             <button
                               onClick={() => handleRetryShiprocket(order.id)}
                               disabled={retryingOrderId === order.id}
                               className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
                             >
                               <RefreshCw className={`w-3 h-3 ${retryingOrderId === order.id ? 'animate-spin' : ''}`} />
-                              {retryingOrderId === order.id ? 'Retrying...' : 'Generate AWB Now'}
+                              {retryingOrderId === order.id ? 'Pushing...' : 'Push to Shiprocket'}
                             </button>
                           </div>
                         )}

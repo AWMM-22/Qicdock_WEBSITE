@@ -11,8 +11,29 @@ import { ShiprocketService } from "./src/services/shiprocketService";
 
 dotenv.config();
 
-// In-memory fallback state + local file persistence for inventory
+// In-memory fallback state + local file persistence for orders & inventory
+const ORDERS_FILE = path.join(process.cwd(), "orders_state.json");
 let orders: any[] = [];
+try {
+  if (fs.existsSync(ORDERS_FILE)) {
+    const rawOrders = fs.readFileSync(ORDERS_FILE, "utf-8");
+    const parsedOrders = JSON.parse(rawOrders);
+    if (Array.isArray(parsedOrders)) {
+      orders = parsedOrders;
+    }
+  }
+} catch (e) {
+  console.warn("[Orders] Could not load local orders file, starting fresh.");
+}
+
+function saveOrdersLocal() {
+  try {
+    fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders.slice(0, 2000), null, 2), "utf-8");
+  } catch (e) {
+    console.error("[Orders] Error saving local orders:", e);
+  }
+}
+
 const INVENTORY_FILE = path.join(process.cwd(), "inventory_state.json");
 let inventory: Record<string, boolean> = {}; // { productId: isSoldOut }
 
@@ -1056,24 +1077,45 @@ async function startServer() {
         console.warn("[Supabase] Orders fetch error, falling back to in-memory:", error.message);
         combinedOrders = [...orders];
       } else {
-        const formatted = (data || []).map((row: any) => ({
-          id: row.id,
-          paymentId: row.payment_id,
-          paymentGateway: row.payment_gateway,
-          amount: row.amount,
-          email: row.email,
-          shippingDetails: row.shipping_details,
-          items: row.items || [],
-          status: row.status || "Processing",
-          date: row.created_at,
-          shiprocketOrderId: row.shiprocket_order_id,
-          shiprocketShipmentId: row.shiprocket_shipment_id,
-          awbCode: row.awb_code,
-          courierName: row.courier_name,
-          pickupStatus: row.pickup_status,
-          pickupScheduledDate: row.pickup_scheduled_date,
-          trackingUrl: row.tracking_url,
-        }));
+        const formatted = (data || []).map((row: any) => {
+          const srMeta = row.shipping_details?.shiprocket || {};
+          const rawAwb = row.awb_code || srMeta.awbCode || null;
+          const awbCode = ShiprocketService.cleanAwb(rawAwb);
+          const courierName = ShiprocketService.cleanCourierName(row.courier_name || srMeta.courierName);
+          const srOrderId = row.shiprocket_order_id || srMeta.shiprocketOrderId || null;
+          const srShipmentId = row.shiprocket_shipment_id || srMeta.shiprocketShipmentId || null;
+          const trackingUrl = ShiprocketService.cleanTrackUrl(
+            row.tracking_url || srMeta.trackingUrl,
+            awbCode
+          );
+          const etd = ShiprocketService.cleanEtd(row.etd || srMeta.etd);
+          const normalizedStatus = ShiprocketService.normalizeStatus(
+            row.status || srMeta.status || "Processing",
+            Boolean(awbCode)
+          );
+
+          return {
+            id: row.id,
+            paymentId: row.payment_id,
+            paymentGateway: row.payment_gateway,
+            amount: row.amount,
+            total: row.amount,
+            email: row.email,
+            shippingDetails: row.shipping_details,
+            items: row.items || [],
+            status: normalizedStatus,
+            date: row.created_at,
+            shiprocketOrderId: srOrderId ? String(srOrderId) : null,
+            shiprocketShipmentId: srShipmentId ? String(srShipmentId) : null,
+            awbCode,
+            courierName,
+            pickupStatus: row.pickup_status || srMeta.pickupStatus || null,
+            pickupScheduledDate: row.pickup_scheduled_date || srMeta.pickupScheduledDate || null,
+            trackingUrl,
+            etd,
+            activities: Array.isArray(srMeta.activities) ? srMeta.activities : [],
+          };
+        });
 
         const dbIds = new Set(formatted.map((o: any) => o.id));
         const memoryOnly = orders.filter((o) => !dbIds.has(o.id));
@@ -1096,35 +1138,63 @@ async function startServer() {
         });
       }
 
-      // Dynamically sync active orders with Shiprocket so status updates (In Transit, Out for Delivery, Delivered, etc.) reflect automatically
+      // Dynamically sync active orders with Shiprocket so status updates (Processing, Ready to Ship, In Transit, Out for Delivery, Delivered, etc.) reflect automatically on revisit/refresh
       const activeOrdersToSync = combinedOrders
         .filter((o) => {
           const st = (o.status || "").toLowerCase();
           const isTerminal = st === "delivered" || st === "cancelled" || st === "rto delivered";
-          const hasShiprocketRef = Boolean(o.shiprocketOrderId || o.shiprocketShipmentId || o.awbCode);
-          return !isTerminal && hasShiprocketRef;
+          return !isTerminal && Boolean(o.id);
         })
         .slice(0, 10);
 
       if (activeOrdersToSync.length > 0) {
+        let anyLocalUpdated = false;
         await Promise.all(
           activeOrdersToSync.map(async (ord) => {
             try {
               const syncResult = await ShiprocketService.syncOrderStatus({
+                orderId: ord.id,
                 shiprocketOrderId: ord.shiprocketOrderId,
                 shiprocketShipmentId: ord.shiprocketShipmentId,
                 awbCode: ord.awbCode,
                 status: ord.status,
                 courierName: ord.courierName,
                 trackingUrl: ord.trackingUrl,
+                etd: ord.etd,
               });
+
+              if (syncResult.etd && !ord.etd) {
+                ord.etd = syncResult.etd;
+              }
+              if (Array.isArray(syncResult.activities) && syncResult.activities.length > 0) {
+                ord.activities = syncResult.activities;
+              }
 
               if (syncResult.updated) {
                 ord.status = syncResult.status;
                 ord.awbCode = syncResult.awbCode || ord.awbCode;
                 ord.courierName = syncResult.courierName || ord.courierName;
+                ord.shiprocketOrderId = syncResult.shiprocketOrderId || ord.shiprocketOrderId;
                 ord.shiprocketShipmentId = syncResult.shiprocketShipmentId || ord.shiprocketShipmentId;
                 ord.trackingUrl = syncResult.trackingUrl || ord.trackingUrl;
+                ord.etd = syncResult.etd || ord.etd;
+
+                const updatedShippingDetails = {
+                  ...(ord.shippingDetails || {}),
+                  shiprocket: {
+                    ...(ord.shippingDetails?.shiprocket || {}),
+                    status: ord.status,
+                    shiprocketOrderId: ord.shiprocketOrderId,
+                    shiprocketShipmentId: ord.shiprocketShipmentId,
+                    awbCode: ord.awbCode,
+                    courierName: ord.courierName,
+                    trackingUrl: ord.trackingUrl,
+                    etd: ord.etd,
+                    activities: ord.activities || [],
+                    updatedAt: new Date().toISOString(),
+                  },
+                };
+                ord.shippingDetails = updatedShippingDetails;
 
                 // Update in-memory copy strictly by unique order ID
                 const memOrder = orders.find((m) => m.id === ord.id);
@@ -1132,28 +1202,48 @@ async function startServer() {
                   memOrder.status = ord.status;
                   memOrder.awbCode = ord.awbCode;
                   memOrder.courierName = ord.courierName;
+                  memOrder.shiprocketOrderId = ord.shiprocketOrderId;
                   memOrder.shiprocketShipmentId = ord.shiprocketShipmentId;
                   memOrder.trackingUrl = ord.trackingUrl;
+                  memOrder.etd = ord.etd;
+                  memOrder.activities = ord.activities;
+                  memOrder.shippingDetails = updatedShippingDetails;
+                  anyLocalUpdated = true;
                 }
 
                 // Persist updated status back to Supabase strictly for this order ID
-                await supabase
+                const { error: fullUpdErr } = await supabase
                   .from("orders")
                   .update({
                     status: ord.status,
                     awb_code: ord.awbCode,
                     courier_name: ord.courierName,
+                    shiprocket_order_id: ord.shiprocketOrderId,
                     shiprocket_shipment_id: ord.shiprocketShipmentId,
                     tracking_url: ord.trackingUrl,
+                    shipping_details: updatedShippingDetails,
                     updated_at: new Date().toISOString(),
                   })
                   .eq("id", ord.id);
+
+                if (fullUpdErr) {
+                  await supabase
+                    .from("orders")
+                    .update({
+                      status: ord.status,
+                      shipping_details: updatedShippingDetails,
+                    })
+                    .eq("id", ord.id);
+                }
               }
             } catch (syncErr) {
               console.warn(`[Shiprocket Sync] Could not sync order ${ord.id}:`, syncErr);
             }
           })
         );
+        if (anyLocalUpdated) {
+          saveOrdersLocal();
+        }
       }
 
       res.json(combinedOrders);
@@ -1167,7 +1257,7 @@ async function startServer() {
   app.get("/api/track-order/:orderId", async (req, res) => {
     try {
       const { orderId } = req.params;
-      const queryAwb = (req.query.awb as string) || null;
+      const queryAwb = ShiprocketService.cleanAwb(req.query.awb);
       const queryShipmentId = (req.query.shipmentId as string) || null;
       const querySrOrderId = (req.query.srOrderId as string) || null;
 
@@ -1188,39 +1278,60 @@ async function startServer() {
         order = orders.find((o) => o.id === orderId);
       }
 
-      if (!order && !queryAwb && !queryShipmentId && !querySrOrderId) {
-        return res.status(404).json({ error: "Order not found" });
-      }
+      const srMeta = order?.shipping_details?.shiprocket || order?.shippingDetails?.shiprocket || {};
+      const awbCode = ShiprocketService.cleanAwb(
+        order?.awb_code || order?.awbCode || srMeta.awbCode || queryAwb
+      );
+      const shipmentId =
+        order?.shiprocket_shipment_id ||
+        order?.shiprocketShipmentId ||
+        srMeta.shiprocketShipmentId ||
+        queryShipmentId ||
+        null;
+      const srOrderId =
+        order?.shiprocket_order_id ||
+        order?.shiprocketOrderId ||
+        srMeta.shiprocketOrderId ||
+        querySrOrderId ||
+        null;
+      const currentStatus = ShiprocketService.normalizeStatus(
+        order?.status || srMeta.status || "Processing",
+        Boolean(awbCode)
+      );
 
-      const awbCode = order?.awb_code || order?.awbCode || queryAwb || null;
-      const shipmentId = order?.shiprocket_shipment_id || order?.shiprocketShipmentId || queryShipmentId || null;
-      const srOrderId = order?.shiprocket_order_id || order?.shiprocketOrderId || querySrOrderId || null;
-      const currentStatus = order?.status || "Processing";
-
-      if (!awbCode && !shipmentId && !srOrderId) {
-        return res.json({
-          success: true,
-          orderId,
-          status: currentStatus,
-          message: "Order is received and being prepared for dispatch.",
-          order,
-        });
-      }
-
-      // 2. Sync live status & tracking activities from Shiprocket
+      // 2. Sync live status & tracking activities from Shiprocket (by AWB, Shipment ID, SR Order ID, or Channel Order ID)
       const syncResult = await ShiprocketService.syncOrderStatus({
+        orderId,
         shiprocketOrderId: srOrderId,
         shiprocketShipmentId: shipmentId,
         awbCode,
         status: currentStatus,
-        courierName: order?.courier_name || order?.courierName || null,
-        trackingUrl: order?.tracking_url || order?.trackingUrl || null,
+        courierName: order?.courier_name || order?.courierName || srMeta.courierName || null,
+        trackingUrl: order?.tracking_url || order?.trackingUrl || srMeta.trackingUrl || null,
+        etd: order?.etd || srMeta.etd || null,
       });
 
       // 3. Persist any status or AWB updates to Supabase and memory
-      if (syncResult.updated) {
+      if (syncResult.updated || (syncResult.activities && syncResult.activities.length > 0)) {
+        const baseShipping = order?.shipping_details || order?.shippingDetails || {};
+        const updatedShippingDetails = {
+          ...baseShipping,
+          shiprocket: {
+            ...(baseShipping.shiprocket || {}),
+            status: syncResult.status,
+            shiprocketOrderId: syncResult.shiprocketOrderId || srOrderId,
+            shiprocketShipmentId: syncResult.shiprocketShipmentId || shipmentId,
+            awbCode: syncResult.awbCode,
+            courierName: syncResult.courierName,
+            trackingUrl: syncResult.trackingUrl,
+            etd: syncResult.etd,
+            activities: syncResult.activities || [],
+            updatedAt: new Date().toISOString(),
+          },
+        };
+
         try {
-          await supabase
+          const { error: updErr } = await supabase
             .from("orders")
             .update({
               status: syncResult.status,
@@ -1228,9 +1339,20 @@ async function startServer() {
               courier_name: syncResult.courierName,
               shiprocket_shipment_id: syncResult.shiprocketShipmentId,
               tracking_url: syncResult.trackingUrl,
+              shipping_details: updatedShippingDetails,
               updated_at: new Date().toISOString(),
             })
             .eq("id", orderId);
+
+          if (updErr) {
+            await supabase
+              .from("orders")
+              .update({
+                status: syncResult.status,
+                shipping_details: updatedShippingDetails,
+              })
+              .eq("id", orderId);
+          }
         } catch (dbErr) {
           console.warn("[Supabase] Failed to update order during tracking sync:", dbErr);
         }
@@ -1242,6 +1364,10 @@ async function startServer() {
           memOrder.courierName = syncResult.courierName;
           memOrder.shiprocketShipmentId = syncResult.shiprocketShipmentId;
           memOrder.trackingUrl = syncResult.trackingUrl;
+          memOrder.etd = syncResult.etd;
+          memOrder.activities = syncResult.activities || [];
+          memOrder.shippingDetails = updatedShippingDetails;
+          saveOrdersLocal();
         }
       }
 
@@ -1251,6 +1377,8 @@ async function startServer() {
         status: syncResult.status,
         awbCode: syncResult.awbCode,
         courierName: syncResult.courierName,
+        shiprocketOrderId: syncResult.shiprocketOrderId || srOrderId,
+        shiprocketShipmentId: syncResult.shiprocketShipmentId || shipmentId,
         trackingUrl: syncResult.trackingUrl,
         etd: syncResult.etd,
         activities: syncResult.activities || [],
@@ -1275,11 +1403,13 @@ async function startServer() {
   app.post("/api/webhooks/shiprocket", async (req, res) => {
     try {
       const payload = req.body || {};
-      const awb = payload.awb || payload.awb_code || null;
+      const awb = ShiprocketService.cleanAwb(payload.awb || payload.awb_code);
       const channelOrderId = payload.order_id || payload.channel_order_id || null;
       const srOrderId = payload.sr_order_id ? String(payload.sr_order_id) : null;
       const rawStatus = payload.current_status || payload.shipment_status || payload.current_status_id || null;
-      const courierName = payload.courier_name || null;
+      const courierName = ShiprocketService.cleanCourierName(payload.courier_name);
+      const etd = ShiprocketService.cleanEtd(payload.etd);
+      const scans = Array.isArray(payload.scans) ? payload.scans : null;
 
       // If Shiprocket sends an empty test ping during "Save Webhook", respond 200 OK immediately
       if (!awb && !channelOrderId && !srOrderId && !rawStatus) {
@@ -1304,9 +1434,25 @@ async function startServer() {
         memOrder.status = normalizedStatus;
         if (awb) memOrder.awbCode = String(awb);
         if (courierName) memOrder.courierName = String(courierName);
+        if (etd) memOrder.etd = etd;
+        if (scans) memOrder.activities = scans;
         if (awb && !memOrder.trackingUrl) {
           memOrder.trackingUrl = `https://shiprocket.co/tracking/${awb}`;
         }
+        memOrder.shippingDetails = {
+          ...(memOrder.shippingDetails || {}),
+          shiprocket: {
+            ...(memOrder.shippingDetails?.shiprocket || {}),
+            status: normalizedStatus,
+            awbCode: memOrder.awbCode,
+            courierName: memOrder.courierName,
+            trackingUrl: memOrder.trackingUrl,
+            etd: memOrder.etd,
+            ...(scans ? { activities: scans } : {}),
+            updatedAt: new Date().toISOString(),
+          },
+        };
+        saveOrdersLocal();
       }
 
       // Update in Supabase
@@ -1341,7 +1487,7 @@ async function startServer() {
     }
   });
 
-  // Admin retry Shiprocket generation for an order
+  // Admin retry Shiprocket generation / AWB assignment for an order
   app.post("/api/admin/shiprocket-retry/:orderId", async (req, res) => {
     try {
       const { orderId } = req.params;
@@ -1367,19 +1513,59 @@ async function startServer() {
         return res.status(404).json({ error: "Order not found" });
       }
 
-      const shippingDetails = order.shipping_details || order.shippingDetails;
+      const shippingDetails = order.shipping_details || order.shippingDetails || {};
+      const srMeta = shippingDetails.shiprocket || {};
       const items = order.items || [];
       const amount = order.amount;
       const email = order.email;
+      const existingSrOrderId = order.shiprocket_order_id || order.shiprocketOrderId || srMeta.shiprocketOrderId || null;
+      const existingShipmentId = order.shiprocket_shipment_id || order.shiprocketShipmentId || srMeta.shiprocketShipmentId || null;
 
       console.log(`[Admin] Retrying Shiprocket fulfillment for order ${orderId}...`);
-      const shiprocketResult = await ShiprocketService.fulfillOrder({
-        orderId,
-        amount,
-        email,
-        shippingDetails,
-        items,
-      });
+
+      let shiprocketResult: any = null;
+
+      // If order already exists in Shiprocket, sync the latest AWB, Courier, ETD & Status (assigned manually via "Ship Now" in Shiprocket dashboard)
+      if (existingSrOrderId || existingShipmentId) {
+        const syncCheck = await ShiprocketService.syncOrderStatus({
+          shiprocketOrderId: existingSrOrderId,
+          shiprocketShipmentId: existingShipmentId,
+          awbCode: order.awb_code || order.awbCode || srMeta.awbCode || null,
+          status: order.status,
+          courierName: order.courier_name || order.courierName || srMeta.courierName || null,
+          trackingUrl: order.tracking_url || order.trackingUrl || srMeta.trackingUrl || null,
+          etd: order.etd || srMeta.etd || null,
+        });
+
+        const awbCode = syncCheck.awbCode;
+        const courierName = syncCheck.courierName;
+        const targetShipmentId = syncCheck.shiprocketShipmentId || existingShipmentId;
+        const pickupStatus = order.pickup_status || srMeta.pickupStatus || null;
+        const pickupScheduledDate = order.pickup_scheduled_date || srMeta.pickupScheduledDate || null;
+        const trackingUrl = ShiprocketService.cleanTrackUrl(syncCheck.trackingUrl, awbCode);
+        const status = syncCheck.status || (awbCode ? "Ready to Ship" : "Processing");
+
+        shiprocketResult = {
+          success: true,
+          status,
+          shiprocketOrderId: syncCheck.shiprocketOrderId || existingSrOrderId,
+          shiprocketShipmentId: targetShipmentId,
+          awbCode,
+          courierName,
+          pickupStatus,
+          pickupScheduledDate,
+          trackingUrl,
+          etd: syncCheck.etd,
+        };
+      } else {
+        shiprocketResult = await ShiprocketService.fulfillOrder({
+          orderId,
+          amount,
+          email,
+          shippingDetails,
+          items,
+        });
+      }
 
       if (!shiprocketResult.success) {
         return res.status(400).json({
@@ -1389,10 +1575,26 @@ async function startServer() {
       }
 
       const newStatus = shiprocketResult.status || (shiprocketResult.awbCode ? "Ready to Ship" : "Processing");
+      const updatedShippingDetails = {
+        ...shippingDetails,
+        shiprocket: {
+          ...(shippingDetails.shiprocket || {}),
+          status: newStatus,
+          shiprocketOrderId: shiprocketResult.shiprocketOrderId,
+          shiprocketShipmentId: shiprocketResult.shiprocketShipmentId,
+          awbCode: shiprocketResult.awbCode,
+          courierName: shiprocketResult.courierName,
+          pickupStatus: shiprocketResult.pickupStatus,
+          pickupScheduledDate: shiprocketResult.pickupScheduledDate,
+          trackingUrl: shiprocketResult.trackingUrl,
+          etd: shiprocketResult.etd || null,
+          updatedAt: new Date().toISOString(),
+        },
+      };
 
       // Update Supabase
       try {
-        await supabase
+        const { error: updErr } = await supabase
           .from("orders")
           .update({
             shiprocket_order_id: shiprocketResult.shiprocketOrderId,
@@ -1402,15 +1604,26 @@ async function startServer() {
             pickup_status: shiprocketResult.pickupStatus,
             pickup_scheduled_date: shiprocketResult.pickupScheduledDate,
             tracking_url: shiprocketResult.trackingUrl,
+            shipping_details: updatedShippingDetails,
             status: newStatus,
             updated_at: new Date().toISOString(),
           })
           .eq("id", orderId);
+
+        if (updErr) {
+          await supabase
+            .from("orders")
+            .update({
+              status: newStatus,
+              shipping_details: updatedShippingDetails,
+            })
+            .eq("id", orderId);
+        }
       } catch (dbErr) {
         console.warn("[Supabase] Update failed on retry:", dbErr);
       }
 
-      // Update memory
+      // Update memory & disk
       const memOrder = orders.find((o) => o.id === orderId);
       if (memOrder) {
         memOrder.status = newStatus;
@@ -1419,6 +1632,8 @@ async function startServer() {
         memOrder.awbCode = shiprocketResult.awbCode;
         memOrder.courierName = shiprocketResult.courierName;
         memOrder.trackingUrl = shiprocketResult.trackingUrl;
+        memOrder.shippingDetails = updatedShippingDetails;
+        saveOrdersLocal();
       }
 
       res.json({ success: true, shiprocket: shiprocketResult });
@@ -1428,16 +1643,36 @@ async function startServer() {
     }
   });
 
+  // Payment & Shiprocket Configuration Status Check (safe boolean flags only)
+  app.get("/api/config-status", (_req, res) => {
+    res.json({
+      razorpay: {
+        keyIdConfigured: Boolean(process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID),
+        secretConfigured: Boolean(process.env.RAZORPAY_KEY_SECRET),
+        clientFallbackActive: true,
+      },
+      cashfree: {
+        appIdConfigured: Boolean(process.env.CASHFREE_APP_ID),
+        secretConfigured: Boolean(process.env.CASHFREE_SECRET_KEY),
+        env: process.env.CASHFREE_ENV || "AUTO",
+      },
+      shiprocket: {
+        emailConfigured: Boolean(process.env.SHIPROCKET_EMAIL),
+        passwordConfigured: Boolean(process.env.SHIPROCKET_PASSWORD),
+      },
+    });
+  });
+
   // Razorpay API Routes
   app.post("/api/create-razorpay-order", async (req, res) => {
     try {
       const { amount } = req.body;
-      const key_id = process.env.RAZORPAY_KEY_ID;
+      const key_id = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID;
       const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
       if (!key_id || !key_secret) {
         return res.status(500).json({
-          error: "Razorpay credentials are not configured. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
+          error: "Razorpay server secret not configured, using client checkout.",
         });
       }
 
@@ -1447,7 +1682,7 @@ async function startServer() {
       });
 
       const options = {
-        amount: Math.round(amount * 100), // amount in smallest currency unit (paise)
+        amount: Math.round(Number(amount) * 100), // amount in smallest currency unit (paise)
         currency: "INR",
         receipt: `receipt_order_${Date.now()}`,
       };
@@ -1466,24 +1701,19 @@ async function startServer() {
     }
   });
 
-  // Cashfree API Routes
+  // Cashfree API Routes (with automatic Production/Sandbox detection)
   app.post("/api/create-cashfree-order", async (req, res) => {
     try {
       const { amount, customerName, customerEmail, customerPhone } = req.body;
-      const appId = process.env.CASHFREE_APP_ID;
-      const secretKey = process.env.CASHFREE_SECRET_KEY;
-      const env = process.env.CASHFREE_ENV || "TEST";
+      const appId = (process.env.CASHFREE_APP_ID || "").trim();
+      const secretKey = (process.env.CASHFREE_SECRET_KEY || "").trim();
+      const rawEnv = (process.env.CASHFREE_ENV || "").trim().toUpperCase();
 
       if (!appId || !secretKey) {
         return res.status(500).json({
           error: "Cashfree credentials are not configured. Please add CASHFREE_APP_ID and CASHFREE_SECRET_KEY in .env.",
         });
       }
-
-      const isProduction = env.toUpperCase() === "PRODUCTION" || env.toUpperCase() === "PROD";
-      const baseUrl = isProduction
-        ? "https://api.cashfree.com/pg/orders"
-        : "https://sandbox.cashfree.com/pg/orders";
 
       let phone = (customerPhone || "9999999999").replace(/\D/g, "");
       if (phone.length < 10) phone = "9999999999";
@@ -1502,16 +1732,43 @@ async function startServer() {
         },
       };
 
-      const response = await fetch(baseUrl, {
+      const headers = {
+        "Content-Type": "application/json",
+        "x-client-id": appId,
+        "x-client-secret": secretKey,
+        "x-api-version": "2023-08-01",
+      };
+
+      // Determine primary environment: if CASHFREE_ENV is set, respect it; otherwise infer from appId/secretKey prefix and auto-fallback on 401
+      const looksLikeSandbox =
+        rawEnv === "TEST" ||
+        rawEnv === "SANDBOX" ||
+        appId.startsWith("TEST") ||
+        secretKey.includes("_test_");
+
+      let isProduction = rawEnv === "PRODUCTION" || rawEnv === "PROD" ? true : !looksLikeSandbox;
+      let baseUrl = isProduction
+        ? "https://api.cashfree.com/pg/orders"
+        : "https://sandbox.cashfree.com/pg/orders";
+
+      let response = await fetch(baseUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-client-id": appId,
-          "x-client-secret": secretKey,
-          "x-api-version": "2023-08-01",
-        },
+        headers,
         body: JSON.stringify(payload),
       });
+
+      // If CASHFREE_ENV was misconfigured (e.g. set to TEST with PROD keys or vice versa), automatically try the other endpoint on 401
+      if (response.status === 401) {
+        isProduction = !isProduction;
+        baseUrl = isProduction
+          ? "https://api.cashfree.com/pg/orders"
+          : "https://sandbox.cashfree.com/pg/orders";
+        response = await fetch(baseUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+        });
+      }
 
       const data: any = await response.json();
 
@@ -1564,23 +1821,38 @@ async function startServer() {
         console.error("[Order Confirmation] Shiprocket fulfillment error (non-fatal):", srErr);
       }
 
-      const awbCode = shiprocketData?.awbCode || null;
-      const courierName = shiprocketData?.courierName || null;
+      const awbCode = ShiprocketService.cleanAwb(shiprocketData?.awbCode);
+      const courierName = ShiprocketService.cleanCourierName(shiprocketData?.courierName);
       const shiprocketOrderId = shiprocketData?.shiprocketOrderId || null;
       const shiprocketShipmentId = shiprocketData?.shiprocketShipmentId || null;
       const pickupStatus = shiprocketData?.pickupStatus || null;
       const pickupScheduledDate = shiprocketData?.pickupScheduledDate || null;
-      const trackingUrl = shiprocketData?.trackingUrl || (awbCode ? `https://shiprocket.co/tracking/${awbCode}` : null);
+      const trackingUrl = ShiprocketService.cleanTrackUrl(shiprocketData?.trackingUrl, awbCode);
       const initialOrderStatus = shiprocketData?.status || (awbCode ? "Ready to Ship" : "Processing");
 
-      // 2. Persist in Supabase PostgreSQL
+      const enrichedShippingDetails = {
+        ...(shippingDetails || {}),
+        shiprocket: {
+          status: initialOrderStatus,
+          shiprocketOrderId,
+          shiprocketShipmentId,
+          awbCode,
+          courierName,
+          pickupStatus,
+          pickupScheduledDate,
+          trackingUrl,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+
+      // 2. Persist in Supabase PostgreSQL (with schema-resilient fallback)
       const dbOrderRecord = {
         id: orderId,
         payment_id: paymentId,
         payment_gateway: paymentGateway,
         amount: Number(amount),
         email: email,
-        shipping_details: shippingDetails,
+        shipping_details: enrichedShippingDetails,
         items: items,
         status: initialOrderStatus,
         shiprocket_order_id: shiprocketOrderId,
@@ -1597,7 +1869,24 @@ async function startServer() {
       try {
         const { error: dbError } = await supabase.from("orders").insert([dbOrderRecord]);
         if (dbError) {
-          console.warn("[Supabase] Insert order warning (ensure 'orders' table exists):", dbError.message);
+          console.warn("[Supabase] Full insert order warning, retrying with core schema:", dbError.message);
+          const fallbackRecord = {
+            id: orderId,
+            payment_id: paymentId,
+            payment_gateway: paymentGateway,
+            amount: Number(amount),
+            email: email,
+            shipping_details: enrichedShippingDetails,
+            items: items,
+            status: initialOrderStatus,
+            created_at: new Date().toISOString(),
+          };
+          const { error: retryErr } = await supabase.from("orders").insert([fallbackRecord]);
+          if (retryErr) {
+            console.warn("[Supabase] Fallback order insert warning:", retryErr.message);
+          } else {
+            console.log(`[Supabase] Order ${orderId} saved via core schema fallback.`);
+          }
         } else {
           console.log(`[Supabase] Order ${orderId} successfully saved to PostgreSQL.`);
         }
@@ -1605,14 +1894,15 @@ async function startServer() {
         console.warn("[Supabase] Exception writing to database:", dbEx);
       }
 
-      // 3. Fallback in-memory state
+      // 3. Fallback in-memory + local disk state
       const newOrder = {
         id: orderId,
         paymentId,
         paymentGateway,
         amount,
+        total: amount,
         email,
-        shippingDetails,
+        shippingDetails: enrichedShippingDetails,
         items,
         date: new Date().toISOString(),
         status: initialOrderStatus,
@@ -1625,6 +1915,7 @@ async function startServer() {
         trackingUrl,
       };
       orders.unshift(newOrder);
+      saveOrdersLocal();
 
       // 4. Send confirmation email with shipment details
       const smtpPass = process.env.RESEND_API_KEY || process.env.SMTP_PASSWORD;

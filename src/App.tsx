@@ -12,6 +12,7 @@ import { trackPageView, trackHeartbeat } from './lib/analytics';
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const HomeOfficeCombo = lazy(() => import('./pages/HomeOfficeCombo'));
 const VehicleSpecific = lazy(() => import('./pages/VehicleSpecific'));
+const VehicleSpecificSelectPage = lazy(() => import('./pages/VehicleSpecificSelectPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -113,7 +114,8 @@ export default function App() {
                 <Route path="/category/home-and-office-combo–25W-wireless-charger" element={<HomeOfficeCombo />} />
                 <Route path="/category/home-and-office-combo-25W-wireless -charger" element={<HomeOfficeCombo />} />
                 <Route path="/category/home-office" element={<Navigate to="/category/home-and-office-combo-25W-wireless-charger" replace />} />
-                <Route path="/category/vehicle-specific" element={<Navigate to="/category/vehicle-specific/Mahindra3XO-wireless-charging-combo" replace />} />
+                <Route path="/category/vehicle-specific" element={<VehicleSpecificSelectPage />} />
+                <Route path="/category/vehicle-specific/Universal-wireless-charging-combo" element={<VehicleSpecific defaultCarId="universal" />} />
                 <Route path="/category/vehicle-specific/Mahindra3XO-wireless-charging-combo" element={<VehicleSpecific defaultCarId="3xo" />} />
                 <Route path="/category/vehicle-specific/Fronx-wireless-charging-combo" element={<VehicleSpecific defaultCarId="fronx" />} />
                 <Route path="/category/vehicle-specific/Baleno-wireless-charging-combo" element={<VehicleSpecific defaultCarId="baleno" />} />

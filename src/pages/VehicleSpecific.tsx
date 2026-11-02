@@ -63,6 +63,7 @@ const TOP_CAROUSEL_ITEMS = [
 ];
 
 export const VEHICLE_SPECIFIC_PATHS: Record<string, string> = {
+  'universal': '/category/vehicle-specific/Universal-wireless-charging-combo',
   '3xo': '/category/vehicle-specific/Mahindra3XO-wireless-charging-combo',
   'fronx': '/category/vehicle-specific/Fronx-wireless-charging-combo',
   'baleno': '/category/vehicle-specific/Baleno-wireless-charging-combo',
@@ -91,6 +92,7 @@ export function resolveCarIdFromSlug(slug?: string, defaultCarId?: string): stri
   }
   if (!slug) return '3xo';
   const normalized = slug.toLowerCase();
+  if (normalized.includes('universal')) return 'universal';
   if (normalized.includes('fronx')) return 'fronx';
   if (normalized.includes('baleno')) return 'baleno';
   if (normalized.includes('swift') || normalized.includes('swfit')) return 'swift';
@@ -124,8 +126,8 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Console Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2335,
-    mrp: 3007
+    price: 5,
+    mrp: 2571
   },
   {
     id: 'fronx',
@@ -233,21 +235,22 @@ interface ModuleOption {
 
 const MODULE_OPTIONS: ModuleOption[] = [
   {
-    id: 'vent',
-    name: 'AC Air Vent Mobile Stand',
-    price: 499,
-    mrp: 999,
-    thumbImg: airVentImg,
-    stageImg: airVentImg,
-    slotStyles: { left: '160px', top: '340px', width: '210px', height: '210px', zIndex: 100 },
-    description: 'A stable, secure mount for your car AC vent.',
+    id: 'tray',
+    name: 'Universal Centre Console Dock',
+    price: 500,
+    mrp: 899,
+    thumbImg: dzireSwiftImg,
+    stageImg: dzireSwiftImg,
+    slotStyles: { left: '300px', top: '510px', width: '220px', height: '220px', zIndex: 98 },
+    description: 'Precision molded charging base engineered for the lower center console with non-slip silicone backing and factory OEM dashboard finish.',
     features: [
-      '1. AC Airflow Cooling: Cool air from the AC vent helps manage heat buildup behind the charger, supporting consistent charging during navigation and long drives.',
-      '2. Secure Vent Grip: Durable metal hook attachment holds the stand firmly onto compatible car vent slats, helping minimize movement and maintain stability on the road.',
-      '3. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
+      'Direct OEM console fitment with zero rattle or slide during acceleration',
+      'Dual-coil 25W Qi2 fast charging architecture with thermal management',
+      'Copper dissipation core keeps device cool during continuous GPS navigation',
+      'Includes stealth low-profile Type-C power connector for clean cabin wiring'
     ],
     galleryImages: [
-      airVentImg,
+      dzireSwiftImg,
       combinedImg
     ]
   },
@@ -271,22 +274,21 @@ const MODULE_OPTIONS: ModuleOption[] = [
     ]
   },
   {
-    id: 'tray',
-    name: 'Universal Centre Console Dock',
-    price: 500,
-    mrp: 899,
-    thumbImg: dzireSwiftImg,
-    stageImg: dzireSwiftImg,
-    slotStyles: { left: '300px', top: '510px', width: '220px', height: '220px', zIndex: 98 },
-    description: 'Precision molded charging base engineered for the lower center console with non-slip silicone backing and factory OEM dashboard finish.',
+    id: 'vent',
+    name: 'AC Air Vent Mobile Stand',
+    price: 499,
+    mrp: 999,
+    thumbImg: airVentImg,
+    stageImg: airVentImg,
+    slotStyles: { left: '160px', top: '340px', width: '210px', height: '210px', zIndex: 100 },
+    description: 'A stable, secure mount for your car AC vent.',
     features: [
-      'Direct OEM console fitment with zero rattle or slide during acceleration',
-      'Dual-coil 25W Qi2 fast charging architecture with thermal management',
-      'Copper dissipation core keeps device cool during continuous GPS navigation',
-      'Includes stealth low-profile Type-C power connector for clean cabin wiring'
+      '1. AC Airflow Cooling: Cool air from the AC vent helps manage heat buildup behind the charger, supporting consistent charging during navigation and long drives.',
+      '2. Secure Vent Grip: Durable metal hook attachment holds the stand firmly onto compatible car vent slats, helping minimize movement and maintain stability on the road.',
+      '3. 25W Wireless Charging: Powerful 25W magnetic wireless charging designed to meet applicable Qi standards, with easy phone alignment for compatible iPhones and Android devices.'
     ],
     galleryImages: [
-      dzireSwiftImg,
+      airVentImg,
       combinedImg
     ]
   }
@@ -372,8 +374,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
   }, [routeCarId]);
 
   const activeCarDisplayName = useMemo(() => {
-    const idForTitle = selectedCarId !== 'universal' ? selectedCarId : routeCarId;
-    return CAR_DISPLAY_NAMES[idForTitle] || 'Mahindra XUV 3XO';
+    return CAR_DISPLAY_NAMES[selectedCarId] || CAR_DISPLAY_NAMES[routeCarId] || 'Mahindra XUV 3XO';
   }, [selectedCarId, routeCarId]);
 
   const faqItems = useMemo(() => getFaqItems(activeCarDisplayName), [activeCarDisplayName]);
@@ -391,7 +392,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
   const [isComparisonExpanded, setIsComparisonExpanded] = useState<boolean>(false);
 
   // State: selected modules (default: all 3 modules selected for 3-in-1)
-  const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>(['vent', 'rear', 'tray']);
+  const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>(['tray', 'rear', 'vent']);
 
   // State: "See it in action" toggle
   const [seeInAction, setSeeInAction] = useState<boolean>(false);
@@ -574,21 +575,24 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
     if (type === 'vehicle') {
       setSelectedModuleIds(['tray']);
     } else {
-      setSelectedModuleIds(['vent', 'rear', 'tray']);
+      setSelectedModuleIds(['tray', 'rear', 'vent']);
     }
   };
 
   // Price calculations driven by selected combo type & car:
   const totalPrice = useMemo(() => {
+    if (currentCar.id === 'universal') {
+      return 5;
+    }
     if (selectedComboType === 'vehicle') {
-      return 2152;
+      return 1916;
     }
     return currentCar.price;
   }, [selectedComboType, currentCar]);
 
   const totalMrp = useMemo(() => {
     if (selectedComboType === 'vehicle') {
-      return 2836;
+      return 2571;
     }
     return currentCar.mrp;
   }, [selectedComboType, currentCar]);
@@ -615,7 +619,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
       originalPrice: totalMrp,
       image: mainCarousel2,
       quantity: 1,
-      variant: `${selectedComboType === 'vehicle' ? 'Vehicle Specific' : '3-in-1 Combo'} - ${currentCar.name} (${currentCar.brand}) with ${selectedNames || 'Standard Modules'}`
+      variant: `${currentCar.name} (${currentCar.brand}) — ${selectedComboType === 'vehicle' ? 'Vehicle Specific' : '3-in-1 Combo'} with ${selectedNames || 'Standard Modules'}`
     });
 
     setAddedToast(true);
@@ -629,7 +633,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
       {addedToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:top-6 md:right-6 z-50 bg-[#0A1E3F] text-[#F4F0E6] px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 animate-fade-in text-sm font-semibold">
           <Check className="w-4 h-4 text-[#F4F0E6]" />
-          <span>Added {activeCarDisplayName} Car Combo to your bag!</span>
+          <span>Added {activeCarDisplayName} {selectedComboType === 'vehicle' ? 'Wireless Charger' : 'Car Combo'} to your bag!</span>
         </div>
       )}
 
@@ -787,26 +791,20 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                   >
                     {/* Header connected flush with 3-in-1 Combo div */}
                     <div
-                      className={`h-6 sm:h-7 flex items-center justify-center rounded-t-xl border-2 border-b-0 border-[#0A1E3F] px-2 transition-colors ${
+                      className={`h-6 sm:h-7 flex items-center justify-center rounded-t-xl border-[1.5px] border-b-0 border-[#0A1E3F] px-2 transition-colors ${
                         selectedComboType === '3in1'
                           ? 'bg-[#0A1E3F] text-[#F4F0E6]'
                           : 'bg-[#0A1E3F]/15 text-[#0A1E3F] group-hover:bg-[#0A1E3F]/25'
                       }`}
                     >
-                      <span
-                        className={`w-full text-center font-extrabold uppercase tracking-wider ${
-                          selectedComboType === '3in1'
-                            ? 'text-[10px] sm:text-xs'
-                            : 'text-xs sm:text-sm'
-                        }`}
-                      >
-                        {selectedComboType === '3in1' ? 'Current' : '+ ₹419'}
+                      <span className="w-full text-center font-extrabold uppercase tracking-wider text-xs sm:text-sm">
+                        ₹{currentCar.price.toLocaleString('en-IN')}
                       </span>
                     </div>
                     <div
-                      className={`flex-1 flex flex-col justify-between rounded-b-xl border-2 border-[#0A1E3F] px-2.5 py-2.5 sm:px-3.5 sm:py-3 transition-all ${
+                      className={`flex-1 flex flex-col justify-between rounded-b-xl border-[1.5px] border-[#0A1E3F] px-2.5 py-2.5 sm:px-3.5 sm:py-3 transition-all ${
                         selectedComboType === '3in1'
-                          ? 'bg-[#0A1E3F]/10 shadow-md ring-1 ring-[#0A1E3F]'
+                          ? 'bg-[#0A1E3F]/10 shadow-sm'
                           : 'bg-[#FAF7F2] shadow-sm opacity-85 hover:opacity-100'
                       }`}
                     >
@@ -876,26 +874,20 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                   >
                     {/* Header connected flush with Vehicle Specific div */}
                     <div
-                      className={`h-6 sm:h-7 flex items-center justify-center rounded-t-xl border-2 border-b-0 border-[#0A1E3F] px-2 transition-colors ${
+                      className={`h-6 sm:h-7 flex items-center justify-center rounded-t-xl border-[1.5px] border-b-0 border-[#0A1E3F] px-2 transition-colors ${
                         selectedComboType === 'vehicle'
                           ? 'bg-[#0A1E3F] text-[#F4F0E6]'
                           : 'bg-[#0A1E3F]/15 text-[#0A1E3F] group-hover:bg-[#0A1E3F]/25'
                       }`}
                     >
-                      <span
-                        className={`w-full text-center font-extrabold uppercase tracking-wider ${
-                          selectedComboType === 'vehicle'
-                            ? 'text-[10px] sm:text-xs'
-                            : 'text-xs sm:text-sm'
-                        }`}
-                      >
-                        {selectedComboType === 'vehicle' ? 'Current' : '₹2,152'}
+                      <span className="w-full text-center font-extrabold uppercase tracking-wider text-xs sm:text-sm">
+                        ₹{currentCar.id === 'universal' ? '5' : '1,916'}
                       </span>
                     </div>
                     <div
-                      className={`flex-1 flex flex-col justify-between rounded-b-xl border-2 border-[#0A1E3F] px-2.5 py-2.5 sm:px-3.5 sm:py-3 transition-all ${
+                      className={`flex-1 flex flex-col justify-between rounded-b-xl border-[1.5px] border-[#0A1E3F] px-2.5 py-2.5 sm:px-3.5 sm:py-3 transition-all ${
                         selectedComboType === 'vehicle'
-                          ? 'bg-[#0A1E3F]/10 shadow-md ring-1 ring-[#0A1E3F]'
+                          ? 'bg-[#0A1E3F]/10 shadow-sm'
                           : 'bg-[#FAF7F2] shadow-sm opacity-85 hover:opacity-100'
                       }`}
                     >
@@ -1028,7 +1020,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                         isBlurredForVehicleSpecific
                           ? 'border-[1.5px] border-[#0A1E3F]/30 opacity-45 blur-[2.5px] grayscale-[30%] select-none pointer-events-none'
                           : isSelected 
-                            ? 'border-2 border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm ring-1 ring-[#0A1E3F]' 
+                            ? 'border-[1.5px] border-[#0A1E3F] bg-[#0A1E3F]/8 shadow-sm' 
                             : 'border-[1.5px] border-[#0A1E3F] hover:bg-[#0A1E3F]/5'
                       }`}
                     >
@@ -1663,7 +1655,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                   className="flex gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth no-scrollbar scrollbar-none snap-x snap-mandatory"
                   style={{ WebkitOverflowScrolling: 'touch' }}
                 >
-                  {CAR_OPTIONS.filter(car => car.id !== 'universal').map(car => {
+                  {CAR_OPTIONS.map(car => {
                     const isSelected = selectedCarId === car.id;
                     const carSoldOut = isSoldOut(car.id);
                     return (
@@ -1684,10 +1676,10 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                         } ${carSoldOut ? 'opacity-75' : ''}`}
                       >
                         {/* TOP DIV */}
-                        <div className={`w-full p-2 h-[58px] flex flex-col justify-between rounded-t-[6px] bg-[#FAF7F2] ${
+                        <div className={`w-full p-2 h-[58px] flex flex-col justify-between rounded-t-[6px] border-[1.5px] border-b-[0.75px] border-[#0A1E3F] bg-[#FAF7F2] ${
                           isSelected 
-                            ? 'border-t-2 border-x-2 border-[#0A1E3F] bg-[#0A1E3F]/8' 
-                            : 'border-[1.5px] border-b-[0.75px] border-[#0A1E3F]'
+                            ? 'bg-[#0A1E3F]/8' 
+                            : ''
                         }`}>
                           {/* Status Checkmark */}
                           <div className="flex items-center justify-between w-full">
@@ -1719,10 +1711,10 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                         </div>
 
                         {/* BOTTOM DIV (Connected 2nd Div) */}
-                        <div className={`w-full h-[24px] px-2 flex items-center rounded-b-[6px] bg-[#FAF7F2] ${
+                        <div className={`w-full h-[24px] px-2 flex items-center rounded-b-[6px] border-[1.5px] border-t-0 border-[#0A1E3F] bg-[#FAF7F2] ${
                           isSelected 
-                            ? 'border-b-2 border-x-2 border-t border-[#0A1E3F] bg-[#0A1E3F]/12' 
-                            : 'border-[1.5px] border-t-0 border-[#0A1E3F]'
+                            ? 'bg-[#0A1E3F]/12' 
+                            : ''
                         }`}>
                           {carSoldOut ? (
                             <span className="w-full text-right text-[9px] font-bold text-red-700 uppercase tracking-wider">Sold Out</span>

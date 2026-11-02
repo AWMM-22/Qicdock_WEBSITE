@@ -4,6 +4,7 @@ import { useInventory } from '../context/InventoryContext';
 import fiveInOneImage from '../assets/images/5in1image.jpeg';
 import mainCarousel2 from '../assets/images/main carousel 2 .png';
 import homeOffice1 from '../assets/images/homeoffice1.jpeg';
+import fronxEtcImg from '../assets/images/Fronx, Taisor, Glanza and Baleno.webp';
 import WhatsAppChatButton from '../components/WhatsAppChatButton';
 
 const categoriesData = [
@@ -39,6 +40,17 @@ const categoriesData = [
     savings: "Save ₹672",
     image: homeOffice1,
     link: "/category/home-and-office-combo-25W-wireless-charger"
+  },
+  {
+    productId: "vehicle-specific-3xo",
+    badgeText: "CUSTOM FIT",
+    badgeIcon: Car,
+    title: "VEHICLE SPECIFIC",
+    description: "One charger, custom-fit console dock. Keep your car centre console organised and cable-free with a 25W wireless charging pad and a precision-engineered dock designed for your exact car model or universal fit.",
+    price: "₹1,916 Flat",
+    savings: "Save ₹655",
+    image: fronxEtcImg,
+    link: "/category/vehicle-specific"
   }
 ];
 
@@ -67,8 +79,8 @@ export default function CategoriesPage() {
           </h1>
         </div>
 
-        {/* Categories Grid (3 Category Divs - Centered & Compact Image Size) */}
-        <div className="max-w-[960px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        {/* Categories Grid (4 Category Divs - Centered & Compact Image Size) */}
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {categoriesData.map((cat, idx) => {
             const soldOut = cat.productId ? isSoldOut(cat.productId) : false;
             return (

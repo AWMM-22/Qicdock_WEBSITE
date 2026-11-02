@@ -26,25 +26,21 @@ export default function CartPage() {
   }, []);
 
   const updateQuantity = (id: string | number, delta: number) => {
-    setCartItems(items => {
-      const updated = items.map(item => {
-        if (String(item.id) === String(id)) {
-          const newQty = Math.max(1, item.quantity + delta);
-          return { ...item, quantity: newQty };
-        }
-        return item;
-      });
-      saveCartItems(updated);
-      return updated;
+    const updated = cartItems.map(item => {
+      if (String(item.id) === String(id)) {
+        const newQty = Math.max(1, item.quantity + delta);
+        return { ...item, quantity: newQty };
+      }
+      return item;
     });
+    setCartItems(updated);
+    saveCartItems(updated);
   };
 
   const removeItem = (id: string | number) => {
-    setCartItems(items => {
-      const updated = items.filter(item => String(item.id) !== String(id));
-      saveCartItems(updated);
-      return updated;
-    });
+    const updated = cartItems.filter(item => String(item.id) !== String(id));
+    setCartItems(updated);
+    saveCartItems(updated);
   };
 
   const handleAddRecommendedStand = () => {
@@ -58,17 +54,15 @@ export default function CartPage() {
       image: airVentImg
     };
 
-    setCartItems(items => {
-      const existing = items.find(i => String(i.id) === String(standProduct.id));
-      let updated: CartItem[];
-      if (existing) {
-        updated = items.map(i => String(i.id) === String(standProduct.id) ? { ...i, quantity: i.quantity + 1 } : i);
-      } else {
-        updated = [...items, standProduct];
-      }
-      saveCartItems(updated);
-      return updated;
-    });
+    const existing = cartItems.find(i => String(i.id) === String(standProduct.id));
+    let updated: CartItem[];
+    if (existing) {
+      updated = cartItems.map(i => String(i.id) === String(standProduct.id) ? { ...i, quantity: i.quantity + 1 } : i);
+    } else {
+      updated = [...cartItems, standProduct];
+    }
+    setCartItems(updated);
+    saveCartItems(updated);
   };
 
   const hasChargerWithoutStand = cartItems.some(item => {
