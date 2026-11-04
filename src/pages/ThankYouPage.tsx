@@ -10,12 +10,12 @@ export default function ThankYouPage() {
     try {
       const rawOrders = JSON.parse(localStorage.getItem('quickdoc_orders') || '[]');
       const cleanedOrders = Array.isArray(rawOrders)
-        ? rawOrders.filter((o: any) => Number(o?.total ?? o?.amount ?? 0) > 10)
+        ? rawOrders.filter((o: any) => Number(o?.total ?? o?.amount ?? 0) >= 1)
         : [];
       if (cleanedOrders.length !== rawOrders.length) {
         localStorage.setItem('quickdoc_orders', JSON.stringify(cleanedOrders));
       }
-      if (stateOrder && Number(stateOrder.total ?? stateOrder.amount ?? 0) > 10) {
+      if (stateOrder && Number(stateOrder.total ?? stateOrder.amount ?? 0) >= 1) {
         return stateOrder;
       }
       return cleanedOrders[0] || null;

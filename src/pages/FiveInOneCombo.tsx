@@ -361,7 +361,7 @@ export default function FiveInOneCombo() {
   const [rearVideoError, setRearVideoError] = useState<boolean>(false);
 
   // State: Vehicle Specific Tray Video
-  const [trayVideoUrl, setTrayVideoUrl] = useState<string>('/videos/vehicle-specific-tray.mp4');
+  const [trayVideoUrl, setTrayVideoUrl] = useState<string>('/videos/console video.mp4');
   const [trayVideoError, setTrayVideoError] = useState<boolean>(false);
 
   // State: Wall Stand Video
@@ -1360,7 +1360,7 @@ export default function FiveInOneCombo() {
                       onError={() => setTrayVideoError(true)}
                     >
                       <source src={trayVideoUrl} type="video/mp4" />
-                      <source src="/videos/vehicle-specific-tray.mp4" type="video/mp4" />
+                      <source src="/videos/console video.mp4" type="video/mp4" />
                       Your browser does not support HTML5 video.
                     </video>
                   </div>
@@ -1373,7 +1373,7 @@ export default function FiveInOneCombo() {
                       Console Dock Tray in Action
                     </span>
                     <span className="text-[10px] sm:text-[11px] text-[#F4F0E6]/70 max-w-xs mt-0.5">
-                      Place video file in codebase at <code className="text-[#F4F0E6] bg-white/10 px-1 py-0.5 rounded font-mono">public/videos/vehicle-specific-tray.mp4</code>
+                      Place video file in codebase at <code className="text-[#F4F0E6] bg-white/10 px-1 py-0.5 rounded font-mono">public/videos/console video.mp4</code>
                     </span>
                     <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-[#F4F0E6] text-[10px] font-bold uppercase tracking-wider rounded transition border border-white/20 mt-2.5">
                       <Upload className="w-3.5 h-3.5" />

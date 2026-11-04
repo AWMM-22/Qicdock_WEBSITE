@@ -46,6 +46,28 @@ function cleanField(val: any): string | null {
 }
 
 /**
+ * Clean status field without stripping valid Shiprocket statuses like "Pickup Pending"
+ */
+function cleanStatusField(val: any): string | null {
+  if (!val) return null;
+  const s = String(val).trim();
+  const lower = s.toLowerCase();
+  if (
+    !s ||
+    lower === 'null' ||
+    lower === 'undefined' ||
+    lower === 'none' ||
+    lower === 'n/a' ||
+    lower === 'na' ||
+    lower === '0' ||
+    lower === 'upcoming'
+  ) {
+    return null;
+  }
+  return s;
+}
+
+/**
  * Filter out Shiprocket's default epoch placeholder ETD ("1970-01-01 05:30:00" or "0000-00-00")
  * and dynamically roll overdue ETDs forward so undelivered orders never show a past date.
  */
@@ -106,13 +128,68 @@ function cleanTrackingUrl(url: any, awb: string | null): string | null {
 }
 
 /**
- * Map normalized Shiprocket status to Flipkart/Zomato-style visual status config
+ * Map normalized Shiprocket status, AWB assignment ("Ship Now"), and courier scan activities
+ * to the 5-step Flipkart/Zomato-style visual order tracker:
+ * Step 0: Order Confirmed
+ * Step 1: Ready to Ship (AWB Assigned / Pickup Scheduled / Out for Pickup — triggered right after "Ship Now" in Shiprocket)
+ * Step 2: In Transit (Shipped / Picked Up / In Transit / Reached Destination Hub)
+ * Step 3: Out for Delivery
+ * Step 4: Delivered
  */
-function getStatusBadgeConfig(rawStatus?: string) {
-  const status = cleanField(rawStatus) || 'Processing';
+function getStatusBadgeConfig(rawStatus?: string, hasAwb = false, activities?: any[]) {
+  const status = cleanStatusField(rawStatus) || (hasAwb ? 'Ready to Ship' : 'Processing');
   const lower = status.toLowerCase();
 
-  if (lower === 'delivered' || lower === '7') {
+  // Check if the primary status is an explicit cancellation / RTO / delivery exception
+  if (
+    lower.includes('cancel') ||
+    lower.includes('rto') ||
+    lower.includes('undelivered') ||
+    lower.includes('failed') ||
+    lower.includes('error') ||
+    lower.includes('exception') ||
+    lower.includes('lost') ||
+    lower.includes('damaged') ||
+    lower.includes('destroyed') ||
+    lower.includes('disposed')
+  ) {
+    return {
+      label: status,
+      headline: `Shipment ${status}`,
+      subtitle: 'There is a delivery exception or cancellation on this order.',
+      pillClasses: 'bg-red-600 text-white border-red-700',
+      bannerBg: 'bg-gradient-to-r from-red-950 via-red-900 to-red-800 text-white',
+      accentColor: 'text-red-300',
+      icon: AlertCircle,
+      stepIndex: -1,
+      isError: true,
+    };
+  }
+
+  // Also inspect live courier scan activities from Shiprocket so a newer scan checkpoint
+  // (e.g. Delivered, Out for Delivery, In Transit, Picked Up) is never missed
+  const scanSignals: string[] = [lower];
+  if (Array.isArray(activities)) {
+    for (const act of activities) {
+      if (act?.['sr-status']) scanSignals.push(String(act['sr-status']).trim().toLowerCase());
+      if (act?.['sr-status-label']) scanSignals.push(String(act['sr-status-label']).trim().toLowerCase());
+      if (act?.activity) scanSignals.push(String(act.activity).trim().toLowerCase());
+      if (act?.status) scanSignals.push(String(act.status).trim().toLowerCase());
+    }
+  }
+
+  const matchesDelivered = scanSignals.some(
+    (s) =>
+      s === '7' ||
+      s === '23' ||
+      s === '26' ||
+      s === 'delivered' ||
+      s === 'dlvd' ||
+      s === 'partially delivered' ||
+      (s.includes('delivered') && !s.includes('undelivered') && !s.includes('not delivered') && !s.includes('rto'))
+  );
+
+  if (matchesDelivered) {
     return {
       label: 'Delivered',
       headline: 'Package Delivered',
@@ -125,7 +202,17 @@ function getStatusBadgeConfig(rawStatus?: string) {
       isError: false,
     };
   }
-  if (lower.includes('out for delivery') || lower === 'ofd') {
+
+  const matchesOfd = scanSignals.some(
+    (s) =>
+      s === '17' ||
+      s === '57' ||
+      s === 'ofd' ||
+      ((s.includes('out for delivery') || s.includes('out-for-delivery') || s.includes('dispatched for delivery')) &&
+        !s.includes('rto'))
+  );
+
+  if (matchesOfd) {
     return {
       label: 'Out for Delivery',
       headline: 'Out for Delivery Today',
@@ -138,17 +225,38 @@ function getStatusBadgeConfig(rawStatus?: string) {
       isError: false,
     };
   }
-  if (
-    lower.includes('in transit') ||
-    lower === 'shipped' ||
-    lower.includes('picked up') ||
-    lower.includes('reached') ||
-    lower.includes('out for pickup') ||
-    lower.includes('delayed')
-  ) {
+
+  const matchesTransit = scanSignals.some(
+    (s) =>
+      ['6', '18', '22', '38', '39', '42', '43', '48', '49', '50', '51', '54', '55', '56'].includes(s) ||
+      s === 'shipped' ||
+      s.includes('in transit') ||
+      s.includes('in-transit') ||
+      s.includes('in flight') ||
+      s.includes('picked up') ||
+      s.includes('pickup done') ||
+      s.includes('handover to courier') ||
+      s.includes('reached destination') ||
+      s.includes('reached at destination') ||
+      s.includes('arrived at') ||
+      s.includes('reached warehouse') ||
+      s.includes('departed') ||
+      s.includes('forwarded') ||
+      (s.includes('dispatched') && !s.includes('delivery')) ||
+      s.includes('delayed')
+  );
+
+  if (matchesTransit) {
+    const displayLabel =
+      lower === 'processing' || lower === 'ready to ship' ? 'In Transit' : status;
     return {
-      label: status,
-      headline: status === 'Picked Up' ? 'Shipment Picked Up' : 'In Transit with Courier',
+      label: displayLabel,
+      headline:
+        displayLabel.toLowerCase().includes('reached')
+          ? 'Reached Destination Hub'
+          : displayLabel.toLowerCase().includes('shipped') || displayLabel.toLowerCase().includes('picked')
+          ? 'Shipped & Dispatched'
+          : 'In Transit with Courier',
       subtitle: 'Your package has been picked up and is moving through the courier network.',
       pillClasses: 'bg-indigo-600 text-white border-indigo-700',
       bannerBg: 'bg-gradient-to-r from-[#0A1E3F] via-[#132E5E] to-[#1B3F7A] text-white',
@@ -158,45 +266,42 @@ function getStatusBadgeConfig(rawStatus?: string) {
       isError: false,
     };
   }
-  if (
-    lower.includes('pickup') ||
-    lower.includes('ready to ship') ||
-    lower.includes('manifest') ||
-    lower.includes('awb') ||
-    lower.includes('booked')
-  ) {
+
+  const matchesReadyToShip =
+    hasAwb ||
+    scanSignals.some(
+      (s) =>
+        ['3', '4', '5', '15', '19', '52'].includes(s) ||
+        s.includes('pickup') ||
+        s.includes('ready to ship') ||
+        s.includes('manifest') ||
+        s.includes('awb') ||
+        s.includes('booked') ||
+        s.includes('label generated') ||
+        s.includes('data received') ||
+        s.includes('courier assigned') ||
+        s.includes('not picked')
+    );
+
+  if (matchesReadyToShip) {
+    const displayLabel =
+      lower === 'processing' || lower === 'new' || lower === 'invoiced' || lower === 'pending'
+        ? 'Ready to Ship'
+        : status;
     return {
-      label: status,
-      headline: 'Packed & Ready to Ship',
-      subtitle: 'Courier partner & AWB tracking number assigned. Scheduled for pickup.',
+      label: displayLabel,
+      headline: lower.includes('out for pickup')
+        ? 'Courier Out for Pickup'
+        : lower.includes('pickup')
+        ? 'Packed & Pickup Scheduled'
+        : 'Packed & Ready to Ship',
+      subtitle: 'Courier partner & AWB tracking number assigned in Shiprocket. Scheduled for dispatch.',
       pillClasses: 'bg-teal-600 text-white border-teal-700',
       bannerBg: 'bg-gradient-to-r from-[#0A1E3F] via-[#132E5E] to-[#1B3F7A] text-white',
       accentColor: 'text-teal-300',
       icon: Box,
       stepIndex: 1,
       isError: false,
-    };
-  }
-  if (
-    lower.includes('cancel') ||
-    lower.includes('rto') ||
-    lower.includes('undelivered') ||
-    lower.includes('failed') ||
-    lower.includes('error') ||
-    lower.includes('exception') ||
-    lower.includes('lost') ||
-    lower.includes('damaged')
-  ) {
-    return {
-      label: status,
-      headline: `Shipment ${status}`,
-      subtitle: 'There is a delivery exception or cancellation on this order.',
-      pillClasses: 'bg-red-600 text-white border-red-700',
-      bannerBg: 'bg-gradient-to-r from-red-950 via-red-900 to-red-800 text-white',
-      accentColor: 'text-red-300',
-      icon: AlertCircle,
-      stepIndex: -1,
-      isError: true,
     };
   }
 
@@ -382,7 +487,7 @@ export default function OrdersPage() {
               if (trackRes.ok) {
                 const trackData = await trackRes.json();
                 if (trackData.success) {
-                  ord.status = cleanField(trackData.status) || ord.status || 'Processing';
+                  ord.status = cleanStatusField(trackData.status) || cleanStatusField(ord.status) || 'Processing';
                   ord.awbCode = cleanField(trackData.awbCode) || cleanField(ord.awbCode);
                   ord.courierName =
                     cleanField(trackData.courierName) || cleanField(ord.courierName);
@@ -436,7 +541,7 @@ export default function OrdersPage() {
       if (res.ok && data.success) {
         const nextAwb = cleanField(data.awbCode) || awb || null;
         const updatedFields = {
-          status: cleanField(data.status) || cleanField(order.status) || 'Processing',
+          status: cleanStatusField(data.status) || cleanStatusField(order.status) || (nextAwb ? 'Ready to Ship' : 'Processing'),
           awbCode: nextAwb,
           courierName:
             cleanField(data.courierName) ||
@@ -546,17 +651,24 @@ export default function OrdersPage() {
             const srOrderId = cleanField(
               order.shiprocketOrderId || order.shiprocket_order_id || srMeta.shiprocketOrderId
             );
-            const badge = getStatusBadgeConfig(order.status || srMeta.status);
+            const orderActivities =
+              Array.isArray(order.activities) && order.activities.length > 0
+                ? order.activities
+                : Array.isArray(srMeta.activities)
+                ? srMeta.activities
+                : [];
+            const badge = getStatusBadgeConfig(
+              order.status || srMeta.status,
+              Boolean(awb),
+              orderActivities
+            );
             const BadgeIcon = badge.icon;
             const progressPercent =
               badge.stepIndex <= 0
                 ? 8
                 : Math.min(100, Math.round((badge.stepIndex / (TRACKING_STEPS.length - 1)) * 100));
 
-            const latestScan =
-              Array.isArray(order.activities) && order.activities.length > 0
-                ? order.activities[0]
-                : null;
+            const latestScan = orderActivities.length > 0 ? orderActivities[0] : null;
 
             return (
               <div
@@ -951,9 +1063,6 @@ export default function OrdersPage() {
             {(() => {
               const modalOrder = activeTracking.order || {};
               const modalData = activeTracking.data || {};
-              const modalStatus =
-                cleanField(modalData.status || modalOrder.status) || 'Processing';
-              const modalBadge = getStatusBadgeConfig(modalStatus);
               const modalAwb = cleanField(
                 modalData.awbCode || modalOrder.awbCode || modalOrder.awb_code
               );
@@ -976,6 +1085,14 @@ export default function OrdersPage() {
                 (Array.isArray(modalOrder.activities) && modalOrder.activities.length > 0
                   ? modalOrder.activities
                   : []);
+              const modalStatus =
+                cleanStatusField(modalData.status || modalOrder.status) ||
+                (modalAwb ? 'Ready to Ship' : 'Processing');
+              const modalBadge = getStatusBadgeConfig(
+                modalStatus,
+                Boolean(modalAwb),
+                modalActivities
+              );
 
               return (
                 <>

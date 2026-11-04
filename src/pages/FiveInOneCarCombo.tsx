@@ -333,7 +333,7 @@ export default function FiveInOneCarCombo() {
   const [ventVideoError, setVentVideoError] = useState<boolean>(false);
   const [rearVideoUrl, setRearVideoUrl] = useState<string>('/videos/rear-seat-mount.mp4');
   const [rearVideoError, setRearVideoError] = useState<boolean>(false);
-  const [trayVideoUrl, setTrayVideoUrl] = useState<string>('/videos/vehicle-specific-tray.mp4');
+  const [trayVideoUrl, setTrayVideoUrl] = useState<string>('/videos/console video.mp4');
   const [trayVideoError, setTrayVideoError] = useState<boolean>(false);
   const [wallVideoUrl, setWallVideoUrl] = useState<string>('/videos/wall-stand.mp4');
   const [wallVideoError, setWallVideoError] = useState<boolean>(false);
@@ -868,7 +868,7 @@ export default function FiveInOneCarCombo() {
 
               <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-[#0A1E3F] border border-[#0A1E3F]/20 shadow-md group">
                 <video className="w-full h-full object-cover mx-auto block bg-black" autoPlay muted loop playsInline preload="auto" disablePictureInPicture>
-                  <source src="/videos/vehicle-specific-tray.mp4" type="video/mp4" />
+                  <source src="/videos/console video.mp4" type="video/mp4" />
                 </video>
               </div>
 

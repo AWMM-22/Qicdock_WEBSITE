@@ -494,12 +494,13 @@ export class ShiprocketService {
       str === "UNDEFINED" ||
       str === "NA" ||
       str === "N/A" ||
-      str === "UPCOMING"
+      str === "UPCOMING" ||
+      str === "NONE"
     ) {
       return hasAwb ? "Ready to Ship" : "Processing";
     }
 
-    // Numeric status codes used by Shiprocket
+    // Numeric status codes used by Shiprocket (order status_code, shipment_status, and sr-status)
     const codeMap: Record<string, string> = {
       "1": hasAwb ? "Ready to Ship" : "Processing",
       "2": hasAwb ? "Ready to Ship" : "Processing",
@@ -511,6 +512,7 @@ export class ShiprocketService {
       "8": "Cancelled",
       "9": "RTO Initiated",
       "10": "RTO Delivered",
+      "11": hasAwb ? "Ready to Ship" : "Processing",
       "12": "Lost",
       "13": "Pickup Error",
       "14": "RTO Acknowledged",
@@ -532,28 +534,46 @@ export class ShiprocketService {
       "41": "RTO Out for Delivery",
       "42": "Shipped",
       "43": "Shipped",
+      "44": "Disposed Off",
       "45": "Cancelled",
       "46": "RTO In Transit",
+      "47": "QC Failed",
       "48": "In Transit",
+      "49": "In Transit",
       "50": "In Transit",
       "51": "Shipped",
       "52": "Ready to Ship",
+      "53": "Pickup Exception",
       "54": "In Transit",
       "55": "In Transit",
+      "56": "Reached Destination Hub",
+      "57": "Out for Delivery",
     };
 
     if (codeMap[str]) {
       return codeMap[str];
     }
 
-    if (str === "NEW" || str === "INVOICED" || str === "PENDING" || str === "PROCESSING" || str === "ORDER CONFIRMED") {
+    if (
+      str === "NEW" ||
+      str === "INVOICED" ||
+      str === "PENDING" ||
+      str === "PROCESSING" ||
+      str === "ORDER CONFIRMED" ||
+      str === "ORDER CREATED" ||
+      str === "ORDER PLACED"
+    ) {
       return hasAwb ? "Ready to Ship" : "Processing";
     }
     if (
       str.includes("AWB ASSIGNED") ||
       str.includes("LABEL GENERATED") ||
       str.includes("READY TO SHIP") ||
-      str.includes("SHIPMENT BOOKED")
+      str.includes("SHIPMENT BOOKED") ||
+      str === "BOOKED" ||
+      str.includes("DATA RECEIVED") ||
+      str.includes("COURIER ASSIGNED") ||
+      str.includes("AWB GENERATED")
     ) {
       return "Ready to Ship";
     }
@@ -562,6 +582,11 @@ export class ShiprocketService {
       str.includes("PICKUP QUEUED") ||
       str.includes("PICKUP GENERATED") ||
       str.includes("PICKUP RESCHEDULED") ||
+      str.includes("PICKUP PENDING") ||
+      str.includes("PENDING PICKUP") ||
+      str.includes("PICKUP AWAITED") ||
+      str.includes("READY FOR PICKUP") ||
+      str.includes("NOT PICKED") ||
       str.includes("MANIFEST")
     ) {
       return "Pickup Scheduled";
@@ -569,30 +594,59 @@ export class ShiprocketService {
     if (str.includes("OUT FOR PICKUP")) {
       return "Out for Pickup";
     }
-    if (str === "PICKED UP" || str === "SHIPPED" || str.includes("HANDOVER TO COURIER")) {
+    if (
+      str === "PICKED UP" ||
+      str.includes("PICKED UP") ||
+      str.includes("PICKUP DONE") ||
+      str === "SHIPPED" ||
+      str.includes("DISPATCHED") && !str.includes("DELIVERY") ||
+      str.includes("HANDOVER TO COURIER")
+    ) {
       return "Shipped";
     }
-    if (str.includes("REACHED DESTINATION") || str.includes("REACHED AT DESTINATION")) {
+    if (
+      str.includes("REACHED DESTINATION") ||
+      str.includes("REACHED AT DESTINATION") ||
+      str.includes("ARRIVED AT DESTINATION")
+    ) {
       return "Reached Destination Hub";
     }
-    if (str.includes("IN TRANSIT") || str.includes("IN-TRANSIT") || str.includes("IN FLIGHT")) {
+    if (
+      str.includes("IN TRANSIT") ||
+      str.includes("IN-TRANSIT") ||
+      str.includes("IN FLIGHT") ||
+      str.includes("REACHED WAREHOUSE") ||
+      str.includes("ARRIVED AT HUB") ||
+      str.includes("PROCESSED AT") ||
+      str.includes("DEPARTED") ||
+      str.includes("FORWARDED") ||
+      str.includes("MISROUTED")
+    ) {
       return "In Transit";
     }
-    if (str.includes("OUT FOR DELIVERY") || str === "OFD") {
+    if (
+      (str.includes("OUT FOR DELIVERY") ||
+        str.includes("OUT-FOR-DELIVERY") ||
+        str === "OFD" ||
+        str.includes("DISPATCHED FOR DELIVERY")) &&
+      !str.includes("RTO")
+    ) {
       return "Out for Delivery";
     }
-    if (str === "DELIVERED" || str.includes("DELIVERED")) {
+    if (str === "DELIVERED" || str === "DLVD" || str.includes("DELIVERED") || str === "FULFILLED") {
       if (str.includes("RTO")) return "RTO Delivered";
-      if (str.includes("UNDELIVERED")) return "Undelivered";
+      if (str.includes("UNDELIVERED") || str.includes("NOT DELIVERED")) return "Undelivered";
       return "Delivered";
     }
     if (str.includes("CANCEL")) {
       return "Cancelled";
     }
     if (str.includes("RTO")) {
+      if (str.includes("DELIVERED")) return "RTO Delivered";
+      if (str.includes("OUT FOR DELIVERY")) return "RTO Out for Delivery";
       return "RTO In Transit";
     }
-    if (str.includes("UNDELIVERED") || str.includes("NDR")) {
+    if (str.includes("UNDELIVERED") || str.includes("NDR") || str.includes("DELIVERY FAILED")) {
       return "Delivery Attempt Failed";
     }
     if (str.includes("PICKUP EXCEPTION") || str.includes("PICKUP ERROR")) {
@@ -608,6 +662,129 @@ export class ShiprocketService {
       .split("_")
       .join(" ")
       .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  /**
+   * Check whether a normalized status represents a cancellation / RTO / delivery exception
+   */
+  public static isExceptionStatus(status?: string | null): boolean {
+    if (!status) return false;
+    const lower = status.toLowerCase();
+    return (
+      lower.includes("cancel") ||
+      lower.includes("rto") ||
+      lower.includes("undelivered") ||
+      lower.includes("failed") ||
+      lower.includes("lost") ||
+      lower.includes("damaged") ||
+      lower.includes("destroyed") ||
+      lower.includes("disposed") ||
+      lower.includes("pickup error") ||
+      lower.includes("pickup exception")
+    );
+  }
+
+  /**
+   * Forward progression rank (0 to 8) for standard delivery lifecycle stages.
+   * Ensures that once an order advances (e.g. AWB assigned -> Pickup Scheduled -> Shipped -> In Transit -> Out for Delivery -> Delivered),
+   * a lagging secondary endpoint never downgrades the status back to an earlier stage.
+   */
+  public static getStatusRank(status?: string | null, hasAwb = false): number {
+    if (!status) return hasAwb ? 1 : 0;
+    const lower = status.trim().toLowerCase();
+
+    if (lower === "delivered" || lower === "partially delivered") return 8;
+    if (lower.includes("out for delivery") || lower === "ofd") return 7;
+    if (lower.includes("reached destination")) return 6;
+    if (lower.includes("in transit") || lower === "delayed") return 5;
+    if (lower === "shipped" || lower.includes("picked up")) return 4;
+    if (lower.includes("out for pickup")) return 3;
+    if (lower.includes("pickup scheduled") || lower.includes("pickup rescheduled") || lower.includes("manifest")) return 2;
+    if (lower.includes("ready to ship") || lower.includes("awb") || lower.includes("booked") || hasAwb) return 1;
+    return 0;
+  }
+
+  /**
+   * Given multiple raw or normalized status candidates from Shiprocket, pick the most accurate & progressed status.
+   */
+  public static pickBestStatus(
+    candidates: Array<any>,
+    hasAwb = false,
+    allowException = true
+  ): string {
+    let bestStatus = hasAwb ? "Ready to Ship" : "Processing";
+    let bestRank = this.getStatusRank(bestStatus, hasAwb);
+
+    for (const raw of candidates) {
+      if (raw === undefined || raw === null || raw === "" || String(raw).trim() === "0") continue;
+      const norm = this.normalizeStatus(raw, hasAwb);
+      if (allowException && this.isExceptionStatus(norm)) {
+        return norm;
+      }
+      const rank = this.getStatusRank(norm, hasAwb);
+      if (rank > bestRank) {
+        bestRank = rank;
+        bestStatus = norm;
+      }
+    }
+
+    return bestStatus;
+  }
+
+  /**
+   * Look up an order in Shiprocket by our website's channel_order_id (e.g. ord_1793622836494_en4q)
+   * Used when shiprocketOrderId was not stored locally yet.
+   */
+  public static async findOrderByChannelOrderId(channelOrderId: string) {
+    const token = await this.getToken();
+    if (!token || !channelOrderId) return { success: false };
+
+    try {
+      const res = await fetch(
+        `https://apiv2.shiprocket.in/v1/external/orders?search=${encodeURIComponent(channelOrderId)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!res.ok) return { success: false };
+      const json: any = await res.json();
+      const list = Array.isArray(json?.data) ? json.data : [];
+      const match =
+        list.find((item: any) => String(item?.channel_order_id) === String(channelOrderId)) ||
+        list[0];
+
+      if (!match || !match.id) return { success: false };
+
+      const primaryShipment = Array.isArray(match.shipments)
+        ? match.shipments[0]
+        : match.shipments;
+
+      const awbCode = this.cleanAwb(
+        primaryShipment?.awb || primaryShipment?.awb_code || match.awb_code
+      );
+      const courierName = this.cleanCourierName(
+        primaryShipment?.courier || primaryShipment?.sr_courier_name || primaryShipment?.courier_name
+      );
+      const shipmentId = primaryShipment?.id || match.shipment_id || null;
+      const status = this.pickBestStatus(
+        [match.status, match.status_code, primaryShipment?.status, primaryShipment?.status_code],
+        Boolean(awbCode)
+      );
+
+      return {
+        success: true,
+        shiprocketOrderId: String(match.id),
+        shiprocketShipmentId: shipmentId ? String(shipmentId) : null,
+        awbCode,
+        courierName,
+        status,
+      };
+    } catch {
+      return { success: false };
+    }
   }
 
   /**
@@ -649,22 +826,27 @@ export class ShiprocketService {
       const pickupScheduledDate = this.cleanEtd(
         primaryShipment?.pickup_scheduled_date || orderData.pickup_scheduled_date
       );
+      const deliveredDate = this.cleanEtd(
+        primaryShipment?.delivered_date || orderData.delivered_date
+      );
 
-      // Prefer order-level status/status_code in orders/show since primaryShipment.status can stay "NEW" even after AWB is assigned
+      // Evaluate all status fields on both orderData and primaryShipment so a stale "NEW" on one never masks "AWB ASSIGNED" / "SHIPPED" / "DELIVERED" on the other
+      const statusCandidates = [
+        orderData.status,
+        orderData.status_code,
+        primaryShipment?.status,
+        primaryShipment?.status_code,
+        orderData.awb_data?.status,
+        deliveredDate ? "Delivered" : null,
+        awbCode && pickupScheduledDate ? "Pickup Scheduled" : null,
+      ];
+
+      const normalizedStatus = this.pickBestStatus(statusCandidates, Boolean(awbCode));
       const rawStatus =
         orderData.status ||
         orderData.status_code ||
         primaryShipment?.status ||
         null;
-
-      let normalizedStatus = this.normalizeStatus(rawStatus, Boolean(awbCode));
-      if (
-        awbCode &&
-        pickupScheduledDate &&
-        (normalizedStatus === "Processing" || normalizedStatus === "Ready to Ship")
-      ) {
-        normalizedStatus = "Pickup Scheduled";
-      }
 
       const etd = this.cleanEtd(
         primaryShipment?.etd ||
@@ -748,20 +930,44 @@ export class ShiprocketService {
         shipmentTrack?.courier_name || trackingData?.courier_name
       );
 
+      // Collect all status signals from shipment_track, tracking_data.shipment_status, and scan activities
+      const activityStatuses: any[] = [];
+      for (const act of activities) {
+        if (act?.["sr-status"] && String(act["sr-status"]) !== "0") {
+          activityStatuses.push(act["sr-status"]);
+        }
+        if (act?.["sr-status-label"]) {
+          activityStatuses.push(act["sr-status-label"]);
+        }
+        if (act?.activity) {
+          activityStatuses.push(act.activity);
+        }
+        if (act?.status) {
+          activityStatuses.push(act.status);
+        }
+      }
+
+      const topLevelCandidates = [
+        shipmentTrack?.current_status,
+        trackingData?.current_status,
+        trackingData?.shipment_status && String(trackingData.shipment_status) !== "0"
+          ? trackingData.shipment_status
+          : null,
+      ];
+
+      // Check if top-level status is an explicit cancellation/RTO; otherwise pick the highest progressed stage across top-level + scan checkpoints
+      const topStatus = this.pickBestStatus(topLevelCandidates, Boolean(awbCode), true);
+      const currentStatus = this.isExceptionStatus(topStatus)
+        ? topStatus
+        : this.pickBestStatus([...topLevelCandidates, ...activityStatuses], Boolean(awbCode), false);
+
       const rawCurrentStatus =
         shipmentTrack?.current_status ||
         trackingData?.current_status ||
+        trackingData?.shipment_status ||
         (activities.length > 0
           ? activities[0]?.["sr-status-label"] || activities[0]?.activity
-          : null) ||
-        (trackingData?.shipment_status && String(trackingData.shipment_status) !== "0"
-          ? trackingData.shipment_status
           : null);
-
-      const currentStatus =
-        rawCurrentStatus && String(rawCurrentStatus).trim() !== "0"
-          ? this.normalizeStatus(rawCurrentStatus, Boolean(awbCode))
-          : null;
 
       const etd = this.cleanEtd(
         trackingData?.etd || shipmentTrack?.edd || shipmentTrack?.etd,
@@ -790,6 +996,7 @@ export class ShiprocketService {
    * Synchronize an order's latest status, AWB, courier, ETD, and tracking activities from Shiprocket
    */
   public static async syncOrderStatus(order: {
+    orderId?: string | null;
     shiprocketOrderId?: string | number | null;
     shiprocketShipmentId?: string | number | null;
     awbCode?: string | null;
@@ -800,14 +1007,38 @@ export class ShiprocketService {
   }) {
     let awbCode = this.cleanAwb(order.awbCode);
     let shipmentId = order.shiprocketShipmentId ? String(order.shiprocketShipmentId) : null;
-    const srOrderId = order.shiprocketOrderId ? String(order.shiprocketOrderId) : null;
+    let srOrderId = order.shiprocketOrderId ? String(order.shiprocketOrderId) : null;
     let courierName = this.cleanCourierName(order.courierName);
-    let latestStatus = this.normalizeStatus(order.status || "Processing", Boolean(awbCode));
+    const initialNormalized = this.normalizeStatus(order.status || "Processing", Boolean(awbCode));
+    let latestStatus = initialNormalized;
     let trackingUrl = this.cleanTrackUrl(order.trackingUrl, awbCode);
     let activities: any[] = [];
     let liveTracking: any = null;
     let etd: string | null = this.cleanEtd(order.etd, latestStatus);
     let updated = false;
+
+    // Step 0: If srOrderId is missing, search Shiprocket by our channel orderId
+    if (!srOrderId && order.orderId) {
+      const found = await this.findOrderByChannelOrderId(order.orderId);
+      if (found.success && found.shiprocketOrderId) {
+        srOrderId = found.shiprocketOrderId;
+        updated = true;
+        if (found.shiprocketShipmentId && !shipmentId) {
+          shipmentId = found.shiprocketShipmentId;
+        }
+        if (found.awbCode && !awbCode) {
+          awbCode = found.awbCode;
+        }
+        if (found.courierName && !courierName) {
+          courierName = found.courierName;
+        }
+        if (found.status && found.status !== latestStatus) {
+          latestStatus = found.status;
+        }
+      }
+    }
+
+    let orderDetailsStatus: string | null = null;
 
     // Step 1: Query Shiprocket Order Details whenever we have srOrderId
     // This catches manual "Ship Now" AWB assignments, courier selections, pickup scheduling, cancellations, and ETD from Shiprocket dashboard
@@ -830,9 +1061,12 @@ export class ShiprocketService {
           etd = orderDetails.etd;
           updated = true;
         }
-        if (orderDetails.status && orderDetails.status !== latestStatus) {
-          latestStatus = orderDetails.status;
-          updated = true;
+        if (orderDetails.status) {
+          orderDetailsStatus = orderDetails.status;
+          if (orderDetails.status !== latestStatus) {
+            latestStatus = orderDetails.status;
+            updated = true;
+          }
         }
       }
     }
@@ -850,22 +1084,26 @@ export class ShiprocketService {
         if (trackRes.awbCode && trackRes.awbCode !== awbCode) {
           awbCode = trackRes.awbCode;
           updated = true;
-          // If AWB was just discovered via shipment tracking and status was still Processing, upgrade to Ready to Ship
-          if (latestStatus === "Processing") {
-            latestStatus = "Ready to Ship";
-          }
         }
         if (trackRes.courierName && trackRes.courierName !== courierName) {
           courierName = trackRes.courierName;
           updated = true;
         }
-        if (trackRes.currentStatus && trackRes.currentStatus !== latestStatus) {
-          // Only override with "Processing" if we don't already have a more specific status like "Pickup Scheduled" or "Ready to Ship"
-          const isDowngradeToProcessing =
-            trackRes.currentStatus === "Processing" &&
-            latestStatus !== "Processing";
-          if (!isDowngradeToProcessing) {
+        if (trackRes.currentStatus) {
+          // If orderDetails explicitly reported Cancelled/RTO, keep that; otherwise pick the highest progressed stage
+          // so an un-scanned AWB on trackShipment never downgrades "Ready to Ship" / "Pickup Scheduled" back to "Processing"
+          if (orderDetailsStatus && this.isExceptionStatus(orderDetailsStatus)) {
+            latestStatus = orderDetailsStatus;
+          } else if (this.isExceptionStatus(trackRes.currentStatus)) {
             latestStatus = trackRes.currentStatus;
+          } else {
+            latestStatus = this.pickBestStatus(
+              [latestStatus, orderDetailsStatus, trackRes.currentStatus],
+              Boolean(awbCode),
+              false
+            );
+          }
+          if (latestStatus !== initialNormalized) {
             updated = true;
           }
         }
@@ -877,6 +1115,16 @@ export class ShiprocketService {
           trackingUrl = trackRes.trackUrl;
         }
       }
+    }
+
+    // Ensure that if an AWB is assigned and the order is not cancelled/exception, status is at least "Ready to Ship"
+    if (awbCode && !this.isExceptionStatus(latestStatus) && this.getStatusRank(latestStatus, true) < 1) {
+      latestStatus = "Ready to Ship";
+      updated = true;
+    }
+
+    if (latestStatus !== (order.status || "Processing")) {
+      updated = true;
     }
 
     const finalTrackingUrl = this.cleanTrackUrl(trackingUrl, awbCode);

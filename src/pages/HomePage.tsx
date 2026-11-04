@@ -31,8 +31,8 @@ import universalPadImg from '../assets/images/Universal_.webp';
 import twoInOneCombo1Img from '../assets/images/2in1combo_1.jpeg';
 import fiveInOneLandingImg from '../assets/images/5in1landing1.jpeg';
 import threeInOneLandingImg from '../assets/images/3in1landing2.jpeg';
-import heroSection1Img from '../assets/images/herosection1.jpeg';
-import brandPurposeShowcaseImg from '../assets/images/QICDOCK Brand Purpose Showcase (1) (1).png';
+import heroSection1Img from '../assets/images/1090x880_Website_Banner_compressed_page-0001.jpg';
+import brandPurposeShowcaseImg from '../assets/images/qicdock_console_compressed.jpg.jpeg';
 
 interface CategoryItem {
   id: string;
