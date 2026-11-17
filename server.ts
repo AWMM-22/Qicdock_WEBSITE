@@ -8,6 +8,7 @@ import dotenv from "dotenv";
 import nodemailer from "nodemailer";
 import { createClient } from "@supabase/supabase-js";
 import { ShiprocketService } from "./src/services/shiprocketService";
+import { WhatsAppBotService } from "./src/services/whatsappBotService";
 
 dotenv.config();
 
@@ -1643,7 +1644,7 @@ async function startServer() {
     }
   });
 
-  // Payment & Shiprocket Configuration Status Check (safe boolean flags only)
+  // Payment, Logistics & WhatsApp Configuration Status Check (safe boolean flags only)
   app.get("/api/config-status", (_req, res) => {
     res.json({
       razorpay: {
@@ -1660,7 +1661,100 @@ async function startServer() {
         emailConfigured: Boolean(process.env.SHIPROCKET_EMAIL),
         passwordConfigured: Boolean(process.env.SHIPROCKET_PASSWORD),
       },
+      whatsapp: {
+        tokenConfigured: Boolean(process.env.WHATSAPP_ACCESS_TOKEN),
+        phoneNumberIdConfigured: Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID),
+        verifyTokenConfigured: Boolean(process.env.WHATSAPP_VERIFY_TOKEN),
+        webhookPath: "/api/whatsapp/webhook",
+      },
     });
+  });
+
+  // Helper to look up orders for the automated WhatsApp chatbot
+  async function lookupOrderForWhatsApp(query: { phone?: string; orderId?: string }) {
+    const { phone, orderId } = query;
+    if (orderId) {
+      const cleanOrderId = orderId.trim();
+      try {
+        const { data } = await supabase.from("orders").select("*").eq("id", cleanOrderId).single();
+        if (data) return data;
+      } catch {}
+      const mem = orders.find((o) => (o.id || "").toLowerCase() === cleanOrderId.toLowerCase());
+      if (mem) return mem;
+    }
+    if (phone) {
+      const cleanDigits = phone.replace(/\D/g, "");
+      const last10 = cleanDigits.slice(-10);
+      if (last10.length === 10) {
+        try {
+          const { data } = await supabase
+            .from("orders")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(50);
+          if (data && Array.isArray(data)) {
+            const match = data.find((o: any) => {
+              const shipPhone = (o.shipping_details?.phone || "").replace(/\D/g, "").slice(-10);
+              return shipPhone && shipPhone === last10;
+            });
+            if (match) return match;
+          }
+        } catch {}
+        const mem = orders.find((o) => {
+          const shipPhone = (o.shippingDetails?.phone || "").replace(/\D/g, "").slice(-10);
+          return shipPhone && shipPhone === last10;
+        });
+        if (mem) return mem;
+      }
+    }
+    return null;
+  }
+
+  // --- Automated WhatsApp Chatbot Webhooks ---
+  // Meta Webhook Verification (handles challenge handshake)
+  app.get("/api/whatsapp/webhook", (req, res) => {
+    const mode = req.query["hub.mode"] as string;
+    const token = req.query["hub.verify_token"] as string;
+    const challenge = req.query["hub.challenge"] as string;
+
+    const verifiedChallenge = WhatsAppBotService.verifyWebhook(mode, token, challenge);
+    if (verifiedChallenge) {
+      console.log("[WhatsApp Bot] Webhook verified successfully by Meta.");
+      return res.status(200).send(verifiedChallenge);
+    }
+    console.warn("[WhatsApp Bot] Webhook verification failed. Tokens did not match.");
+    return res.status(403).send("Forbidden: Invalid verification token");
+  });
+
+  // Meta Webhook Incoming Message Receiver (instant automated response)
+  app.post("/api/whatsapp/webhook", async (req, res) => {
+    // 1. Immediately acknowledge event with 200 OK to prevent Meta delivery timeouts
+    res.status(200).send("EVENT_RECEIVED");
+
+    // 2. Process query and send automated response immediately
+    try {
+      await WhatsAppBotService.processWebhookPayload(req.body, lookupOrderForWhatsApp);
+    } catch (err) {
+      console.error("[WhatsApp Bot] Webhook processing exception:", err);
+    }
+  });
+
+  // Interactive WhatsApp Bot Query Testing & Simulation Endpoint
+  app.post("/api/whatsapp/simulate", async (req, res) => {
+    try {
+      const { message = "Hi", phone = "919619149139" } = req.body;
+      const result = await WhatsAppBotService.generateBotReply(message, phone, lookupOrderForWhatsApp);
+      res.json({
+        success: true,
+        query: message,
+        senderPhone: phone,
+        reply: result.replyText,
+        intent: result.intent,
+        quickReplies: result.quickReplies,
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || "Simulation failed" });
+    }
   });
 
   // Razorpay API Routes
