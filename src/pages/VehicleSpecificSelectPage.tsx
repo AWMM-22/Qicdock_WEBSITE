@@ -145,7 +145,7 @@ export default function VehicleSpecificSelectPage() {
               {/* Group Car Divs */}
               <div className="flex flex-col gap-2.5 sm:gap-3">
                 {group.cars.map((car) => {
-                  const soldOut = isSoldOut(car.id) || isSoldOut('vehicle-specific-3xo');
+                  const soldOut = isSoldOut(car.id) || isSoldOut(`vehicle-specific-${car.id}`);
                   return (
                     <Link
                       key={car.id}

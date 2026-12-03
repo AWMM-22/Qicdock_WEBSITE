@@ -157,7 +157,7 @@ export default function HomePage() {
       line1: '',
       line2: '',
       img: heroSection1Img,
-      path: '/category/5-in-1-car-combo-25-world-wireless-car-charging-pad-plus-four-stands'
+      path: '/category'
     },
     {
       id: '5-in-1',

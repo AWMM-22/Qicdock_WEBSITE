@@ -16,7 +16,9 @@ export function getCartItems(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const parsed: CartItem[] = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
   } catch (e) {
     console.error('Failed to parse cart items:', e);
     return [];

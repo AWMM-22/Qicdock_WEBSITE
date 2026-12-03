@@ -1,33 +1,166 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Package, ArrowRight, ShoppingBag, Truck, MapPin } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { getCartItems, CartItem } from '../lib/cart';
+
+function extractChosenVariantLabel(item: any): string {
+  const idLower = String(item?.id || '').toLowerCase();
+  const nameLower = String(item?.name || '').toLowerCase();
+
+  // Omit Variant badge for Vehicle Specific products (car name is already in item.name)
+  if (idLower.startsWith('vehicle-specific') || nameLower.includes('vehicle specific')) {
+    return '';
+  }
+
+  const isEligibleCombo =
+    idLower.includes('5-in-1') ||
+    idLower.includes('5in1') ||
+    idLower.includes('3-in-1') ||
+    idLower.includes('3in1') ||
+    idLower.includes('car-combo') ||
+    idLower.includes('home-office') ||
+    nameLower.includes('5-in-1') ||
+    nameLower.includes('5 in 1') ||
+    nameLower.includes('3-in-1') ||
+    nameLower.includes('3 in 1') ||
+    nameLower.includes('home and office') ||
+    nameLower.includes('home & office');
+
+  if (!isEligibleCombo) {
+    return '';
+  }
+
+  const rawVariant = String(item?.variant || '').trim();
+  const variantPrefix = rawVariant.split(/\s+with\s+|\s+—\s+/i)[0].trim();
+  const parenMatch = variantPrefix.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+  if (parenMatch) {
+    return parenMatch[1].trim();
+  }
+
+  return rawVariant;
+}
 
 export default function ThankYouPage() {
   const location = useLocation();
-  const stateOrder = (location.state as any)?.order;
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+
+  const stateOrder = (location.state as any)?.order || (location.state as any)?.orderRecord || null;
+  const urlOrderId = searchParams.get('orderId') || '';
+
+  const [fetchedOrder, setFetchedOrder] = useState<any | null>(null);
+  const [liveCartItems, setLiveCartItems] = useState<CartItem[]>(() => getCartItems());
+
+  useEffect(() => {
+    const syncCart = () => setLiveCartItems(getCartItems());
+    window.addEventListener('cartUpdated', syncCart);
+    return () => window.removeEventListener('cartUpdated', syncCart);
+  }, []);
+
+  // If urlOrderId is provided and not yet in state, also fetch from backend to guarantee fresh dynamic items
+  useEffect(() => {
+    if (!urlOrderId) return;
+    if (stateOrder && String(stateOrder.id) === urlOrderId) return;
+
+    let cancelled = false;
+    fetch(`/api/orders?orderIds=${encodeURIComponent(urlOrderId)}`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          const matched = data.find((o: any) => String(o?.id) === urlOrderId) || data[0];
+          if (matched) {
+            setFetchedOrder(matched);
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [urlOrderId, stateOrder]);
 
   const latestOrder = React.useMemo(() => {
+    // 1. Direct navigation state from CheckoutPage
+    if (stateOrder && Array.isArray(stateOrder.items) && stateOrder.items.length > 0) {
+      return stateOrder;
+    }
+
+    // 2. Fetched order matching ?orderId=
+    if (fetchedOrder && Array.isArray(fetchedOrder.items) && fetchedOrder.items.length > 0) {
+      return fetchedOrder;
+    }
+
+    // 3. Dedicated last placed order saved during processOrderSuccess
+    try {
+      const sessionLast = sessionStorage.getItem('qicdock_last_placed_order');
+      if (sessionLast) {
+        const parsed = JSON.parse(sessionLast);
+        if (!urlOrderId || String(parsed?.id) === urlOrderId) {
+          if (Array.isArray(parsed?.items) && parsed.items.length > 0) {
+            return parsed;
+          }
+        }
+      }
+      const localLast = localStorage.getItem('qicdock_last_placed_order');
+      if (localLast) {
+        const parsed = JSON.parse(localLast);
+        if (!urlOrderId || String(parsed?.id) === urlOrderId) {
+          if (Array.isArray(parsed?.items) && parsed.items.length > 0) {
+            return parsed;
+          }
+        }
+      }
+    } catch {}
+
+    // 4. If user currently has items in their cart and opened /thank-you directly without placing an order
+    if (!urlOrderId && liveCartItems.length > 0) {
+      const cartTotal = liveCartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      return {
+        id: 'PREVIEW_CART',
+        total: cartTotal,
+        amount: cartTotal,
+        status: 'Processing',
+        items: liveCartItems,
+        shippingDetails: null,
+      };
+    }
+
+    // 5. Fallback to stored orders in quickdoc_orders (matched by urlOrderId or current user's email)
     try {
       const rawOrders = JSON.parse(localStorage.getItem('quickdoc_orders') || '[]');
       const cleanedOrders = Array.isArray(rawOrders)
         ? rawOrders.filter((o: any) => Number(o?.total ?? o?.amount ?? 0) >= 1)
         : [];
-      if (cleanedOrders.length !== rawOrders.length) {
-        localStorage.setItem('quickdoc_orders', JSON.stringify(cleanedOrders));
+
+      if (urlOrderId) {
+        const byId = cleanedOrders.find((o: any) => String(o?.id) === urlOrderId);
+        if (byId) return byId;
       }
-      if (stateOrder && Number(stateOrder.total ?? stateOrder.amount ?? 0) >= 1) {
-        return stateOrder;
-      }
-      return cleanedOrders[0] || null;
+
+      const userEmail = (user?.email || '').trim().toLowerCase();
+      const userOrders = userEmail
+        ? cleanedOrders.filter((o: any) => {
+            const oEmail = String(
+              o?.email || o?.user_email || o?.shippingDetails?.email || ''
+            )
+              .trim()
+              .toLowerCase();
+            return !oEmail || oEmail === userEmail;
+          })
+        : cleanedOrders;
+
+      return userOrders[0] || cleanedOrders[0] || null;
     } catch {
       return stateOrder || null;
     }
-  }, [stateOrder]);
+  }, [stateOrder, fetchedOrder, urlOrderId, liveCartItems, user?.email]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    if (latestOrder?.id) {
+    if (latestOrder?.id && latestOrder.id !== 'PREVIEW_CART') {
       try {
         const storageKey = `qicdock_dl_purchased_${latestOrder.id}`;
         if (!sessionStorage.getItem(storageKey)) {
@@ -58,10 +191,21 @@ export default function ThankYouPage() {
   }, [latestOrder]);
 
   const awb = latestOrder?.awbCode || latestOrder?.awb_code;
-  const validAwb = awb && !['0', 'null', 'undefined'].includes(String(awb).trim().toLowerCase()) ? String(awb).trim() : null;
+  const validAwb =
+    awb && !['0', 'null', 'undefined'].includes(String(awb).trim().toLowerCase())
+      ? String(awb).trim()
+      : null;
   const courier = latestOrder?.courierName || latestOrder?.courier_name;
-  const validCourier = courier && !['0', 'null', 'undefined'].includes(String(courier).trim().toLowerCase()) ? String(courier).trim() : null;
+  const validCourier =
+    courier && !['0', 'null', 'undefined'].includes(String(courier).trim().toLowerCase())
+      ? String(courier).trim()
+      : null;
   const srStatus = latestOrder?.status || 'Processing';
+  const vehiclesList: Array<{ carBrand: string; carModel: string; modelYear?: string }> =
+    Array.isArray(latestOrder?.shippingDetails?.vehicles) &&
+    latestOrder.shippingDetails.vehicles.length > 0
+      ? latestOrder.shippingDetails.vehicles
+      : [];
 
   return (
     <div className="min-h-[75vh] bg-[#EBE5D9] text-[#0A1E3F] py-8 sm:py-14 px-3 sm:px-4 md:px-5 font-['Ubuntu'] flex items-center justify-center">
@@ -84,7 +228,7 @@ export default function ThankYouPage() {
             <strong className="text-[#0A1E3F]">Estimated delivery within 3–5 business days.</strong>
           </p>
 
-          {latestOrder?.id && (
+          {latestOrder && (
             <div className="w-full space-y-3 mb-6 text-left">
               {/* Order Reference & Amount */}
               <div className="w-full bg-[#EBE5D9]/65 border border-[#D6CDB8] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -92,7 +236,9 @@ export default function ThankYouPage() {
                   <span className="text-[#0A1E3F]/60 block text-[10px] uppercase tracking-wider font-bold">
                     Order Reference
                   </span>
-                  <span className="font-bold font-mono text-[#0A1E3F]">{latestOrder.id}</span>
+                  <span className="font-bold font-mono text-[#0A1E3F]">
+                    {latestOrder.id === 'PREVIEW_CART' ? 'Pending Checkout' : latestOrder.id}
+                  </span>
                 </div>
                 <div className="text-right">
                   <span className="text-[#0A1E3F]/60 block text-[10px] uppercase tracking-wider font-bold">
@@ -127,29 +273,61 @@ export default function ThankYouPage() {
                 </div>
               </div>
 
-              {/* Items Summary */}
+              {/* Dynamic Items Ordered Summary */}
               {Array.isArray(latestOrder.items) && latestOrder.items.length > 0 && (
-                <div className="w-full bg-white border border-[#E2DAC8] rounded-xl p-3.5 space-y-2 text-xs">
+                <div className="w-full bg-white border border-[#E2DAC8] rounded-xl p-3.5 space-y-2.5 text-xs">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 block">
-                    Items Ordered
+                    Items Ordered ({latestOrder.items.reduce((sum: number, i: any) => sum + (Number(i.quantity) || 1), 0)})
                   </span>
-                  {latestOrder.items.map((item: any, idx: number) => (
-                    <div key={idx} className="flex items-center justify-between gap-2 py-1 border-b border-gray-100 last:border-0">
-                      <div className="min-w-0">
-                        <p className="font-bold text-[#0A1E3F] truncate">{item.name}</p>
-                        {item.variant && (
-                          <p className="text-[11px] text-blue-700 font-medium truncate">{item.variant}</p>
-                        )}
+                  {latestOrder.items.map((item: any, idx: number) => {
+                    const chosenVariant = extractChosenVariantLabel(item);
+                    const qty = Number(item.quantity) || 1;
+                    const lineTotal = (Number(item.price) || 0) * qty;
+
+                    return (
+                      <div
+                        key={item.id ? `${item.id}_${idx}` : idx}
+                        className="flex items-start justify-between gap-3 py-1.5 border-b border-gray-100 last:border-0"
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          {item.image && (
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-10 h-10 rounded-lg object-cover border border-[#E2DAC8] shrink-0 mt-0.5 bg-[#FAF7F0]"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-[#0A1E3F] leading-snug break-words">
+                              {item.name}
+                            </p>
+                            <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-[11px] text-gray-600">
+                              <span>
+                                Qty: <strong className="text-[#0A1E3F]">{qty}</strong>
+                              </span>
+                              {chosenVariant && (
+                                <span>
+                                  Variant: <strong className="text-[#0A1E3F]">{chosenVariant}</strong>
+                                </span>
+                              )}
+                            </div>
+                            {item.variant && (
+                              <p className="text-[10px] text-blue-700 font-medium leading-snug mt-0.5 break-words">
+                                {item.variant}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <span className="font-bold text-[#0A1E3F] shrink-0 pt-0.5">
+                          ₹{lineTotal.toLocaleString('en-IN')}
+                        </span>
                       </div>
-                      <span className="font-bold text-[#0A1E3F] shrink-0">
-                        x{item.quantity || 1} • ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Shipping Address */}
+              {/* Shipping Address & Dynamic Vehicle Fitment */}
               {latestOrder.shippingDetails && (
                 <div className="w-full bg-white border border-[#E2DAC8] rounded-xl p-3.5 text-xs">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1 mb-1">
@@ -157,13 +335,28 @@ export default function ThankYouPage() {
                   </span>
                   <p className="font-bold text-[#0A1E3F]">{latestOrder.shippingDetails.name}</p>
                   <p className="text-gray-600 text-[11px]">
-                    {latestOrder.shippingDetails.addressLine}, {latestOrder.shippingDetails.state} - {latestOrder.shippingDetails.pincode} • Phone: {latestOrder.shippingDetails.phone}
+                    {latestOrder.shippingDetails.addressLine}, {latestOrder.shippingDetails.state} -{' '}
+                    {latestOrder.shippingDetails.pincode} • Phone: {latestOrder.shippingDetails.phone}
                   </p>
-                  {latestOrder.shippingDetails.carModel && (
-                    <p className="text-[11px] font-bold text-[#0A1E3F] mt-1">
-                      Vehicle Fitment: {latestOrder.shippingDetails.carBrand} {latestOrder.shippingDetails.carModel}
-                      {latestOrder.shippingDetails.modelYear ? ` (${latestOrder.shippingDetails.modelYear})` : ''}
-                    </p>
+                  {vehiclesList.length > 1 ? (
+                    <div className="mt-1.5 pt-1.5 border-t border-gray-100 space-y-0.5">
+                      {vehiclesList.map((veh, vIdx) => (
+                        <p key={vIdx} className="text-[11px] font-bold text-[#0A1E3F]">
+                          Vehicle {vIdx + 1}: {veh.carBrand} {veh.carModel}
+                          {veh.modelYear ? ` (${veh.modelYear})` : ''}
+                        </p>
+                      ))}
+                    </div>
+                  ) : (
+                    latestOrder.shippingDetails.carModel && (
+                      <p className="text-[11px] font-bold text-[#0A1E3F] mt-1">
+                        Vehicle Fitment: {latestOrder.shippingDetails.carBrand}{' '}
+                        {latestOrder.shippingDetails.carModel}
+                        {latestOrder.shippingDetails.modelYear
+                          ? ` (${latestOrder.shippingDetails.modelYear})`
+                          : ''}
+                      </p>
+                    )
                   )}
                 </div>
               )}

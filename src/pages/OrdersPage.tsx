@@ -455,6 +455,11 @@ export default function OrdersPage() {
                   merged.push(so);
                 }
               });
+            merged.sort((a: any, b: any) => {
+              const tA = a.date ? new Date(a.date).getTime() : 0;
+              const tB = b.date ? new Date(b.date).getTime() : 0;
+              return tB - tA;
+            });
           }
         }
       }
@@ -934,45 +939,80 @@ export default function OrdersPage() {
                 {/* ============================================================== */}
                 <div className="p-4 sm:p-6 space-y-4">
                   <div className="divide-y divide-gray-100">
-                    {(order.items || []).map((item: any, i: number) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-3.5 sm:gap-4 py-3 first:pt-0 last:pb-0"
-                      >
-                        <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden bg-[#FAF7F0] border border-[#E2DAC8] shrink-0 p-1.5 flex items-center justify-center">
-                          <img
-                            src={
-                              item.image ||
-                              'https://placehold.co/150x150/0A1E3F/F4F0E6?text=QICDOCK'
-                            }
-                            alt={item.name}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-contain"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-xs sm:text-sm font-bold text-[#0A1E3F] leading-snug">
-                            {item.name}
-                          </h4>
-                          {item.variant && (
-                            <p className="text-[11px] sm:text-xs text-[#152B52]/80 font-medium mt-0.5">
-                              {item.variant}
-                            </p>
-                          )}
-                          <div className="flex items-center gap-3 mt-1">
-                            <span className="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
-                              Qty: {item.quantity || 1}
+                    {(order.items || []).map((item: any, i: number) => {
+                      const idStr = String(item.id || '').toLowerCase();
+                      const nameStr = String(item.name || '').toLowerCase();
+                      const varStr = String(item.variant || '').toLowerCase();
+                      const isEligibleCombo =
+                        !idStr.startsWith('vehicle-specific-') &&
+                        !varStr.includes('— vehicle specific') &&
+                        (idStr.includes('5-in-1') ||
+                          idStr.includes('5in1') ||
+                          idStr.includes('car-combo-') ||
+                          idStr.includes('home-office-combo') ||
+                          nameStr.includes('5-in-1') ||
+                          nameStr.includes('3-in-1') ||
+                          nameStr.includes('home and office') ||
+                          nameStr.includes('home & office'));
+
+                      let chosenVariantName = '';
+                      if (isEligibleCombo) {
+                        const rawVariant = String(item.variant || '').trim();
+                        if (rawVariant) {
+                          const beforeParen = rawVariant.split('(')[0].trim();
+                          if (beforeParen && beforeParen.length <= 40) {
+                            chosenVariantName = beforeParen;
+                          } else {
+                            chosenVariantName = rawVariant.split('—')[0].split('with')[0].trim();
+                          }
+                        }
+                      }
+
+                      return (
+                        <div
+                          key={i}
+                          className="flex items-center gap-3.5 sm:gap-4 py-3 first:pt-0 last:pb-0"
+                        >
+                          <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden bg-[#FAF7F0] border border-[#E2DAC8] shrink-0 p-1.5 flex items-center justify-center">
+                            <img
+                              src={
+                                item.image ||
+                                'https://placehold.co/150x150/0A1E3F/F4F0E6?text=QICDOCK'
+                              }
+                              alt={item.name}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-xs sm:text-sm font-bold text-[#0A1E3F] leading-snug break-words">
+                              {item.name}
+                            </h4>
+                            {item.variant && (
+                              <p className="text-[11px] sm:text-xs text-[#152B52]/80 font-medium mt-0.5 break-words">
+                                {item.variant}
+                              </p>
+                            )}
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
+                              <span className="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
+                                Qty: {item.quantity || 1}
+                              </span>
+                              {chosenVariantName && (
+                                <span className="text-[11px] font-semibold text-[#0A1E3F] bg-[#EBE5D9] px-2 py-0.5 rounded border border-[#D6CDB8]">
+                                  Variant: {chosenVariantName}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-sm sm:text-base font-['Anton'] tracking-wide text-[#0A1E3F]">
+                              ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}
                             </span>
                           </div>
                         </div>
-                        <div className="text-right shrink-0">
-                          <span className="text-sm sm:text-base font-['Anton'] tracking-wide text-[#0A1E3F]">
-                            ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Delivery Address, Vehicle Fitment & Payment Breakdown Grid */}
@@ -991,15 +1031,33 @@ export default function OrdersPage() {
                           {order.shippingDetails.city ? `, ${order.shippingDetails.city}` : ''},{' '}
                           {order.shippingDetails.state} - {order.shippingDetails.pincode}
                         </p>
-                        {order.shippingDetails.carModel && (
-                          <p className="text-[11px] font-semibold text-[#0A1E3F] pt-1 flex items-center gap-1">
-                            <Car className="w-3.5 h-3.5 text-[#0A1E3F]" />
-                            Vehicle: {order.shippingDetails.carBrand}{' '}
-                            {order.shippingDetails.carModel}
-                            {order.shippingDetails.modelYear
-                              ? ` (${order.shippingDetails.modelYear})`
-                              : ''}
-                          </p>
+                        {Array.isArray(order.shippingDetails.vehicles) &&
+                        order.shippingDetails.vehicles.length > 1 ? (
+                          <div className="pt-1 space-y-1">
+                            {order.shippingDetails.vehicles.map((v: any, vIdx: number) => (
+                              <p
+                                key={vIdx}
+                                className="text-[11px] font-semibold text-[#0A1E3F] flex items-center gap-1"
+                              >
+                                <Car className="w-3.5 h-3.5 text-[#0A1E3F] shrink-0" />
+                                <span>
+                                  Vehicle {vIdx + 1}: {v.carBrand} {v.carModel}
+                                  {v.modelYear ? ` (${v.modelYear})` : ''}
+                                </span>
+                              </p>
+                            ))}
+                          </div>
+                        ) : (
+                          order.shippingDetails.carModel && (
+                            <p className="text-[11px] font-semibold text-[#0A1E3F] pt-1 flex items-center gap-1">
+                              <Car className="w-3.5 h-3.5 text-[#0A1E3F]" />
+                              Vehicle: {order.shippingDetails.carBrand}{' '}
+                              {order.shippingDetails.carModel}
+                              {order.shippingDetails.modelYear
+                                ? ` (${order.shippingDetails.modelYear})`
+                                : ''}
+                            </p>
+                          )
                         )}
                       </div>
                     )}

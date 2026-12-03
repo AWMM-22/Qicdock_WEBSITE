@@ -568,7 +568,14 @@ export default function FiveInOneCombo() {
   const handleAddToCart = () => {
     if (isCurrentSelectionSoldOut) return;
     const selectedNames = selectedModuleIds
-      .map(id => MODULE_OPTIONS.find(m => m.id === id)?.name)
+      .map(id => {
+        if (id === 'tray') {
+          return currentCar.id === 'universal'
+            ? 'Universal Centre Console Dock'
+            : `${currentCar.name} Centre Console Dock`;
+        }
+        return MODULE_OPTIONS.find(m => m.id === id)?.name;
+      })
       .filter(Boolean)
       .join(', ');
 
@@ -854,6 +861,10 @@ export default function FiveInOneCombo() {
                 {MODULE_OPTIONS.map(mod => {
                   const isSelected = selectedModuleIds.includes(mod.id);
                   const isWallOrTable = mod.id === 'wall' || mod.id === 'table';
+                  const displayModName = mod.id === 'tray'
+                    ? (currentCar.id === 'universal' ? 'Universal Centre Console Dock' : `${currentCar.name} Centre Console Dock`)
+                    : mod.name;
+                  const displayThumbImg = mod.id === 'tray' ? (currentCar.imgThumb || mod.thumbImg) : mod.thumbImg;
                   const moduleDesc = 
                     mod.id === 'vent' ? 'Keep your phone easily visible and within reach at the front of the car. The vent-mounted design makes it convenient for everyday driving and navigation.' :
                     mod.id === 'rear' ? 'Give rear passengers their own convenient charging position, keeping a phone accessible and charged during longer drives and road trips.' :
@@ -875,15 +886,15 @@ export default function FiveInOneCombo() {
                       {/* Left Thumbnail Box */}
                       <div 
                         onClick={() => {
-                          setActiveModalModule(mod);
+                          setActiveModalModule({ ...mod, name: displayModName, thumbImg: displayThumbImg });
                           setActiveModalImageIdx(0);
                         }}
                         className="w-[75px] h-[75px] min-w-[75px] rounded-md bg-transparent border border-[#0A1E3F]/10 flex items-center justify-center p-0 m-0 overflow-hidden cursor-pointer shrink-0 hover:opacity-90 transition-opacity"
                         title="Click to view full module details"
                       >
                         <img 
-                          src={mod.thumbImg} 
-                          alt={mod.name}
+                          src={displayThumbImg} 
+                          alt={displayModName}
                           loading="lazy"
                           decoding="async"
                           className="w-full h-full object-cover object-center p-0 m-0 block"
@@ -893,7 +904,7 @@ export default function FiveInOneCombo() {
                       {/* Right Content Area */}
                       <div className="flex-1 min-w-0 flex flex-col">
                         <p className="text-[13px] sm:text-[14px] font-bold leading-snug text-[#0A1E3F]">
-                          {mod.name}
+                          {displayModName}
                         </p>
                         <p className="text-[11px] sm:text-[12px] text-[#0A1E3F]/75 leading-relaxed mt-1">
                           {moduleDesc}

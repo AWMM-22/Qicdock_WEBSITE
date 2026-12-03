@@ -170,7 +170,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2571,
+    price: 5,
     mrp: 3255
   },
   {
@@ -383,8 +383,8 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
   const [selectedComboType, setSelectedComboType] = useState<'3in1' | 'vehicle'>('3in1');
 
   const isComboSoldOut = selectedComboType === 'vehicle'
-    ? isSoldOut('vehicle-specific-3xo')
-    : (isSoldOut('vehicle-specific-3xo') || isSoldOut('car-combo-3in1'));
+    ? (isSoldOut(`vehicle-specific-${selectedCarId}`) || isSoldOut(selectedCarId))
+    : (isSoldOut(`vehicle-specific-${selectedCarId}`) || isSoldOut(selectedCarId) || isSoldOut('car-combo-3in1'));
   const isCarDockSoldOut = isSoldOut(selectedCarId);
   const isCurrentSelectionSoldOut = isComboSoldOut || isCarDockSoldOut;
 
@@ -581,6 +581,9 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
 
   // Price calculations driven by selected combo type & car:
   const totalPrice = useMemo(() => {
+    if (currentCar.id === 'dzire') {
+      return 5;
+    }
     if (currentCar.id === 'universal') {
       return 2499;
     }
@@ -606,7 +609,14 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
   const handleAddToCart = () => {
     if (isCurrentSelectionSoldOut) return;
     const selectedNames = selectedModuleIds
-      .map(id => MODULE_OPTIONS.find(m => m.id === id)?.name)
+      .map(id => {
+        if (id === 'tray') {
+          return currentCar.id === 'universal'
+            ? 'Universal Centre Console Dock'
+            : `${currentCar.name} Centre Console Dock`;
+        }
+        return MODULE_OPTIONS.find(m => m.id === id)?.name;
+      })
       .filter(Boolean)
       .join(', ');
 
@@ -617,7 +627,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
         : `${activeCarDisplayName} Car Combo | 25W Wireless Charger | Charging Pad + 3 Stands`,
       price: totalPrice,
       originalPrice: totalMrp,
-      image: mainCarousel2,
+      image: currentCar.imgThumb || mainCarousel2,
       quantity: 1,
       variant: `${currentCar.name} (${currentCar.brand}) — ${selectedComboType === 'vehicle' ? 'Vehicle Specific' : '3-in-1 Combo'} with ${selectedNames || 'Standard Modules'}`
     });
@@ -881,7 +891,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                       }`}
                     >
                       <span className="w-full text-center font-extrabold uppercase tracking-wider text-xs sm:text-sm">
-                        ₹{currentCar.id === 'universal' ? '2,499' : '1,916'}
+                        ₹{currentCar.id === 'dzire' ? '5' : currentCar.id === 'universal' ? '2,499' : '1,916'}
                       </span>
                     </div>
                     <div
@@ -1008,6 +1018,10 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                 {MODULE_OPTIONS.map(mod => {
                   const isBlurredForVehicleSpecific = selectedComboType === 'vehicle' && (mod.id === 'vent' || mod.id === 'rear');
                   const isSelected = !isBlurredForVehicleSpecific && selectedModuleIds.includes(mod.id);
+                  const displayModName = mod.id === 'tray'
+                    ? (currentCar.id === 'universal' ? 'Universal Centre Console Dock' : `${currentCar.name} Centre Console Dock`)
+                    : mod.name;
+                  const displayThumbImg = mod.id === 'tray' ? (currentCar.imgThumb || mod.thumbImg) : mod.thumbImg;
                   const moduleDesc = 
                     mod.id === 'vent' ? 'Keep your phone easily visible and within reach at the front of the car. The vent-mounted design makes it convenient for everyday driving and navigation.' :
                     mod.id === 'rear' ? 'Give rear passengers their own convenient charging position, keeping a phone accessible and charged during longer drives and road trips.' :
@@ -1028,15 +1042,15 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                       <div 
                         onClick={() => {
                           if (isBlurredForVehicleSpecific) return;
-                          setActiveModalModule(mod);
+                          setActiveModalModule({ ...mod, name: displayModName, thumbImg: displayThumbImg });
                           setActiveModalImageIdx(0);
                         }}
                         className="w-[75px] h-[75px] min-w-[75px] rounded-md bg-transparent border border-[#0A1E3F]/10 flex items-center justify-center p-0 m-0 overflow-hidden cursor-pointer shrink-0 hover:opacity-90 transition-opacity"
                         title="Click to view full module details"
                       >
                         <img 
-                          src={mod.thumbImg} 
-                          alt={mod.name}
+                          src={displayThumbImg} 
+                          alt={displayModName}
                           loading="lazy"
                           decoding="async"
                           className="w-full h-full object-cover object-center p-0 m-0 block"
@@ -1046,7 +1060,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                       {/* Right Content Area */}
                       <div className="flex-1 min-w-0 flex flex-col">
                         <p className="text-[13px] sm:text-[14px] font-bold leading-snug text-[#0A1E3F]">
-                          {mod.name}
+                          {displayModName}
                         </p>
                         <p className="text-[11px] sm:text-[12px] text-[#0A1E3F]/75 leading-relaxed mt-1">
                           {moduleDesc}
