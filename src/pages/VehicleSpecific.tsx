@@ -170,7 +170,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 5,
+    price: 2571,
     mrp: 3255
   },
   {
@@ -581,9 +581,6 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
 
   // Price calculations driven by selected combo type & car:
   const totalPrice = useMemo(() => {
-    if (currentCar.id === 'dzire') {
-      return 5;
-    }
     if (currentCar.id === 'universal') {
       return 2499;
     }
@@ -891,7 +888,7 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
                       }`}
                     >
                       <span className="w-full text-center font-extrabold uppercase tracking-wider text-xs sm:text-sm">
-                        ₹{currentCar.id === 'dzire' ? '5' : currentCar.id === 'universal' ? '2,499' : '1,916'}
+                        ₹{currentCar.id === 'universal' ? '2,499' : '1,916'}
                       </span>
                     </div>
                     <div
