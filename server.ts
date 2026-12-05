@@ -2097,8 +2097,36 @@ async function startServer() {
 
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
-    app.use(express.static(distPath));
+    app.use(
+      "/assets",
+      express.static(path.join(distPath, "assets"), {
+        maxAge: "365d",
+        immutable: true,
+      })
+    );
+    app.use(
+      "/videos",
+      express.static(path.join(distPath, "videos"), {
+        maxAge: "30d",
+        setHeaders: (res) => {
+          res.setHeader("Cache-Control", "public, max-age=2592000, s-maxage=2592000");
+        },
+      })
+    );
+    app.use(
+      express.static(distPath, {
+        maxAge: "7d",
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith(".html")) {
+            res.setHeader("Cache-Control", "no-cache");
+          } else if (/\.(jpg|jpeg|png|webp|svg|gif|ico|mp4|webm|woff2?)$/i.test(filePath)) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
+          }
+        },
+      })
+    );
     app.get("*", (_req, res) => {
+      res.setHeader("Cache-Control", "no-cache");
       res.sendFile(path.join(distPath, "index.html"));
     });
   } else {
