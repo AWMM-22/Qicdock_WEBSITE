@@ -2924,16 +2924,33 @@ async function startServer() {
       res.sendFile(path.join(distPath, "index.html"));
     });
   } else {
-    const { createServer: createViteServer } = await import("vite");
-    const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: false,
-        watch: null,
-      },
-      appType: "spa",
+    let viteMiddlewares: express.RequestHandler | null = null;
+    const viteReady = import("vite").then(({ createServer: createViteServer }) =>
+      createViteServer({
+        server: {
+          middlewareMode: true,
+          hmr: false,
+          watch: null,
+        },
+        appType: "spa",
+      }).then((vite) => {
+        viteMiddlewares = vite.middlewares;
+        return vite.middlewares;
+      })
+    );
+
+    viteReady.catch((err) => {
+      console.error("Failed to initialize Vite middleware:", err);
     });
-    app.use(vite.middlewares);
+
+    app.use((req, res, next) => {
+      if (viteMiddlewares) {
+        return viteMiddlewares(req, res, next);
+      }
+      viteReady
+        .then((mw) => mw(req, res, next))
+        .catch(next);
+    });
   }
 
   const serverPort = Number(process.env.PORT) || PORT;
