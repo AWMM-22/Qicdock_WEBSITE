@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, Truck, CreditCard, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { getCartItems, saveCartItems, CartItem } from '../lib/cart';
+import { trackMetaInitiateCheckout } from '../tracking/qicdockPurchase';
 
 declare global {
   interface Window {
@@ -206,6 +207,15 @@ export default function CheckoutPage() {
     }));
   }, [user, cartItems]);
 
+  // Fire Meta Pixel InitiateCheckout once when the checkout / customer details page opens (live hosts only)
+  const initiateCheckoutTrackedRef = useRef(false);
+  useEffect(() => {
+    if (!initiateCheckoutTrackedRef.current && cartItems.length > 0) {
+      initiateCheckoutTrackedRef.current = true;
+      trackMetaInitiateCheckout(cartItems);
+    }
+  }, [cartItems]);
+
   // Load Razorpay & Cashfree scripts on mount
   useEffect(() => {
     const rzpScript = document.createElement('script');
@@ -249,7 +259,10 @@ export default function CheckoutPage() {
       ? vehicleRows[0].modelYear
       : vehicleRows.map(r => `${r.carModel}: ${r.modelYear}`).join(', ');
 
-  const processOrderSuccess = async (paymentId: string) => {
+  const processOrderSuccess = async (
+    paymentId: string,
+    razorpayMeta?: { razorpay_order_id?: string; razorpay_signature?: string }
+  ) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const customerEmail = addressDetails.email || user?.email || 'N/A';
@@ -282,6 +295,11 @@ export default function CheckoutPage() {
         },
         body: JSON.stringify({
           paymentId,
+          razorpay_payment_id: paymentId,
+          razorpay_order_id: razorpayMeta?.razorpay_order_id,
+          razorpay_signature: razorpayMeta?.razorpay_signature,
+          razorpayOrderId: razorpayMeta?.razorpay_order_id,
+          razorpaySignature: razorpayMeta?.razorpay_signature,
           paymentGateway: paymentGateway === 'cashfree' ? 'Cashfree' : 'Razorpay',
           amount: activeTotal,
           email: customerEmail,
@@ -293,10 +311,13 @@ export default function CheckoutPage() {
         })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         console.error('Server error confirming payment:', data.error);
+        alert(`Payment verification failed: ${data.error || 'Could not verify payment with gateway.'}`);
+        setIsProcessing(false);
+        return;
       }
 
       const serverOrder = data.order || data.orderRecord;
@@ -309,15 +330,21 @@ export default function CheckoutPage() {
         user_id: user?.id || 'guest',
         email: customerEmail,
         user_email: customerEmail,
-        amount: activeTotal,
-        total: activeTotal,
-        items: activeItems,
+        amount: serverOrder?.amount ?? activeTotal,
+        total: serverOrder?.total ?? serverOrder?.amount ?? activeTotal,
+        items: serverOrder?.items || activeItems,
         shippingDetails: {
           ...(serverOrder?.shippingDetails || {}),
           ...shippingDetails,
         },
         address: addressDetails,
         status: serverOrder?.status || srData?.status || 'Processing',
+        paymentReview: Boolean(data.paymentReview || serverOrder?.status === 'payment_review'),
+        paymentReviewMessage:
+          data.message ||
+          (serverOrder?.status === 'payment_review'
+            ? "Payment received, we're confirming your order — we'll contact you on WhatsApp"
+            : null),
         shiprocketOrderId: serverOrder?.shiprocketOrderId || srData?.shiprocketOrderId || null,
         shiprocketShipmentId: serverOrder?.shiprocketShipmentId || srData?.shiprocketShipmentId || null,
         awbCode: serverOrder?.awbCode || srData?.awbCode || null,
@@ -406,6 +433,7 @@ export default function CheckoutPage() {
           },
           body: JSON.stringify({
             amount: total,
+            items: cartItems,
             customerName: addressDetails.fullName,
             customerEmail: addressDetails.email || user?.email || 'customer@qicdock.com',
             customerPhone: addressDetails.phone,
@@ -457,7 +485,7 @@ export default function CheckoutPage() {
           'Content-Type': 'application/json',
           'Authorization': authHeader
         },
-        body: JSON.stringify({ amount: total })
+        body: JSON.stringify({ amount: total, items: cartItems })
       });
 
       let orderId = '';
@@ -479,7 +507,10 @@ export default function CheckoutPage() {
         description: 'Automotive Accessories Checkout',
         image: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=200',
         handler: function (response: any) {
-          processOrderSuccess(response.razorpay_payment_id);
+          processOrderSuccess(response.razorpay_payment_id, {
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_signature: response.razorpay_signature,
+          });
         },
         prefill: {
           name: addressDetails.fullName,

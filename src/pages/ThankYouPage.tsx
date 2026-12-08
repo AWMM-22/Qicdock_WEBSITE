@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Package, ArrowRight, ShoppingBag, Truck, MapPin } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 import { getCartItems, CartItem } from '../lib/cart';
+import { useTrackPurchase } from '../tracking/qicdockPurchase';
 
 function extractChosenVariantLabel(item: any): string {
   const idLower = String(item?.id || '').toLowerCase();
@@ -64,7 +66,15 @@ export default function ThankYouPage() {
     if (stateOrder && String(stateOrder.id) === urlOrderId) return;
 
     let cancelled = false;
-    fetch(`/api/orders?orderIds=${encodeURIComponent(urlOrderId)}`)
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        const headers: Record<string, string> = {};
+        if (session?.access_token) {
+          headers['Authorization'] = `Bearer ${session.access_token}`;
+        }
+        return fetch(`/api/orders?orderIds=${encodeURIComponent(urlOrderId)}`, { headers });
+      })
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
         if (!cancelled && Array.isArray(data) && data.length > 0) {
@@ -157,37 +167,11 @@ export default function ThankYouPage() {
     }
   }, [stateOrder, fetchedOrder, urlOrderId, liveCartItems, user?.email]);
 
+  // Unified browser Purchase tracking (Meta Pixel + GA4 dataLayer, once per order, live hosts only)
+  useTrackPurchase(latestOrder, urlOrderId);
+
   useEffect(() => {
     window.scrollTo(0, 0);
-
-    if (latestOrder?.id && latestOrder.id !== 'PREVIEW_CART') {
-      try {
-        const storageKey = `qicdock_dl_purchased_${latestOrder.id}`;
-        if (!sessionStorage.getItem(storageKey)) {
-          const w = window as any;
-          w.dataLayer = w.dataLayer || [];
-          w.dataLayer.push({ ecommerce: null });
-          w.dataLayer.push({
-            event: 'purchase',
-            ecommerce: {
-              transaction_id: String(latestOrder.id),
-              value: Number(latestOrder.total ?? latestOrder.amount) || 0,
-              currency: 'INR',
-              items: Array.isArray(latestOrder.items)
-                ? latestOrder.items.map((item: any) => ({
-                    item_id: String(item.id || ''),
-                    item_name: String(item.name || ''),
-                    item_variant: String(item.variant || ''),
-                    price: Number(item.price) || 0,
-                    quantity: Number(item.quantity) || 1,
-                  }))
-                : [],
-            },
-          });
-          sessionStorage.setItem(storageKey, '1');
-        }
-      } catch (e) {}
-    }
   }, [latestOrder]);
 
   const awb = latestOrder?.awbCode || latestOrder?.awb_code;
@@ -216,17 +200,26 @@ export default function ThankYouPage() {
           </div>
 
           <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-emerald-700 mb-1">
-            Order Confirmed &amp; Dispatched to Fulfillment
+            {srStatus === 'payment_review'
+              ? 'Payment Received — Order Under Confirmation'
+              : 'Order Confirmed & Dispatched to Fulfillment'}
           </p>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-['Anton'] uppercase tracking-wide text-[#0A1E3F] mb-2.5 leading-tight">
             Thank You For Your Purchase!
           </h1>
 
-          <p className="text-xs sm:text-sm text-[#0A1E3F]/80 max-w-md leading-relaxed mb-5">
-            Your payment has been verified and your order is synced with our Shiprocket logistics network.{' '}
-            <strong className="text-[#0A1E3F]">Estimated delivery within 3–5 business days.</strong>
-          </p>
+          {srStatus === 'payment_review' ? (
+            <p className="text-xs sm:text-sm text-[#0A1E3F] bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 max-w-md leading-relaxed mb-5 font-medium">
+              {latestOrder?.paymentReviewMessage ||
+                "Payment received, we're confirming your order — we'll contact you on WhatsApp"}
+            </p>
+          ) : (
+            <p className="text-xs sm:text-sm text-[#0A1E3F]/80 max-w-md leading-relaxed mb-5">
+              Your payment has been verified and your order is synced with our Shiprocket logistics network.{' '}
+              <strong className="text-[#0A1E3F]">Estimated delivery within 3–5 business days.</strong>
+            </p>
+          )}
 
           {latestOrder && (
             <div className="w-full space-y-3 mb-6 text-left">

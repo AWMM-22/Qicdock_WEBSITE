@@ -140,6 +140,10 @@ async function startServer() {
   });
 
   app.post("/api/inventory", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) {
+      return res.status(403).json({ error: "Admin access required" });
+    }
     const { productId, isSoldOut } = req.body;
     const status = Boolean(isSoldOut);
     inventory[productId] = status;
@@ -437,6 +441,10 @@ async function startServer() {
 
   app.get("/api/leads", async (req, res) => {
     try {
+      const { isAdmin } = await verifyRequestUser(req);
+      if (!isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
       let dbLeads: any[] = [];
       try {
         const { data, error } = await supabase.from("customer_leads").select("*").order("createdAt", { ascending: false });
@@ -455,6 +463,10 @@ async function startServer() {
 
   app.patch("/api/leads/:id", async (req, res) => {
     try {
+      const { isAdmin } = await verifyRequestUser(req);
+      if (!isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
       const { id } = req.params;
       const { status } = req.body;
       const lead = phoneLeads.find(l => l.id === id);
@@ -647,6 +659,10 @@ async function startServer() {
   // --- Analytics Reset API (Clear all test/old analytics data to 0) ---
   app.post("/api/analytics/reset", async (req, res) => {
     try {
+      const { isAdmin } = await verifyRequestUser(req);
+      if (!isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
       analyticsEvents = [];
       saveAnalyticsLocal();
       try {
@@ -661,6 +677,10 @@ async function startServer() {
   // --- Analytics Aggregated Stats API ---
   app.get("/api/analytics/stats", async (req, res) => {
     try {
+      const { isAdmin } = await verifyRequestUser(req);
+      if (!isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
       const range = (req.query.range as string) || "all";
       const now = Date.now();
 
@@ -1058,14 +1078,60 @@ async function startServer() {
     }
   });
 
+  // Helper: Verify Supabase Bearer token and check ADMIN_EMAILS allow-list
+  async function verifyRequestUser(
+    req: express.Request
+  ): Promise<{ authenticatedEmail: string; isAdmin: boolean }> {
+    let authenticatedEmail = "";
+    const authHeader = String(req.headers.authorization || "");
+    const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (bearerToken) {
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.getUser(bearerToken);
+        if (!authErr && authData?.user?.email) {
+          authenticatedEmail = authData.user.email.trim().toLowerCase();
+        }
+      } catch {
+        // Invalid or expired token -> treated as unauthenticated
+      }
+    }
+
+    const adminEmailsRaw = (process.env.ADMIN_EMAILS || "").trim();
+    const adminAllowList = new Set(
+      adminEmailsRaw
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean)
+    );
+    const isAdmin = Boolean(authenticatedEmail && adminAllowList.has(authenticatedEmail));
+
+    return { authenticatedEmail, isAdmin };
+  }
+
+  // Admin session verification endpoint (verifies Supabase Bearer token against ADMIN_EMAILS)
+  app.get("/api/admin/verify", async (req, res) => {
+    const { authenticatedEmail, isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) {
+      return res.status(403).json({ isAdmin: false, error: "Forbidden" });
+    }
+    res.json({ isAdmin: true, email: authenticatedEmail });
+  });
+
   // Orders API (fetches from Supabase with in-memory fallback & live Shiprocket status sync)
   app.get("/api/orders", async (req, res) => {
     try {
-      const filterEmail = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
       const filterOrderIdsRaw = typeof req.query.orderIds === "string" ? req.query.orderIds.trim() : "";
       const filterOrderIds = filterOrderIdsRaw
         ? new Set(filterOrderIdsRaw.split(",").map((s) => s.trim()).filter(Boolean))
         : null;
+
+      // Authenticate caller via Supabase Bearer token; ignore any ?email= query param
+      const { authenticatedEmail, isAdmin } = await verifyRequestUser(req);
+
+      // Block unauthenticated bulk listing when no specific orderIds and no verified user/admin session are provided
+      if (!isAdmin && (!filterOrderIds || filterOrderIds.size === 0) && !authenticatedEmail) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
 
       const { data, error } = await supabase
         .from("orders")
@@ -1090,10 +1156,11 @@ async function startServer() {
             awbCode
           );
           const etd = ShiprocketService.cleanEtd(row.etd || srMeta.etd);
-          const normalizedStatus = ShiprocketService.normalizeStatus(
-            row.status || srMeta.status || "Processing",
-            Boolean(awbCode)
-          );
+          const rawRowStatus = String(row.status || srMeta.status || "Processing");
+          const normalizedStatus =
+            rawRowStatus === "payment_review"
+              ? "payment_review"
+              : ShiprocketService.normalizeStatus(rawRowStatus, Boolean(awbCode));
 
           return {
             id: row.id,
@@ -1123,27 +1190,33 @@ async function startServer() {
         combinedOrders = [...formatted, ...memoryOnly];
       }
 
-      // If requested by a specific customer (via ?email= or ?orderIds=), strictly isolate to that customer's orders
-      if (filterEmail || (filterOrderIds && filterOrderIds.size > 0)) {
+      // Isolate to verified token email or requested orderIds unless admin
+      if (!isAdmin || (filterOrderIds && filterOrderIds.size > 0)) {
         combinedOrders = combinedOrders.filter((o) => {
           const orderEmail = (o.email || "").trim().toLowerCase();
           const shipEmail = (o.shippingDetails?.email || "").trim().toLowerCase();
           const userEmail = (o.shippingDetails?.userEmail || "").trim().toLowerCase();
 
-          const matchesEmail =
-            filterEmail &&
-            (orderEmail === filterEmail || shipEmail === filterEmail || userEmail === filterEmail);
-          const matchesId = filterOrderIds && filterOrderIds.has(String(o.id));
+          const matchesTokenEmail =
+            Boolean(authenticatedEmail) &&
+            (orderEmail === authenticatedEmail ||
+              shipEmail === authenticatedEmail ||
+              userEmail === authenticatedEmail);
+          const matchesId = Boolean(filterOrderIds && filterOrderIds.has(String(o.id)));
 
-          return Boolean(matchesEmail || matchesId);
+          return matchesTokenEmail || matchesId;
         });
       }
 
-      // Dynamically sync active orders with Shiprocket so status updates (Processing, Ready to Ship, In Transit, Out for Delivery, Delivered, etc.) reflect automatically on revisit/refresh
+      // Dynamically sync active orders with Shiprocket so status updates reflect automatically on revisit/refresh
       const activeOrdersToSync = combinedOrders
         .filter((o) => {
           const st = (o.status || "").toLowerCase();
-          const isTerminal = st === "delivered" || st === "cancelled" || st === "rto delivered";
+          const isTerminal =
+            st === "delivered" ||
+            st === "cancelled" ||
+            st === "rto delivered" ||
+            st === "payment_review";
           return !isTerminal && Boolean(o.id);
         })
         .slice(0, 10);
@@ -1247,10 +1320,34 @@ async function startServer() {
         }
       }
 
-      res.json(combinedOrders);
+      // Redact PII unless the caller is an authenticated admin or the signed-in owner of the order
+      const responseOrders = combinedOrders.map((o) => {
+        const orderEmail = (o.email || "").trim().toLowerCase();
+        const shipEmail = (o.shippingDetails?.email || "").trim().toLowerCase();
+        const userEmail = (o.shippingDetails?.userEmail || "").trim().toLowerCase();
+        const isOwner = Boolean(
+          authenticatedEmail &&
+            (authenticatedEmail === orderEmail ||
+              authenticatedEmail === shipEmail ||
+              authenticatedEmail === userEmail)
+        );
+
+        if (isAdmin || isOwner) {
+          return o;
+        }
+
+        return {
+          id: o.id,
+          total: Number(o.total ?? o.amount) || 0,
+          status: o.status || "Processing",
+          items: Array.isArray(o.items) ? o.items : [],
+        };
+      });
+
+      res.json(responseOrders);
     } catch (err: any) {
       console.error("[Orders] Error:", err);
-      res.json(orders);
+      res.status(500).json({ error: "Failed to fetch orders" });
     }
   });
 
@@ -1491,6 +1588,10 @@ async function startServer() {
   // Admin retry Shiprocket generation / AWB assignment for an order
   app.post("/api/admin/shiprocket-retry/:orderId", async (req, res) => {
     try {
+      const { isAdmin } = await verifyRequestUser(req);
+      if (!isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
       const { orderId } = req.params;
 
       // Find order
@@ -1757,17 +1858,116 @@ async function startServer() {
     }
   });
 
+  // Helper: Resolve authoritative server-side unit price (in INR) for a cart item
+  function resolveServerCatalogItemPrice(item: any): number {
+    const id = String(item?.id || "").trim().toLowerCase();
+    const name = String(item?.name || "").trim().toLowerCase();
+    const variant = String(item?.variant || "").trim().toLowerCase();
+    const clientPrice = Number(item?.price) || 0;
+
+    const isKnownSpecificCar = /(fronx|baleno|swift|dzire|ertiga|3xo|taisor|glanza)/i.test(
+      `${id} ${name} ${variant}`
+    );
+    const isUniversal = id.includes("universal") || !isKnownSpecificCar;
+
+    // 1. 5-in-1 Car Combo (FiveInOneCombo.tsx & FiveInOneCarCombo.tsx)
+    if (id.startsWith("car-combo-5in1")) {
+      return isUniversal ? 2634 : 3699;
+    }
+    if (id.startsWith("5-in-1-combo") || name.includes("5-in-1") || name.includes("5 in 1")) {
+      return isUniversal ? 2634 : 2870;
+    }
+
+    // 2. Vehicle Specific / 3-in-1 toggle page (VehicleSpecific.tsx)
+    if (id.startsWith("vehicle-specific")) {
+      if (id.includes("-universal")) {
+        return 2499;
+      }
+      if (id.startsWith("vehicle-specific-3in1") || variant.includes("3-in-1 combo")) {
+        return 2571;
+      }
+      return 1916;
+    }
+
+    // 3. 3-in-1 Car Combo (CarCombo.tsx)
+    if (id.startsWith("car-combo") || name.includes("3-in-1") || name.includes("3 in 1")) {
+      return isUniversal ? 2335 : 2571;
+    }
+
+    // 4. 2-in-1 Home & Office Combo (HomeOfficeCombo.tsx)
+    if (
+      id.startsWith("home-office-combo") ||
+      name.includes("home and office") ||
+      name.includes("home & office")
+    ) {
+      return isUniversal ? 2335 : 2571;
+    }
+
+    // 5. Individual Stand / Add-on Modules (CartPage.tsx & Deal Bundle)
+    if (
+      id === "table-base" ||
+      id === "wall-base" ||
+      id === "rear-base" ||
+      id === "vent-base" ||
+      id === "tray-base"
+    ) {
+      return clientPrice === 149 ? 149 : 299;
+    }
+
+    // 6. Direct car dock IDs from CarFinderChatbot / DesignedToDriveSection
+    if (isKnownSpecificCar) {
+      if (clientPrice === 2098) return 2098;
+      return 1916;
+    }
+
+    return clientPrice > 0 ? clientPrice : 0;
+  }
+
+  // Helper: Recompute authoritative cart total on the server
+  function computeServerCartTotal(rawItems: any[]): { total: number; sanitizedItems: any[] } {
+    // When the 10% prepaid discount or coupons go live, computeServerCartTotal() must apply them too, or orders will go to payment_review.
+    if (!Array.isArray(rawItems) || rawItems.length === 0) {
+      return { total: 0, sanitizedItems: [] };
+    }
+
+    let total = 0;
+    const sanitizedItems = rawItems
+      .filter((item) => item && typeof item === "object")
+      .map((item) => {
+        const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
+        const unitPrice = resolveServerCatalogItemPrice(item);
+        total += unitPrice * quantity;
+        return {
+          ...item,
+          price: unitPrice,
+          quantity,
+        };
+      });
+
+    return { total: Math.round(total), sanitizedItems };
+  }
+
   // Razorpay API Routes
   app.post("/api/create-razorpay-order", async (req, res) => {
     try {
-      const { amount } = req.body;
-      const key_id = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID;
-      const key_secret = process.env.RAZORPAY_KEY_SECRET;
+      const { amount, items } = req.body;
+      const key_id = (
+        process.env.RAZORPAY_KEY_ID ||
+        process.env.VITE_RAZORPAY_KEY_ID ||
+        "rzp_live_Se717N240N1cN0"
+      ).trim();
+      const key_secret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
 
       if (!key_id || !key_secret) {
         return res.status(500).json({
           error: "Razorpay server secret not configured, using client checkout.",
         });
+      }
+
+      const { total: computedTotal } = computeServerCartTotal(items);
+      const effectiveInrAmount = computedTotal > 0 ? computedTotal : Number(amount) || 0;
+      if (effectiveInrAmount <= 0) {
+        return res.status(400).json({ error: "Invalid order amount" });
       }
 
       const instance = new Razorpay({
@@ -1776,9 +1976,10 @@ async function startServer() {
       });
 
       const options = {
-        amount: Math.round(Number(amount) * 100), // amount in smallest currency unit (paise)
+        amount: Math.round(effectiveInrAmount * 100), // amount in smallest currency unit (paise)
         currency: "INR",
         receipt: `receipt_order_${Date.now()}`,
+        payment_capture: 1,
       };
 
       const order = await instance.orders.create(options);
@@ -1798,7 +1999,7 @@ async function startServer() {
   // Cashfree API Routes (with automatic Production/Sandbox detection)
   app.post("/api/create-cashfree-order", async (req, res) => {
     try {
-      const { amount, customerName, customerEmail, customerPhone } = req.body;
+      const { amount, items, customerName, customerEmail, customerPhone } = req.body;
       const appId = (process.env.CASHFREE_APP_ID || "").trim();
       const secretKey = (process.env.CASHFREE_SECRET_KEY || "").trim();
       const rawEnv = (process.env.CASHFREE_ENV || "").trim().toUpperCase();
@@ -1809,6 +2010,12 @@ async function startServer() {
         });
       }
 
+      const { total: computedTotal } = computeServerCartTotal(items);
+      const effectiveInrAmount = computedTotal > 0 ? computedTotal : Number(amount) || 0;
+      if (effectiveInrAmount <= 0) {
+        return res.status(400).json({ error: "Invalid order amount" });
+      }
+
       let phone = (customerPhone || "9999999999").replace(/\D/g, "");
       if (phone.length < 10) phone = "9999999999";
       if (phone.length > 10) phone = phone.slice(-10);
@@ -1816,7 +2023,7 @@ async function startServer() {
       const orderId = `order_${Date.now()}`;
       const payload = {
         order_id: orderId,
-        order_amount: Number(amount),
+        order_amount: Number(effectiveInrAmount),
         order_currency: "INR",
         customer_details: {
           customer_id: `cust_${Date.now()}`,
@@ -1833,7 +2040,6 @@ async function startServer() {
         "x-api-version": "2023-08-01",
       };
 
-      // Determine primary environment: if CASHFREE_ENV is set, respect it; otherwise infer from appId/secretKey prefix and auto-fallback on 401
       const looksLikeSandbox =
         rawEnv === "TEST" ||
         rawEnv === "SANDBOX" ||
@@ -1851,7 +2057,6 @@ async function startServer() {
         body: JSON.stringify(payload),
       });
 
-      // If CASHFREE_ENV was misconfigured (e.g. set to TEST with PROD keys or vice versa), automatically try the other endpoint on 401
       if (response.status === 401) {
         isProduction = !isProduction;
         baseUrl = isProduction
@@ -1884,35 +2089,592 @@ async function startServer() {
     }
   });
 
-  // Single Integration Point: Confirm Payment & Automate Shiprocket Fulfillment
+  // Helper: SHA-256 hex digest for Meta Conversions API user_data fields
+  function sha256Hex(value: string): string {
+    return crypto.createHash("sha256").update(value, "utf8").digest("hex");
+  }
+
+  // Helper: Parse cookie header into key-value pairs for _fbp and _fbc extraction
+  function parseRequestCookies(cookieHeader?: string): Record<string, string> {
+    const out: Record<string, string> = {};
+    if (!cookieHeader) return out;
+    for (const part of cookieHeader.split(";")) {
+      const idx = part.indexOf("=");
+      if (idx > 0) {
+        const key = part.slice(0, idx).trim();
+        const val = part.slice(idx + 1).trim();
+        if (key && val) {
+          try {
+            out[key] = decodeURIComponent(val);
+          } catch {
+            out[key] = val;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  // Helper: Check if request originated from live hosts (qicdock.store / www.qicdock.store) or server META_TEST_EVENT_CODE
+  function isMetaCapiAllowedForRequest(req: express.Request, hasTestEventCode: boolean): boolean {
+    if (hasTestEventCode) {
+      return true;
+    }
+    const candidates = [
+      String(req.headers["x-forwarded-host"] || ""),
+      String(req.headers.host || ""),
+      String(req.headers.origin || ""),
+      String(req.headers.referer || ""),
+    ];
+    for (const raw of candidates) {
+      if (!raw) continue;
+      try {
+        const host = raw.includes("://") ? new URL(raw).hostname.toLowerCase() : raw.split(":")[0].toLowerCase().trim();
+        if (host === "qicdock.store" || host === "www.qicdock.store") {
+          return true;
+        }
+      } catch {
+        // Ignore malformed URL headers
+      }
+    }
+    return false;
+  }
+
+  // Helper: Fire-and-forget Meta Conversions API Purchase event (5-second timeout, never blocks checkout)
+  async function sendMetaCapiPurchaseEvent(params: {
+    req: express.Request;
+    orderId: string;
+    serverVerifiedValueInr: number;
+    email?: string;
+    shippingDetails?: any;
+    addressDetails?: any;
+    items?: any[];
+  }): Promise<void> {
+    const pixelId = (process.env.META_PIXEL_ID || "1429918735959506").trim();
+    const capiToken = (process.env.META_CAPI_TOKEN || "").trim();
+    const testEventCode = (process.env.META_TEST_EVENT_CODE || "").trim();
+
+    if (!capiToken) {
+      console.log("[Meta CAPI] Skipping server Purchase event: META_CAPI_TOKEN is not set.");
+      return;
+    }
+
+    if (!isMetaCapiAllowedForRequest(params.req, Boolean(testEventCode))) {
+      console.log("[Meta CAPI] Skipping server Purchase event: non-live host without META_TEST_EVENT_CODE.");
+      return;
+    }
+
+    const {
+      req,
+      orderId,
+      serverVerifiedValueInr,
+      email,
+      shippingDetails = {},
+      addressDetails = {},
+      items = [],
+    } = params;
+    const value = Number(serverVerifiedValueInr) || 0;
+    if (!orderId || value <= 0) return;
+
+    // Normalize user_data identically to browser buildMetaAdvancedMatching, then SHA-256 hex as single-item arrays
+    const userData: Record<string, any> = {};
+
+    // em: lowercase trimmed email
+    const rawEmail = String(
+      shippingDetails?.email || email || addressDetails?.email || ""
+    )
+      .trim()
+      .toLowerCase();
+    if (rawEmail && rawEmail !== "n/a" && rawEmail.includes("@")) {
+      userData.em = [sha256Hex(rawEmail)];
+    }
+
+    // ph: digits only, with 91 prefix for 10-digit Indian numbers
+    const rawPhone = String(shippingDetails?.phone || addressDetails?.phone || "").replace(/\D/g, "");
+    const cleanedPhone = rawPhone.replace(/^0+/, "");
+    if (cleanedPhone) {
+      const normalizedPhone =
+        cleanedPhone.length === 10
+          ? `91${cleanedPhone}`
+          : cleanedPhone.length > 10
+          ? cleanedPhone
+          : "";
+      if (normalizedPhone) {
+        userData.ph = [sha256Hex(normalizedPhone)];
+      }
+    }
+
+    // fn, ln: lowercase letters only
+    const rawName = String(shippingDetails?.name || addressDetails?.fullName || "")
+      .trim()
+      .toLowerCase();
+    if (rawName) {
+      const parts = rawName.split(/\s+/).filter(Boolean);
+      if (parts.length > 0) {
+        const fn = parts[0].replace(/[^a-z]/g, "");
+        if (fn) userData.fn = [sha256Hex(fn)];
+      }
+      if (parts.length > 1) {
+        const ln = parts.slice(1).join("").replace(/[^a-z]/g, "");
+        if (ln) userData.ln = [sha256Hex(ln)];
+      }
+    }
+
+    // ct: lowercase, no spaces
+    const rawCity = String(shippingDetails?.city || addressDetails?.city || "")
+      .toLowerCase()
+      .replace(/[^a-z]/g, "");
+    if (rawCity) {
+      userData.ct = [sha256Hex(rawCity)];
+    }
+
+    // st: lowercase, no spaces
+    const rawState = String(shippingDetails?.state || addressDetails?.state || "")
+      .toLowerCase()
+      .replace(/[^a-z]/g, "");
+    if (rawState) {
+      userData.st = [sha256Hex(rawState)];
+    }
+
+    // zp: pincode trimmed, no spaces
+    const rawZip = String(shippingDetails?.pincode || addressDetails?.pincode || "")
+      .trim()
+      .replace(/\s+/g, "");
+    if (rawZip) {
+      userData.zp = [sha256Hex(rawZip)];
+    }
+
+    // country: 'in'
+    userData.country = [sha256Hex("in")];
+
+    // external_id: orderId
+    userData.external_id = [sha256Hex(orderId)];
+
+    // Unhashed network & cookie parameters from customer request
+    const forwardedFor = String(req.headers["x-forwarded-for"] || "");
+    const firstIp = forwardedFor
+      .split(",")
+      .map((s) => s.trim())
+      .find(Boolean);
+    const clientIp = firstIp || req.socket?.remoteAddress || "";
+    if (clientIp) {
+      userData.client_ip_address = clientIp;
+    }
+
+    const userAgent = String(req.headers["user-agent"] || "").trim();
+    if (userAgent) {
+      userData.client_user_agent = userAgent;
+    }
+
+    const cookies = parseRequestCookies(req.headers.cookie);
+    if (cookies._fbp) {
+      userData.fbp = cookies._fbp;
+    }
+    if (cookies._fbc) {
+      userData.fbc = cookies._fbc;
+    }
+
+    const safeItems = Array.isArray(items) ? items : [];
+    const contentIds = safeItems.map((item: any) => String(item?.id || ""));
+    const contents = safeItems.map((item: any) => ({
+      id: String(item?.id || ""),
+      quantity: Number(item?.quantity) || 1,
+      item_price: Number(item?.price) || 0,
+    }));
+    const numItems = safeItems.reduce((sum: number, item: any) => sum + (Number(item?.quantity) || 1), 0);
+
+    const payload: Record<string, any> = {
+      data: [
+        {
+          event_name: "Purchase",
+          event_time: Math.floor(Date.now() / 1000),
+          event_id: `purchase_${orderId}`,
+          action_source: "website",
+          event_source_url: `https://qicdock.store/thank-you?orderId=${encodeURIComponent(orderId)}`,
+          user_data: userData,
+          custom_data: {
+            currency: "INR",
+            value,
+            order_id: orderId,
+            content_type: "product",
+            content_ids: contentIds,
+            contents,
+            num_items: numItems,
+          },
+        },
+      ],
+    };
+
+    if (testEventCode) {
+      payload.test_event_code = testEventCode;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const url = `https://graph.facebook.com/v23.0/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(capiToken)}`;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      const respBody = await response.text().catch(() => "");
+      if (!response.ok) {
+        console.error(`[Meta CAPI] Error (${response.status}) for order ${orderId}:`, respBody);
+      } else {
+        console.log(`[Meta CAPI] Purchase event sent for order ${orderId} (event_id: purchase_${orderId}, value: ₹${value}):`, respBody);
+      }
+    } catch (err: any) {
+      console.error(`[Meta CAPI] Request failed/timed out for order ${orderId}:`, err?.message || err);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  // Helper: Look up an existing order by gateway paymentId for idempotency (one payment ID = one order)
+  async function findExistingOrderByPaymentId(targetPaymentId: string): Promise<any | null> {
+    const cleanId = String(targetPaymentId || "").trim();
+    if (!cleanId) return null;
+
+    const memMatch = orders.find(
+      (o) => o && (String(o.paymentId) === cleanId || String(o.payment_id) === cleanId)
+    );
+    if (memMatch) return memMatch;
+
+    try {
+      const { data } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("payment_id", cleanId)
+        .limit(1);
+      if (Array.isArray(data) && data.length > 0) {
+        const row = data[0];
+        return {
+          id: row.id,
+          paymentId: row.payment_id,
+          paymentGateway: row.payment_gateway,
+          amount: row.amount,
+          total: row.amount,
+          email: row.email,
+          shippingDetails: row.shipping_details,
+          items: row.items || [],
+          date: row.created_at,
+          status: row.status,
+          shiprocketOrderId: row.shiprocket_order_id || null,
+          shiprocketShipmentId: row.shiprocket_shipment_id || null,
+          awbCode: row.awb_code || null,
+          courierName: row.courier_name || null,
+          pickupStatus: row.pickup_status || null,
+          pickupScheduledDate: row.pickup_scheduled_date || null,
+          trackingUrl: row.tracking_url || null,
+        };
+      }
+    } catch {
+      // Ignore DB lookup errors and rely on memory fallback
+    }
+    return null;
+  }
+
+  // Single Integration Point: Fail-Closed Payment Verification, Idempotent Order Save, Meta CAPI & Shiprocket Fulfillment
   app.post("/api/confirm-payment", async (req, res) => {
     try {
       const {
         paymentId,
+        razorpay_payment_id,
+        razorpay_order_id,
+        razorpay_signature,
+        razorpayOrderId,
+        razorpaySignature,
         paymentGateway = "Razorpay",
         shippingDetails,
-        amount,
+        addressDetails,
         email,
         items = [],
-      } = req.body;
+      } = req.body || {};
+
+      const gatewayNormalized = String(paymentGateway || "Razorpay").trim().toLowerCase();
+      const canonicalPaymentId = String(razorpay_payment_id || paymentId || "").trim();
+
+      if (!canonicalPaymentId) {
+        return res.status(400).json({ error: "Missing payment ID" });
+      }
+
+      // Idempotency check: one gateway payment ID = one order
+      const existingOrder = await findExistingOrderByPaymentId(canonicalPaymentId);
+      if (existingOrder) {
+        console.log(
+          `[Order Confirmation] Idempotent hit for paymentId ${canonicalPaymentId} -> returning existing order ${existingOrder.id}`
+        );
+        const isExistingReview = existingOrder.status === "payment_review";
+        return res.json({
+          success: true,
+          idempotent: true,
+          paymentReview: isExistingReview,
+          message: isExistingReview
+            ? "Payment received, we're confirming your order — we'll contact you on WhatsApp"
+            : undefined,
+          order: existingOrder,
+        });
+      }
+
+      // Recompute authoritative cart total on the server (never trust req.body.amount)
+      const { total: serverComputedTotal, sanitizedItems } = computeServerCartTotal(items);
+      const expectedAmountPaise = Math.round(serverComputedTotal * 100);
+
+      let verifiedServerAmountInr = 0;
+      let isPaymentReview = false;
+      const reviewReasons: string[] = [];
+
+      if (expectedAmountPaise <= 0 || sanitizedItems.length === 0) {
+        reviewReasons.push("empty_or_unrecognized_cart_items");
+      }
+
+      // Wrap cryptographic signature and gateway API verification in try/catch so bad input never causes a 500
+      try {
+        if (gatewayNormalized === "razorpay") {
+          const rzpPaymentId = canonicalPaymentId;
+          const rzpOrderId = String(razorpay_order_id || razorpayOrderId || "").trim();
+          const rzpSignature = String(razorpay_signature || razorpaySignature || "").trim();
+          const rzpSecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+          const rzpKeyId = (
+            process.env.RAZORPAY_KEY_ID ||
+            process.env.VITE_RAZORPAY_KEY_ID ||
+            "rzp_live_Se717N240N1cN0"
+          ).trim();
+
+          // Fail closed if RAZORPAY_KEY_SECRET or payment ID is missing
+          if (!rzpSecret || !rzpPaymentId || !rzpKeyId) {
+            console.error(
+              `[Order Confirmation] Razorpay fail-closed: missing RAZORPAY_KEY_SECRET (${Boolean(rzpSecret)}) or paymentId (${Boolean(rzpPaymentId)})`
+            );
+            return res.status(400).json({
+              error: "Razorpay payment verification failed: missing payment ID or server secret.",
+            });
+          }
+
+          // Path A: Server-side Razorpay order was created (razorpay_order_id or razorpay_signature provided)
+          if (rzpOrderId || rzpSignature) {
+            if (!rzpOrderId || !rzpPaymentId || !rzpSignature) {
+              console.error("[Order Confirmation] Razorpay fail-closed: incomplete signature parameters.");
+              return res.status(400).json({
+                error: "Razorpay verification failed: missing razorpay_order_id, razorpay_payment_id, or razorpay_signature.",
+              });
+            }
+
+            const expectedSignature = crypto
+              .createHmac("sha256", rzpSecret)
+              .update(`${rzpOrderId}|${rzpPaymentId}`)
+              .digest("hex");
+
+            const expectedBuf = Buffer.from(expectedSignature, "utf8");
+            const actualBuf = Buffer.from(rzpSignature, "utf8");
+            if (expectedBuf.length !== actualBuf.length) {
+              console.error(`[Order Confirmation] Razorpay signature length mismatch for paymentId: ${rzpPaymentId}`);
+              return res.status(400).json({ error: "Invalid Razorpay payment signature" });
+            }
+            if (!crypto.timingSafeEqual(expectedBuf, actualBuf)) {
+              console.error(`[Order Confirmation] Invalid Razorpay HMAC signature for paymentId: ${rzpPaymentId}`);
+              return res.status(400).json({ error: "Invalid Razorpay payment signature" });
+            }
+          }
+
+          // Verify payment status and amount against Razorpay API (GET /v1/payments/:id)
+          const basicAuth = Buffer.from(`${rzpKeyId}:${rzpSecret}`).toString("base64");
+          const rzpRes = await fetch(
+            `https://api.razorpay.com/v1/payments/${encodeURIComponent(rzpPaymentId)}`,
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Basic ${basicAuth}`,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          if (!rzpRes.ok) {
+            const errText = await rzpRes.text().catch(() => "");
+            console.error(
+              `[Order Confirmation] Razorpay GET /v1/payments/${rzpPaymentId} failed (${rzpRes.status}):`,
+              errText
+            );
+            return res.status(400).json({ error: "Could not verify payment with Razorpay API" });
+          }
+
+          let rzpPaymentData: any = await rzpRes.json();
+          let paymentStatus = String(rzpPaymentData?.status || "").toLowerCase();
+          let paidAmountPaise = Math.round(Number(rzpPaymentData?.amount) || 0);
+
+          // If payment is "authorized" but not yet captured, capture it via POST /v1/payments/:id/capture
+          if (paymentStatus === "authorized" && paidAmountPaise > 0) {
+            console.log(
+              `[Order Confirmation] Razorpay payment ${rzpPaymentId} is 'authorized'; capturing ${paidAmountPaise} paise...`
+            );
+            const captureRes = await fetch(
+              `https://api.razorpay.com/v1/payments/${encodeURIComponent(rzpPaymentId)}/capture`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Basic ${basicAuth}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  amount: paidAmountPaise,
+                  currency: rzpPaymentData?.currency || "INR",
+                }),
+              }
+            );
+            if (captureRes.ok) {
+              rzpPaymentData = await captureRes.json();
+              paymentStatus = String(rzpPaymentData?.status || "").toLowerCase();
+              paidAmountPaise = Math.round(Number(rzpPaymentData?.amount) || paidAmountPaise);
+            } else {
+              const capErrText = await captureRes.text().catch(() => "");
+              console.error(
+                `[Order Confirmation] Razorpay capture failed (${captureRes.status}) for ${rzpPaymentId}:`,
+                capErrText
+              );
+            }
+          }
+
+          // Reject outright when the payment is not captured
+          if (paymentStatus !== "captured") {
+            console.error(
+              `[Order Confirmation] Razorpay payment ${rzpPaymentId} status is '${paymentStatus}' (expected 'captured')`
+            );
+            return res.status(400).json({
+              error: `Payment is not captured (current status: ${rzpPaymentData?.status || "unknown"})`,
+            });
+          }
+
+          // Payment IS captured! Any mismatch from here onwards must NOT lose the paid order -> save as payment_review
+          if (rzpOrderId && String(rzpPaymentData?.order_id || "") !== rzpOrderId) {
+            reviewReasons.push(
+              `razorpay_order_id_mismatch(expected=${rzpOrderId},actual=${rzpPaymentData?.order_id})`
+            );
+          }
+
+          if (paidAmountPaise !== expectedAmountPaise) {
+            reviewReasons.push(
+              `amount_paise_mismatch(paid=${paidAmountPaise},expected=${expectedAmountPaise})`
+            );
+          }
+
+          verifiedServerAmountInr = paidAmountPaise / 100;
+        } else if (gatewayNormalized === "cashfree") {
+          const cfOrderId = canonicalPaymentId;
+          const appId = (process.env.CASHFREE_APP_ID || "").trim();
+          const secretKey = (process.env.CASHFREE_SECRET_KEY || "").trim();
+          const rawEnv = (process.env.CASHFREE_ENV || "").trim().toUpperCase();
+
+          if (!cfOrderId || !appId || !secretKey) {
+            console.error("[Order Confirmation] Cashfree fail-closed: missing order ID or server credentials.");
+            return res.status(400).json({
+              error: "Cashfree payment verification failed: missing order ID or server credentials.",
+            });
+          }
+
+          const headers = {
+            "Content-Type": "application/json",
+            "x-client-id": appId,
+            "x-client-secret": secretKey,
+            "x-api-version": "2023-08-01",
+          };
+
+          const looksLikeSandbox =
+            rawEnv === "TEST" ||
+            rawEnv === "SANDBOX" ||
+            appId.startsWith("TEST") ||
+            secretKey.includes("_test_");
+
+          let isProduction = rawEnv === "PRODUCTION" || rawEnv === "PROD" ? true : !looksLikeSandbox;
+          let baseUrl = isProduction
+            ? "https://api.cashfree.com/pg/orders"
+            : "https://sandbox.cashfree.com/pg/orders";
+
+          let cfRes = await fetch(`${baseUrl}/${encodeURIComponent(cfOrderId)}`, {
+            method: "GET",
+            headers,
+          });
+
+          if (cfRes.status === 401) {
+            isProduction = !isProduction;
+            baseUrl = isProduction
+              ? "https://api.cashfree.com/pg/orders"
+              : "https://sandbox.cashfree.com/pg/orders";
+            cfRes = await fetch(`${baseUrl}/${encodeURIComponent(cfOrderId)}`, {
+              method: "GET",
+              headers,
+            });
+          }
+
+          if (!cfRes.ok) {
+            const errText = await cfRes.text().catch(() => "");
+            console.error(`[Order Confirmation] Cashfree order lookup failed (${cfRes.status}):`, errText);
+            return res.status(400).json({ error: "Could not verify order status with Cashfree API" });
+          }
+
+          const cfOrderData: any = await cfRes.json();
+          const cfStatus = String(cfOrderData?.order_status || "").toUpperCase();
+          const cfAmountInr = Number(cfOrderData?.order_amount) || 0;
+          const paidAmountPaise = Math.round(cfAmountInr * 100);
+
+          // Reject outright when the Cashfree order is not PAID
+          if (cfStatus !== "PAID") {
+            console.error(
+              `[Order Confirmation] Cashfree order ${cfOrderId} status is '${cfStatus}' (expected 'PAID')`
+            );
+            return res.status(400).json({
+              error: `Cashfree order is not PAID (current status: ${cfStatus || "unknown"})`,
+            });
+          }
+
+          // Payment IS PAID! Any amount mismatch must NOT lose the paid order -> save as payment_review
+          if (paidAmountPaise !== expectedAmountPaise) {
+            reviewReasons.push(
+              `amount_paise_mismatch(paid=${paidAmountPaise},expected=${expectedAmountPaise})`
+            );
+          }
+
+          verifiedServerAmountInr = paidAmountPaise / 100;
+        } else {
+          return res.status(400).json({ error: "Unsupported payment gateway" });
+        }
+      } catch (verifyErr: any) {
+        console.error("[Order Confirmation] Verification exception:", verifyErr?.message || verifyErr);
+        return res.status(400).json({ error: "Payment verification failed" });
+      }
+
+      if (reviewReasons.length > 0) {
+        isPaymentReview = true;
+        console.warn(
+          `[Order Confirmation] Gateway confirmed payment ${canonicalPaymentId} is paid, but flagged for payment_review: ${reviewReasons.join("; ")}`
+        );
+      }
 
       const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      console.log(`[Order Confirmation] Processing order: ${orderId} (${paymentGateway}, PayID: ${paymentId})`);
+      const itemsToSave = sanitizedItems.length > 0 ? sanitizedItems : Array.isArray(items) ? items : [];
+      console.log(
+        `[Order Confirmation] Saving order: ${orderId} (${paymentGateway}, PayID: ${canonicalPaymentId}, Amount: ₹${verifiedServerAmountInr}, payment_review: ${isPaymentReview})`
+      );
 
-      // 1. Trigger Shiprocket Fulfillment Pipeline
+      // 1. Trigger Shiprocket Fulfillment Pipeline ONLY if not flagged for payment_review
       let shiprocketData: any = null;
-      try {
-        console.log(`[Order Confirmation] Triggering Shiprocket for order: ${orderId}...`);
-        shiprocketData = await ShiprocketService.fulfillOrder({
-          orderId,
-          amount,
-          email,
-          shippingDetails,
-          items,
-        });
-        console.log(`[Order Confirmation] Shiprocket response:`, shiprocketData);
-      } catch (srErr) {
-        console.error("[Order Confirmation] Shiprocket fulfillment error (non-fatal):", srErr);
+      if (!isPaymentReview) {
+        try {
+          console.log(`[Order Confirmation] Triggering Shiprocket for order: ${orderId}...`);
+          shiprocketData = await ShiprocketService.fulfillOrder({
+            orderId,
+            amount: verifiedServerAmountInr,
+            email,
+            shippingDetails,
+            items: itemsToSave,
+          });
+          console.log(`[Order Confirmation] Shiprocket response:`, shiprocketData);
+        } catch (srErr) {
+          console.error("[Order Confirmation] Shiprocket fulfillment error (non-fatal):", srErr);
+        }
       }
 
       const awbCode = ShiprocketService.cleanAwb(shiprocketData?.awbCode);
@@ -1922,10 +2684,13 @@ async function startServer() {
       const pickupStatus = shiprocketData?.pickupStatus || null;
       const pickupScheduledDate = shiprocketData?.pickupScheduledDate || null;
       const trackingUrl = ShiprocketService.cleanTrackUrl(shiprocketData?.trackingUrl, awbCode);
-      const initialOrderStatus = shiprocketData?.status || (awbCode ? "Ready to Ship" : "Processing");
+      const initialOrderStatus = isPaymentReview
+        ? "payment_review"
+        : shiprocketData?.status || (awbCode ? "Ready to Ship" : "Processing");
 
       const enrichedShippingDetails = {
         ...(shippingDetails || {}),
+        ...(isPaymentReview ? { paymentReviewReasons: reviewReasons } : {}),
         shiprocket: {
           status: initialOrderStatus,
           shiprocketOrderId,
@@ -1942,12 +2707,12 @@ async function startServer() {
       // 2. Persist in Supabase PostgreSQL (with schema-resilient fallback)
       const dbOrderRecord = {
         id: orderId,
-        payment_id: paymentId,
+        payment_id: canonicalPaymentId,
         payment_gateway: paymentGateway,
-        amount: Number(amount),
+        amount: verifiedServerAmountInr,
         email: email,
         shipping_details: enrichedShippingDetails,
-        items: items,
+        items: itemsToSave,
         status: initialOrderStatus,
         shiprocket_order_id: shiprocketOrderId,
         shiprocket_shipment_id: shiprocketShipmentId,
@@ -1966,12 +2731,12 @@ async function startServer() {
           console.warn("[Supabase] Full insert order warning, retrying with core schema:", dbError.message);
           const fallbackRecord = {
             id: orderId,
-            payment_id: paymentId,
+            payment_id: canonicalPaymentId,
             payment_gateway: paymentGateway,
-            amount: Number(amount),
+            amount: verifiedServerAmountInr,
             email: email,
             shipping_details: enrichedShippingDetails,
-            items: items,
+            items: itemsToSave,
             status: initialOrderStatus,
             created_at: new Date().toISOString(),
           };
@@ -1991,13 +2756,13 @@ async function startServer() {
       // 3. Fallback in-memory + local disk state
       const newOrder = {
         id: orderId,
-        paymentId,
+        paymentId: canonicalPaymentId,
         paymentGateway,
-        amount,
-        total: amount,
+        amount: verifiedServerAmountInr,
+        total: verifiedServerAmountInr,
         email,
         shippingDetails: enrichedShippingDetails,
-        items,
+        items: itemsToSave,
         date: new Date().toISOString(),
         status: initialOrderStatus,
         shiprocketOrderId,
@@ -2010,6 +2775,21 @@ async function startServer() {
       };
       orders.unshift(newOrder);
       saveOrdersLocal();
+
+      // 3b. Fire-and-forget Server Purchase tracking to Meta Conversions API ONLY when not in payment_review
+      if (!isPaymentReview) {
+        void sendMetaCapiPurchaseEvent({
+          req,
+          orderId,
+          serverVerifiedValueInr: verifiedServerAmountInr,
+          email,
+          shippingDetails: enrichedShippingDetails,
+          addressDetails,
+          items: itemsToSave,
+        }).catch((capiErr) => {
+          console.error("[Meta CAPI] Unhandled promise error:", capiErr);
+        });
+      }
 
       // 4. Send confirmation email with shipment details
       const smtpPass = process.env.RESEND_API_KEY || process.env.SMTP_PASSWORD;
@@ -2025,7 +2805,13 @@ async function startServer() {
             },
           });
 
-          const trackingSection = awbCode
+          const trackingSection = isPaymentReview
+            ? `
+            <p style="font-size: 14px; color: #555;">
+              Payment received, we're confirming your order — we'll contact you on WhatsApp.
+            </p>
+            `
+            : awbCode
             ? `
             <div style="background: #E8F5E9; border: 1px solid #A5D6A7; padding: 15px; border-radius: 8px; margin: 20px 0;">
               <h3 style="margin-top: 0; color: #2E7D32;">Shipment & Tracking Information</h3>
@@ -2047,25 +2833,29 @@ async function startServer() {
             html: `
               <div style="font-family: sans-serif; color: #0A1E3F; max-width: 600px; margin: 0 auto; padding: 20px;">
                 <h1 style="color: #0A1E3F;">Thank you for your order!</h1>
-                <p>Your payment was successful and your order has been dispatched to fulfillment.</p>
+                <p>${
+                  isPaymentReview
+                    ? "Payment received, we're confirming your order — we'll contact you on WhatsApp."
+                    : "Your payment was successful and your order has been dispatched to fulfillment."
+                }</p>
                 
                 <div style="background: #FAF7F0; padding: 15px; border-radius: 8px; margin: 20px 0;">
                   <h3 style="margin-top: 0;">Order Summary</h3>
                   <p><strong>Order ID:</strong> ${orderId}</p>
                   <p><strong>Payment Method:</strong> ${paymentGateway}</p>
-                  <p><strong>Payment ID:</strong> ${paymentId}</p>
-                  <p><strong>Amount Paid:</strong> ₹${amount}</p>
+                  <p><strong>Payment ID:</strong> ${canonicalPaymentId}</p>
+                  <p><strong>Amount Paid:</strong> ₹${verifiedServerAmountInr}</p>
                 </div>
 
                 ${trackingSection}
 
                 <div style="background: #FAF7F0; padding: 15px; border-radius: 8px; margin: 20px 0;">
                   <h3 style="margin-top: 0;">Shipping To:</h3>
-                  <p>${shippingDetails.name}<br/>
-                  ${shippingDetails.addressLine}<br/>
-                  ${shippingDetails.state}, ${shippingDetails.pincode}<br/>
-                  ${shippingDetails.country || "India"}<br/>
-                  Phone: ${shippingDetails.phone}</p>
+                  <p>${shippingDetails?.name || ""}<br/>
+                  ${shippingDetails?.addressLine || ""}<br/>
+                  ${shippingDetails?.state || ""}, ${shippingDetails?.pincode || ""}<br/>
+                  ${shippingDetails?.country || "India"}<br/>
+                  Phone: ${shippingDetails?.phone || ""}</p>
                 </div>
 
                 <p style="font-size: 16px; font-weight: bold; color: #22C55E;">
@@ -2081,6 +2871,10 @@ async function startServer() {
 
       res.json({
         success: true,
+        paymentReview: isPaymentReview,
+        message: isPaymentReview
+          ? "Payment received, we're confirming your order — we'll contact you on WhatsApp"
+          : undefined,
         order: newOrder,
         shiprocket: shiprocketData,
       });

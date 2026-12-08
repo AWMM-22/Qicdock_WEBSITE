@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useInventory } from '../context/InventoryContext';
+import { supabase } from '../lib/supabase';
 import {
   Truck,
   ExternalLink,
@@ -262,7 +263,8 @@ CREATE POLICY "Allow all operations on analytics_events"
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [username, setUsername] = useState('');
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
@@ -287,6 +289,43 @@ export default function AdminPage() {
   const [confirmResetAnalytics, setConfirmResetAnalytics] = useState(false);
   const [resettingAnalytics, setResettingAnalytics] = useState(false);
 
+  const getBearerHeaders = async (extraHeaders: Record<string, string> = {}): Promise<Record<string, string>> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const headers: Record<string, string> = { ...extraHeaders };
+    if (session?.access_token) {
+      headers['Authorization'] = `Bearer ${session.access_token}`;
+    }
+    return headers;
+  };
+
+  const verifyAdminAccess = async (accessToken?: string): Promise<boolean> => {
+    try {
+      const tokenToUse = accessToken || (await supabase.auth.getSession()).data.session?.access_token;
+      if (!tokenToUse) return false;
+      const res = await fetch('/api/admin/verify', {
+        headers: { Authorization: `Bearer ${tokenToUse}` },
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      return Boolean(data?.isAdmin);
+    } catch {
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    let mounted = true;
+    verifyAdminAccess().then((allowed) => {
+      if (mounted) {
+        setIsAuthenticated(allowed);
+        setCheckingSession(false);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (isAuthenticated) {
       fetchAnalytics();
@@ -302,20 +341,35 @@ export default function AdminPage() {
     }
   }, [isAuthenticated, analyticsRange]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (username === 'om123' && password === 'Wed4@Oct') {
+    setError('');
+    try {
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (signInError || !data.session?.access_token) {
+        setError(signInError?.message || 'Authentication failed');
+        return;
+      }
+      const allowed = await verifyAdminAccess(data.session.access_token);
+      if (!allowed) {
+        setError('Access denied: your account email is not in ADMIN_EMAILS.');
+        return;
+      }
       setIsAuthenticated(true);
-      setError('');
-    } else {
-      setError('Invalid credentials');
+      setPassword('');
+    } catch (err: any) {
+      setError(err?.message || 'Authentication failed');
     }
   };
 
   const fetchAnalytics = async (silent = false) => {
     if (!silent) setLoadingAnalytics(true);
     try {
-      const res = await fetch(`/api/analytics/stats?range=${analyticsRange}`);
+      const headers = await getBearerHeaders();
+      const res = await fetch(`/api/analytics/stats?range=${analyticsRange}`, { headers });
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.stats) {
@@ -332,7 +386,8 @@ export default function AdminPage() {
   const handleResetAnalytics = async () => {
     setResettingAnalytics(true);
     try {
-      const res = await fetch('/api/analytics/reset', { method: 'POST' });
+      const headers = await getBearerHeaders();
+      const res = await fetch('/api/analytics/reset', { method: 'POST', headers });
       if (res.ok) {
         setConfirmResetAnalytics(false);
         await fetchAnalytics();
@@ -347,7 +402,8 @@ export default function AdminPage() {
   const fetchLeads = async () => {
     setLoadingLeads(true);
     try {
-      const res = await fetch('/api/leads');
+      const headers = await getBearerHeaders();
+      const res = await fetch('/api/leads', { headers });
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.leads) {
@@ -364,9 +420,10 @@ export default function AdminPage() {
   const toggleLeadStatus = async (leadId: string, currentStatus: string) => {
     const nextStatus = currentStatus === 'Contacted' ? 'New' : 'Contacted';
     try {
+      const headers = await getBearerHeaders({ 'Content-Type': 'application/json' });
       const res = await fetch(`/api/leads/${leadId}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ status: nextStatus })
       });
       if (res.ok) {
@@ -392,7 +449,8 @@ export default function AdminPage() {
   const fetchOrders = async () => {
     setLoadingOrders(true);
     try {
-      const res = await fetch('/api/orders');
+      const headers = await getBearerHeaders();
+      const res = await fetch('/api/orders', { headers });
       if (res.ok) {
         const data = await res.json();
         setOrders(data);
@@ -407,8 +465,10 @@ export default function AdminPage() {
   const handleRetryShiprocket = async (orderId: string) => {
     setRetryingOrderId(orderId);
     try {
+      const headers = await getBearerHeaders();
       const res = await fetch(`/api/admin/shiprocket-retry/${orderId}`, {
-        method: 'POST'
+        method: 'POST',
+        headers,
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -458,9 +518,10 @@ export default function AdminPage() {
   const toggleSoldOut = async (productId: string) => {
     const currentStatus = isSoldOut(productId);
     try {
+      const headers = await getBearerHeaders({ 'Content-Type': 'application/json' });
       await fetch('/api/inventory', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ productId, isSoldOut: !currentStatus })
       });
       await refreshInventory();
@@ -481,11 +542,12 @@ export default function AdminPage() {
           {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-bold mb-4">{error}</div>}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#0A1E3F] uppercase mb-1">Username</label>
+              <label className="block text-xs font-bold text-[#0A1E3F] uppercase mb-1">Admin Email</label>
               <input
-                type="text"
-                value={username}
-                onChange={e => setUsername(e.target.value)}
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
                 className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0A1E3F] text-sm"
               />
             </div>
@@ -495,14 +557,16 @@ export default function AdminPage() {
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
+                required
                 className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-xl px-4 py-3 focus:outline-none focus:border-[#0A1E3F] text-sm"
               />
             </div>
             <button
               type="submit"
-              className="w-full bg-[#0A1E3F] text-[#F4F0E6] font-bold uppercase py-3.5 rounded-xl hover:bg-[#152B52] transition-colors cursor-pointer text-xs tracking-wider"
+              disabled={checkingSession}
+              className="w-full bg-[#0A1E3F] text-[#F4F0E6] font-bold uppercase py-3.5 rounded-xl hover:bg-[#152B52] transition-colors cursor-pointer text-xs tracking-wider disabled:opacity-60"
             >
-              Login to Dashboard
+              {checkingSession ? 'Checking Session...' : 'Login to Dashboard'}
             </button>
           </form>
         </div>

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 
 /**
  * Clean out placeholder values that Shiprocket or legacy localStorage might have stored
@@ -437,11 +438,16 @@ export default function OrdersPage() {
     try {
       const localOrderIds = baseOrders.map((o: any) => o.id).filter(Boolean);
       const queryParams = new URLSearchParams();
-      if (userEmail) queryParams.set('email', userEmail);
       if (localOrderIds.length > 0) queryParams.set('orderIds', localOrderIds.join(','));
 
-      if (userEmail || localOrderIds.length > 0) {
-        const res = await fetch(`/api/orders?${queryParams.toString()}`);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token || localOrderIds.length > 0) {
+        const headers: Record<string, string> = {};
+        if (session?.access_token) {
+          headers['Authorization'] = `Bearer ${session.access_token}`;
+        }
+        const qs = queryParams.toString();
+        const res = await fetch(qs ? `/api/orders?${qs}` : '/api/orders', { headers });
         if (res.ok) {
           const serverOrders = await res.json();
           if (Array.isArray(serverOrders) && serverOrders.length > 0) {

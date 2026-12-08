@@ -1,4 +1,5 @@
 import { trackAddToCart } from './analytics';
+import { trackMetaAddToCart } from '../tracking/qicdockPurchase';
 
 export interface CartItem {
   id: number | string;
@@ -72,6 +73,12 @@ export function addToCart(item: Omit<CartItem, 'quantity'> & { quantity?: number
         model: extractedModel
       }
     );
+    trackMetaAddToCart({
+      id: item.id,
+      name: item.name,
+      price: Number(item.price) || 0,
+      quantity: item.quantity || 1,
+    });
   } catch {}
 }
 
