@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Truck, CreditCard, ArrowLeft } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Truck, CreditCard, ArrowLeft, Tag, X, Banknote } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { getCartItems, saveCartItems, CartItem } from '../lib/cart';
@@ -166,7 +166,39 @@ export default function CheckoutPage() {
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => getCartItems());
   const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentGateway, setPaymentGateway] = useState<'razorpay' | 'cashfree'>('razorpay');
+  const [paymentGateway, setPaymentGateway] = useState<'razorpay' | 'cashfree' | 'cod'>('razorpay');
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  // Feature-flagged coupon & server pricing state (disabled when COUPONS_ENABLED=false)
+  const [couponsEnabled, setCouponsEnabled] = useState(false);
+  const [couponInput, setCouponInput] = useState(() => {
+    try {
+      return (sessionStorage.getItem('qicdock_applied_coupon') || '').trim().toUpperCase();
+    } catch {
+      return '';
+    }
+  });
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(() => {
+    try {
+      const saved = sessionStorage.getItem('qicdock_applied_coupon');
+      return saved ? saved.trim().toUpperCase() : null;
+    } catch {
+      return null;
+    }
+  });
+  const [couponFeedback, setCouponFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
+  const [serverPricing, setServerPricing] = useState<{
+    subtotalPaise: number;
+    couponDiscountPaise: number;
+    prepaidDiscountPaise: number;
+    totalDiscountPaise: number;
+    shippingPaise: number;
+    codFeePaise: number;
+    finalAmountPaise: number;
+    prepaidSavingsHintPaise: number;
+    prepaidDiscountPercent: number;
+  } | null>(null);
 
   const [vehicleRows, setVehicleRows] = useState<VehicleDetailRow[]>(() =>
     buildVehicleRowsFromCart(getCartItems())
@@ -234,9 +266,150 @@ export default function CheckoutPage() {
     };
   }, []);
 
+  // Check COUPONS_ENABLED flag from server
+  useEffect(() => {
+    let active = true;
+    fetch('/api/coupons/config')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (active && data && typeof data.enabled === 'boolean') {
+          setCouponsEnabled(data.enabled);
+          if (!data.enabled && paymentGateway === 'cod') {
+            setPaymentGateway('razorpay');
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedPaymentMethod: 'prepaid' | 'cod' = paymentGateway === 'cod' ? 'cod' : 'prepaid';
+
+  // Server-authoritative validation & pricing preview (never compute discounts client-side)
+  const runServerValidation = useCallback(
+    async (
+      codeToValidate: string | null,
+      method: 'prepaid' | 'cod',
+      showFeedback: boolean
+    ) => {
+      if (!couponsEnabled || cartItems.length === 0) {
+        setServerPricing(null);
+        return;
+      }
+      setValidatingCoupon(true);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (session?.access_token) {
+          headers['Authorization'] = `Bearer ${session.access_token}`;
+        }
+
+        const res = await fetch('/api/coupons/validate', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            code: codeToValidate,
+            items: cartItems,
+            paymentMethod: method,
+            phone: addressDetails.phone || null,
+            email: addressDetails.email || user?.email || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.finalAmountPaise === 'number') {
+          setServerPricing({
+            subtotalPaise: data.subtotalPaise,
+            couponDiscountPaise: data.couponDiscountPaise || 0,
+            prepaidDiscountPaise: data.prepaidDiscountPaise || 0,
+            totalDiscountPaise: data.totalDiscountPaise || 0,
+            shippingPaise: data.shippingPaise || 0,
+            codFeePaise: data.codFeePaise || 0,
+            finalAmountPaise: data.finalAmountPaise,
+            prepaidSavingsHintPaise: data.prepaidSavingsHintPaise || 0,
+            prepaidDiscountPercent: data.prepaidDiscountPercent || 2,
+          });
+        }
+
+        if (codeToValidate) {
+          if (data.valid && data.code) {
+            setAppliedCoupon(data.code);
+            setCouponInput(data.code);
+            try {
+              sessionStorage.setItem('qicdock_applied_coupon', data.code);
+            } catch {}
+            if (showFeedback) {
+              setCouponFeedback({
+                type: 'success',
+                text: data.message || `Coupon ${data.code} applied.`,
+              });
+            }
+          } else {
+            setAppliedCoupon(null);
+            try {
+              sessionStorage.removeItem('qicdock_applied_coupon');
+            } catch {}
+            setCouponFeedback({
+              type: 'error',
+              text: data.message || 'This coupon code is invalid or expired.',
+            });
+          }
+        } else if (showFeedback) {
+          setCouponFeedback(null);
+        }
+      } catch {
+        if (showFeedback) {
+          setCouponFeedback({
+            type: 'error',
+            text: 'Could not verify coupon right now. Please try again.',
+          });
+        }
+      } finally {
+        setValidatingCoupon(false);
+      }
+    },
+    [couponsEnabled, cartItems, addressDetails.phone, addressDetails.email, user?.email]
+  );
+
+  // Auto-revalidate whenever cart, payment method, phone, or email changes (debounced for typing)
+  useEffect(() => {
+    if (!couponsEnabled || cartItems.length === 0) return;
+    const timer = window.setTimeout(() => {
+      runServerValidation(appliedCoupon, selectedPaymentMethod, false);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [
+    couponsEnabled,
+    cartItems,
+    selectedPaymentMethod,
+    addressDetails.phone,
+    addressDetails.email,
+    appliedCoupon,
+    runServerValidation,
+  ]);
+
+  const handleApplyCoupon = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const clean = couponInput.trim().toUpperCase();
+    if (!clean) return;
+    setCheckoutError(null);
+    await runServerValidation(clean, selectedPaymentMethod, true);
+  };
+
+  const handleRemoveCoupon = async () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponFeedback(null);
+    try {
+      sessionStorage.removeItem('qicdock_applied_coupon');
+    } catch {}
+    await runServerValidation(null, selectedPaymentMethod, false);
+  };
+
   const requiresVehicleDetails = cartItems.some(isItemRequiringVehicle);
 
-  // Pricing Calculations
+  // Baseline pricing (used when COUPONS_ENABLED=false; serverPricing is authoritative when enabled)
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const crossSubtotal = cartItems.reduce(
     (acc, item) => acc + ((item.originalPrice || Math.round(item.price / 0.78)) * item.quantity),
@@ -244,7 +417,8 @@ export default function CheckoutPage() {
   );
   const discount = Math.max(0, crossSubtotal - subtotal);
   const shipping = 0;
-  const total = subtotal + shipping;
+  const total =
+    couponsEnabled && serverPricing ? serverPricing.finalAmountPaise / 100 : subtotal + shipping;
 
   const formattedCarBrand =
     vehicleRows.length === 1
@@ -315,7 +489,7 @@ export default function CheckoutPage() {
 
       if (!res.ok) {
         console.error('Server error confirming payment:', data.error);
-        alert(`Payment verification failed: ${data.error || 'Could not verify payment with gateway.'}`);
+        setCheckoutError(`Payment verification failed: ${data.error || 'Could not verify payment with gateway.'}`);
         setIsProcessing(false);
         return;
       }
@@ -370,6 +544,9 @@ export default function CheckoutPage() {
       setIsProcessing(false);
       setCartItems([]);
       saveCartItems([]);
+      try {
+        sessionStorage.removeItem('qicdock_applied_coupon');
+      } catch {}
       navigate(`/thank-you?orderId=${encodeURIComponent(orderRecord.id)}`, {
         state: { order: orderRecord, orderRecord },
         replace: true
@@ -382,6 +559,7 @@ export default function CheckoutPage() {
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
+    setCheckoutError(null);
 
     if (
       !addressDetails.fullName ||
@@ -392,14 +570,30 @@ export default function CheckoutPage() {
       !addressDetails.state ||
       !addressDetails.pincode
     ) {
-      alert('Please fill out all shipping address and contact fields before proceeding to payment.');
+      setCheckoutError('Please fill out all shipping address and contact fields before proceeding.');
       return;
     }
 
     if (requiresVehicleDetails && vehicleRows.some(row => !row.modelYear.trim())) {
-      alert('Please enter the Vehicle Model Year for all selected vehicles before proceeding to payment.');
+      setCheckoutError('Please enter the Vehicle Model Year for all selected vehicles before proceeding.');
       return;
     }
+
+    const customerEmail = addressDetails.email || user?.email || 'N/A';
+    const shippingDetailsPayload = {
+      name: addressDetails.fullName,
+      email: customerEmail,
+      phone: addressDetails.phone,
+      addressLine: `${addressDetails.street}, ${addressDetails.city}`,
+      city: addressDetails.city,
+      state: addressDetails.state,
+      pincode: addressDetails.pincode,
+      country: 'India',
+      carBrand: requiresVehicleDetails ? formattedCarBrand : '',
+      carModel: requiresVehicleDetails ? formattedCarModel : '',
+      modelYear: requiresVehicleDetails ? formattedModelYear : '',
+      vehicles: requiresVehicleDetails ? vehicleRows : [],
+    };
 
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
@@ -408,6 +602,7 @@ export default function CheckoutPage() {
         value: total,
         currency: 'INR',
         payment_type: paymentGateway,
+        ...(appliedCoupon ? { coupon: appliedCoupon } : {}),
         items: cartItems.map(item => ({
           item_id: String(item.id),
           item_name: item.name,
@@ -424,6 +619,57 @@ export default function CheckoutPage() {
       const { data: { session } } = await supabase.auth.getSession();
       const authHeader = session?.access_token ? `Bearer ${session.access_token}` : '';
 
+      // Cash on Delivery Flow (only when COUPONS_ENABLED=true)
+      if (couponsEnabled && paymentGateway === 'cod') {
+        const codRes = await fetch('/api/create-cod-order', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': authHeader,
+          },
+          body: JSON.stringify({
+            items: cartItems,
+            couponCode: appliedCoupon,
+            shippingDetails: shippingDetailsPayload,
+            addressDetails,
+            email: customerEmail,
+          }),
+        });
+        const codData = await codRes.json().catch(() => ({}));
+        if (!codRes.ok || !codData.order) {
+          setCheckoutError(codData.error || 'Could not place Cash on Delivery order. Please try again.');
+          setIsProcessing(false);
+          return;
+        }
+
+        const codOrder = {
+          ...codData.order,
+          user_id: user?.id || 'guest',
+          user_email: customerEmail,
+          address: addressDetails,
+        };
+        try {
+          sessionStorage.setItem('qicdock_last_placed_order', JSON.stringify(codOrder));
+          localStorage.setItem('qicdock_last_placed_order', JSON.stringify(codOrder));
+          sessionStorage.removeItem('qicdock_applied_coupon');
+        } catch {}
+
+        const existingOrders = JSON.parse(localStorage.getItem('quickdoc_orders') || '[]');
+        const filteredExisting = Array.isArray(existingOrders)
+          ? existingOrders.filter((o: any) => o && o.id !== codOrder.id)
+          : [];
+        localStorage.setItem('quickdoc_orders', JSON.stringify([codOrder, ...filteredExisting]));
+
+        setIsProcessing(false);
+        setCartItems([]);
+        saveCartItems([]);
+        navigate(`/thank-you?orderId=${encodeURIComponent(codOrder.id)}`, {
+          state: { order: codOrder, orderRecord: codOrder },
+          replace: true,
+        });
+        return;
+      }
+
       if (paymentGateway === 'cashfree') {
         const orderResponse = await fetch('/api/create-cashfree-order', {
           method: 'POST',
@@ -434,10 +680,13 @@ export default function CheckoutPage() {
           body: JSON.stringify({
             amount: total,
             items: cartItems,
+            couponCode: couponsEnabled ? appliedCoupon : null,
             customerName: addressDetails.fullName,
             customerEmail: addressDetails.email || user?.email || 'customer@qicdock.com',
             customerPhone: addressDetails.phone,
-            customerId: user?.id || 'guest_' + Date.now()
+            customerId: user?.id || 'guest_' + Date.now(),
+            shippingDetails: shippingDetailsPayload,
+            addressDetails,
           })
         });
 
@@ -453,7 +702,7 @@ export default function CheckoutPage() {
           }).then((result: any) => {
             if (result.error) {
               console.error('Cashfree error:', result.error);
-              alert(`Payment Failed: ${result.error.message || 'Transaction cancelled or failed'}`);
+              setCheckoutError(`Payment Failed: ${result.error.message || 'Transaction cancelled or failed'}`);
               setIsProcessing(false);
             }
             if (result.paymentDetails) {
@@ -461,8 +710,12 @@ export default function CheckoutPage() {
             }
           });
           return;
+        } else if (couponsEnabled && orderResponse.status === 400) {
+          // Coupon/quote rejection should surface directly instead of switching gateways silently
+          setCheckoutError(orderData.error || 'Could not initialize Cashfree checkout.');
+          setIsProcessing(false);
+          return;
         } else {
-          // If Cashfree is not configured in .env, seamlessly switch to Razorpay checkout instead of failing
           console.warn('Cashfree unavailable, falling back to Razorpay:', orderData.error);
           setPaymentGateway('razorpay');
         }
@@ -472,10 +725,8 @@ export default function CheckoutPage() {
       let rzpKey = (import.meta as any).env.VITE_RAZORPAY_KEY_ID || 'rzp_live_Se717N240N1cN0';
 
       if (!rzpKey) {
-        alert('Razorpay Key not found in environment. Simulating successful test payment...');
-        setTimeout(() => {
-          processOrderSuccess('pay_simulated_' + Math.random().toString(36).substr(2, 9));
-        }, 1500);
+        setCheckoutError('Razorpay key is not configured.');
+        setIsProcessing(false);
         return;
       }
 
@@ -485,27 +736,47 @@ export default function CheckoutPage() {
           'Content-Type': 'application/json',
           'Authorization': authHeader
         },
-        body: JSON.stringify({ amount: total, items: cartItems })
+        body: JSON.stringify({
+          amount: total,
+          items: cartItems,
+          couponCode: couponsEnabled ? appliedCoupon : null,
+          customerPhone: addressDetails.phone,
+          customerEmail,
+          shippingDetails: shippingDetailsPayload,
+          addressDetails,
+        })
       });
 
+      const orderData = await orderResponse.json().catch(() => ({}));
       let orderId = '';
-      if (orderResponse.ok) {
-        const orderData = await orderResponse.json();
+      let razorpayAmountPaise = Math.round(total * 100);
+
+      if (orderResponse.ok && orderData.id) {
         orderId = orderData.id;
+        if (typeof orderData.amount === 'number' && orderData.amount > 0) {
+          razorpayAmountPaise = orderData.amount;
+        }
         if (orderData.key_id) {
           rzpKey = orderData.key_id;
         }
       } else {
+        // Security: NEVER allow client-side Razorpay fallback when coupons are enabled or a coupon is applied
+        if (couponsEnabled || appliedCoupon) {
+          setCheckoutError(
+            orderData.error || 'Could not create verified payment order. Please check your coupon or try again.'
+          );
+          setIsProcessing(false);
+          return;
+        }
         console.warn('Backend failed to generate order_id, falling back to direct client-side checkout.');
       }
 
       const options: any = {
         key: rzpKey,
-        amount: Math.round(total * 100),
+        amount: razorpayAmountPaise,
         currency: 'INR',
         name: 'QICDOC',
         description: 'Automotive Accessories Checkout',
-        image: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=200',
         handler: function (response: any) {
           processOrderSuccess(response.razorpay_payment_id, {
             razorpay_order_id: response.razorpay_order_id,
@@ -539,13 +810,13 @@ export default function CheckoutPage() {
 
       const rzp = new window.Razorpay(options);
       rzp.on('payment.failed', function (response: any) {
-        alert(`Payment Failed: ${response.error.description}`);
+        setCheckoutError(`Payment Failed: ${response.error?.description || 'Payment was declined.'}`);
         setIsProcessing(false);
       });
       rzp.open();
     } catch (err: any) {
       console.error(err);
-      alert(err.message || 'Error initializing checkout. Please check console.');
+      setCheckoutError(err.message || 'Error initializing checkout. Please try again.');
       setIsProcessing(false);
     }
   };
@@ -783,11 +1054,18 @@ export default function CheckoutPage() {
 
                 {/* Payment Method Selector */}
                 <div className="mt-2.5 pt-2 border-t border-[#D6CDB8]">
-                  <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <CreditCard className="w-3.5 h-3.5 text-[#0A1E3F]" /> Select Payment Method
-                  </h3>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <h3 className="text-xs font-bold text-[#0A1E3F] uppercase tracking-wider flex items-center gap-1.5">
+                      <CreditCard className="w-3.5 h-3.5 text-[#0A1E3F]" /> Select Payment Method
+                    </h3>
+                    {couponsEnabled && serverPricing && serverPricing.prepaidSavingsHintPaise > 0 && (
+                      <span className="text-[11px] font-semibold text-emerald-800">
+                        Pay online &amp; save ₹{(serverPricing.prepaidSavingsHintPaise / 100).toLocaleString('en-IN')} more
+                      </span>
+                    )}
+                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <div className={`grid grid-cols-1 ${couponsEnabled ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-1.5`}>
                     {/* Razorpay Option */}
                     <div
                       id="gateway-card-razorpay"
@@ -798,7 +1076,7 @@ export default function CheckoutPage() {
                           : 'border-[#D6CDB8] bg-[#EBE5D9]/40 hover:border-gray-400'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-0.5">
+                      <div className="flex items-center justify-between mb-0.5 gap-1">
                         <div className="flex items-center gap-1.5 font-bold text-[#0A1E3F] text-xs sm:text-sm">
                           <input
                             type="radio"
@@ -810,12 +1088,12 @@ export default function CheckoutPage() {
                           />
                           Razorpay
                         </div>
-                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
-                          UPI / Cards
+                        <span className="text-[10px] font-semibold text-emerald-800">
+                          {couponsEnabled ? '2% Off' : 'UPI / Cards'}
                         </span>
                       </div>
                       <p className="text-[10px] text-gray-600 pl-5 leading-tight">
-                        UPI (GPay, PhonePe), Credit/Debit Cards & Netbanking.
+                        UPI (GPay, PhonePe), Cards &amp; Netbanking.
                       </p>
                     </div>
 
@@ -829,7 +1107,7 @@ export default function CheckoutPage() {
                           : 'border-[#D6CDB8] bg-[#EBE5D9]/40 hover:border-gray-400'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-0.5">
+                      <div className="flex items-center justify-between mb-0.5 gap-1">
                         <div className="flex items-center gap-1.5 font-bold text-[#0A1E3F] text-xs sm:text-sm">
                           <input
                             type="radio"
@@ -841,14 +1119,45 @@ export default function CheckoutPage() {
                           />
                           Cashfree
                         </div>
-                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">
-                          UPI / Cards
+                        <span className="text-[10px] font-semibold text-emerald-800">
+                          {couponsEnabled ? '2% Off' : 'UPI / Cards'}
                         </span>
                       </div>
                       <p className="text-[10px] text-gray-600 pl-5 leading-tight">
-                        Fast checkout via UPI, Cards & Netbanking.
+                        Fast checkout via UPI, Cards &amp; Netbanking.
                       </p>
                     </div>
+
+                    {/* Cash on Delivery Option (shown only when COUPONS_ENABLED=true) */}
+                    {couponsEnabled && (
+                      <div
+                        id="gateway-card-cod"
+                        onClick={() => setPaymentGateway('cod')}
+                        className={`cursor-pointer border-2 rounded-xl p-2 flex flex-col justify-between transition-all ${
+                          paymentGateway === 'cod'
+                            ? 'border-[#0A1E3F] bg-[#0A1E3F]/5 shadow-2xs'
+                            : 'border-[#D6CDB8] bg-[#EBE5D9]/40 hover:border-gray-400'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-0.5 gap-1">
+                          <div className="flex items-center gap-1.5 font-bold text-[#0A1E3F] text-xs sm:text-sm">
+                            <input
+                              type="radio"
+                              name="paymentGateway"
+                              value="cod"
+                              checked={paymentGateway === 'cod'}
+                              onChange={() => setPaymentGateway('cod')}
+                              className="accent-[#0A1E3F] w-3.5 h-3.5"
+                            />
+                            Cash on Delivery
+                          </div>
+                          <Banknote className="w-3.5 h-3.5 text-[#0A1E3F]/70 shrink-0" />
+                        </div>
+                        <p className="text-[10px] text-gray-600 pl-5 leading-tight">
+                          Pay cash or UPI at your doorstep on delivery.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </form>
@@ -899,43 +1208,173 @@ export default function CheckoutPage() {
                 })}
               </div>
 
-              <div className="space-y-1.5 mb-2 text-xs">
-                <div className="flex justify-between items-center text-gray-700">
-                  <span>Subtotal</span>
-                  <span className="font-bold text-[#0A1E3F]">₹{crossSubtotal.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between items-center text-emerald-700">
-                  <span>Discount</span>
-                  <span className="font-bold">-₹{discount.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between items-center text-gray-700">
-                  <span>Shipping</span>
-                  {shipping === 0 ? (
-                    <span className="text-emerald-700 font-bold uppercase tracking-wider text-[10px]">Free</span>
-                  ) : (
-                    <span className="font-bold text-[#0A1E3F]">₹{Number(shipping).toLocaleString()}</span>
+              {/* Single Coupon Input (shown only when COUPONS_ENABLED=true) */}
+              {couponsEnabled && (
+                <div className="mb-2.5 pb-2.5 border-b border-[#E2DAC8]">
+                  <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider mb-1">
+                    Coupon Code
+                  </label>
+                  <div className="flex gap-1.5">
+                    <div className="relative flex-1">
+                      <Tag className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={e => setCouponInput(e.target.value.toUpperCase())}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleApplyCoupon();
+                          }
+                        }}
+                        placeholder="Enter coupon"
+                        className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg pl-8 pr-2.5 py-1.5 text-xs font-mono font-bold text-[#0A1E3F] uppercase focus:outline-none focus:border-[#0A1E3F]"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyCoupon()}
+                      disabled={validatingCoupon || !couponInput.trim()}
+                      className="px-3 py-1.5 rounded-lg bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-50 text-[#F4F0E6] text-[11px] font-bold uppercase tracking-wider cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      {validatingCoupon ? '...' : 'Apply'}
+                    </button>
+                  </div>
+
+                  {appliedCoupon && (
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
+                      <span className="font-semibold">
+                        Code <strong className="font-mono">{appliedCoupon}</strong> active
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        className="text-emerald-700 hover:text-red-700 inline-flex items-center gap-0.5 font-semibold cursor-pointer"
+                      >
+                        <X className="w-3 h-3" /> Remove
+                      </button>
+                    </div>
+                  )}
+
+                  {couponFeedback && (
+                    <p
+                      className={`mt-1 text-[11px] font-medium ${
+                        couponFeedback.type === 'success' ? 'text-emerald-700' : 'text-red-700'
+                      }`}
+                    >
+                      {couponFeedback.text}
+                    </p>
                   )}
                 </div>
+              )}
+
+              {/* Price Breakdown (strictly from serverPricing when COUPONS_ENABLED=true) */}
+              <div className="space-y-1.5 mb-2 text-xs tabular-nums">
+                {couponsEnabled && serverPricing ? (
+                  <>
+                    <div className="flex justify-between items-center text-gray-700">
+                      <span>Subtotal</span>
+                      <span className="font-bold text-[#0A1E3F]">
+                        ₹{(serverPricing.subtotalPaise / 100).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    {serverPricing.couponDiscountPaise > 0 && (
+                      <div className="flex justify-between items-center text-emerald-700">
+                        <span>Coupon ({appliedCoupon})</span>
+                        <span className="font-bold">
+                          -₹{(serverPricing.couponDiscountPaise / 100).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+                    {selectedPaymentMethod === 'prepaid' && serverPricing.prepaidDiscountPaise > 0 && (
+                      <div className="flex justify-between items-center text-emerald-700">
+                        <span>Prepaid {serverPricing.prepaidDiscountPercent}% Discount</span>
+                        <span className="font-bold">
+                          -₹{(serverPricing.prepaidDiscountPaise / 100).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between items-center text-gray-700">
+                      <span>Shipping</span>
+                      <span className="text-emerald-700 font-bold uppercase tracking-wider text-[10px]">Free</span>
+                    </div>
+                    {selectedPaymentMethod === 'cod' && serverPricing.codFeePaise > 0 && (
+                      <div className="flex justify-between items-center text-gray-700">
+                        <span>COD Handling Fee</span>
+                        <span className="font-bold text-[#0A1E3F]">
+                          ₹{(serverPricing.codFeePaise / 100).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="flex justify-between items-center text-gray-700">
+                      <span>Subtotal</span>
+                      <span className="font-bold text-[#0A1E3F]">₹{crossSubtotal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-emerald-700">
+                      <span>Discount</span>
+                      <span className="font-bold">-₹{discount.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-gray-700">
+                      <span>Shipping</span>
+                      {shipping === 0 ? (
+                        <span className="text-emerald-700 font-bold uppercase tracking-wider text-[10px]">Free</span>
+                      ) : (
+                        <span className="font-bold text-[#0A1E3F]">₹{Number(shipping).toLocaleString()}</span>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
+
+              {couponsEnabled &&
+                selectedPaymentMethod === 'cod' &&
+                serverPricing &&
+                serverPricing.prepaidSavingsHintPaise > 0 && (
+                  <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 font-medium flex items-center justify-between gap-2">
+                    <span>
+                      Pay online &amp; save ₹{(serverPricing.prepaidSavingsHintPaise / 100).toLocaleString('en-IN')} more.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentGateway('razorpay')}
+                      className="font-bold underline text-emerald-800 hover:text-emerald-950 whitespace-nowrap cursor-pointer"
+                    >
+                      Switch
+                    </button>
+                  </div>
+                )}
 
               <div className="border-t border-[#D6CDB8] pt-1.5 mb-2.5">
                 <div className="flex justify-between items-baseline">
-                  <span className="text-xs text-[#0A1E3F] font-bold uppercase tracking-wider">Total</span>
-                  <span className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">
-                    ₹{total.toLocaleString()}
+                  <span className="text-xs text-[#0A1E3F] font-bold uppercase tracking-wider">
+                    {selectedPaymentMethod === 'cod' ? 'Payable on Delivery' : 'Total'}
+                  </span>
+                  <span className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none tabular-nums">
+                    ₹{total.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <p className="text-right text-[9px] text-gray-500 mt-0.5">Includes GST</p>
               </div>
 
+              {checkoutError && (
+                <div className="mb-2.5 bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-lg text-[11px] font-medium">
+                  {checkoutError}
+                </div>
+              )}
+
               <button
                 id="checkout-action-btn"
                 onClick={handleCheckout}
-                disabled={isProcessing}
+                disabled={isProcessing || validatingCoupon}
                 className="w-full bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-70 disabled:cursor-not-allowed text-[#F4F0E6] py-2 sm:py-2.5 rounded-lg font-bold uppercase tracking-widest text-xs transition-colors flex justify-center items-center gap-1.5 mb-1.5 cursor-pointer shadow-sm"
               >
                 {isProcessing
                   ? 'Processing...'
+                  : paymentGateway === 'cod'
+                  ? `Place COD Order (₹${total.toLocaleString('en-IN')})`
                   : `Pay via ${paymentGateway === 'cashfree' ? 'Cashfree' : 'Razorpay'}`}
                 {!isProcessing && <ArrowRight className="w-3.5 h-3.5" />}
               </button>

@@ -40,8 +40,12 @@ export interface TrackedOrder {
   id: string;
   paymentId?: string;
   paymentGateway?: string;
+  paymentMethod?: string;
   amount?: number;
   total?: number;
+  couponCode?: string | null;
+  couponDiscount?: number;
+  prepaidDiscount?: number;
   email?: string;
   user_email?: string;
   date?: string;
@@ -365,8 +369,12 @@ export function useTrackPurchase(
     const numItems = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
     const eventId = `purchase_${orderId}`;
 
-    // 1. Fire GA4 ecommerce `purchase` via window.dataLayer (guarded by the same once-per-order key)
+    // 1. Fire GA4 ecommerce `purchase` via window.dataLayer (net final value + coupon code)
     try {
+      const couponCode =
+        typeof order.couponCode === 'string' && order.couponCode.trim()
+          ? order.couponCode.trim().toUpperCase()
+          : undefined;
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ ecommerce: null });
       window.dataLayer.push({
@@ -375,6 +383,7 @@ export function useTrackPurchase(
           transaction_id: orderId,
           value,
           currency: 'INR',
+          ...(couponCode ? { coupon: couponCode } : {}),
           items: items.map(item => ({
             item_id: String(item.id || ''),
             item_name: String(item.name || ''),

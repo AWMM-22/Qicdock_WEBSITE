@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, Sparkles } from 'lucide-react';
+import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, Tag, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 import { getCartItems, saveCartItems, CartItem } from '../lib/cart';
 import airVentImg from '../assets/images/air_vent_mount.webp';
 
@@ -11,11 +12,38 @@ declare global {
   }
 }
 
+interface ServerCartPricing {
+  subtotalPaise: number;
+  couponDiscountPaise: number;
+  prepaidDiscountPaise: number;
+  totalDiscountPaise: number;
+  shippingPaise: number;
+  finalAmountPaise: number;
+  prepaidDiscountPercent: number;
+}
+
+const APPLIED_COUPON_STORAGE_KEY = 'qicdock_applied_coupon';
+
 export default function CartPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => getCartItems());
+
+  // Feature-flagged coupon state (remains hidden & inactive when COUPONS_ENABLED=false)
+  const [couponsEnabled, setCouponsEnabled] = useState(false);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(() => {
+    try {
+      const saved = sessionStorage.getItem(APPLIED_COUPON_STORAGE_KEY);
+      return saved ? saved.trim().toUpperCase() : null;
+    } catch {
+      return null;
+    }
+  });
+  const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
+  const [serverPricing, setServerPricing] = useState<ServerCartPricing | null>(null);
 
   useEffect(() => {
     const syncCart = () => {
@@ -24,6 +52,120 @@ export default function CartPage() {
     window.addEventListener('cartUpdated', syncCart);
     return () => window.removeEventListener('cartUpdated', syncCart);
   }, []);
+
+  // Fetch feature flag from backend
+  useEffect(() => {
+    let active = true;
+    fetch('/api/coupons/config')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (active && data && typeof data.enabled === 'boolean') {
+          setCouponsEnabled(data.enabled);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const validateCartPricing = useCallback(
+    async (codeToCheck: string | null, itemsToCheck: CartItem[], showMessage = false) => {
+      if (!couponsEnabled || itemsToCheck.length === 0) {
+        setServerPricing(null);
+        return;
+      }
+      setValidatingCoupon(true);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (session?.access_token) {
+          headers['Authorization'] = `Bearer ${session.access_token}`;
+        }
+
+        const res = await fetch('/api/coupons/validate', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            code: codeToCheck,
+            items: itemsToCheck,
+            paymentMethod: 'prepaid',
+            email: user?.email || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.finalAmountPaise === 'number') {
+          setServerPricing({
+            subtotalPaise: data.subtotalPaise,
+            couponDiscountPaise: data.couponDiscountPaise || 0,
+            prepaidDiscountPaise: data.prepaidDiscountPaise || 0,
+            totalDiscountPaise: data.totalDiscountPaise || 0,
+            shippingPaise: data.shippingPaise || 0,
+            finalAmountPaise: data.finalAmountPaise,
+            prepaidDiscountPercent: data.prepaidDiscountPercent || 2,
+          });
+        }
+
+        if (codeToCheck) {
+          if (data.valid && data.code) {
+            setAppliedCoupon(data.code);
+            setCouponInput(data.code);
+            try {
+              sessionStorage.setItem(APPLIED_COUPON_STORAGE_KEY, data.code);
+            } catch {}
+            if (showMessage) {
+              setCouponMessage({
+                type: 'success',
+                text: data.message || `Coupon ${data.code} applied.`,
+              });
+            }
+          } else {
+            setAppliedCoupon(null);
+            try {
+              sessionStorage.removeItem(APPLIED_COUPON_STORAGE_KEY);
+            } catch {}
+            setCouponMessage({
+              type: 'error',
+              text: data.message || 'This coupon code is invalid or expired.',
+            });
+          }
+        } else if (showMessage) {
+          setCouponMessage(null);
+        }
+      } catch {
+        if (showMessage) {
+          setCouponMessage({ type: 'error', text: 'Could not validate coupon right now. Please try again.' });
+        }
+      } finally {
+        setValidatingCoupon(false);
+      }
+    },
+    [couponsEnabled, user?.email]
+  );
+
+  // Re-validate whenever cart items or feature flag changes
+  useEffect(() => {
+    if (couponsEnabled && cartItems.length > 0) {
+      validateCartPricing(appliedCoupon, cartItems, false);
+    }
+  }, [couponsEnabled, cartItems, validateCartPricing]);
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = couponInput.trim().toUpperCase();
+    if (!trimmed) return;
+    await validateCartPricing(trimmed, cartItems, true);
+  };
+
+  const handleRemoveCoupon = async () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponMessage(null);
+    try {
+      sessionStorage.removeItem(APPLIED_COUPON_STORAGE_KEY);
+    } catch {}
+    await validateCartPricing(null, cartItems, false);
+  };
 
   const updateQuantity = (id: string | number, delta: number) => {
     const updated = cartItems.map(item => {
@@ -84,7 +226,7 @@ export default function CartPage() {
     );
   });
 
-  // Calculations
+  // Calculations (baseline when COUPONS_ENABLED=false; server-computed when true)
   const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const crossSubtotal = cartItems.reduce(
     (acc, item) => acc + ((item.originalPrice || Math.round(item.price / 0.78)) * item.quantity),
@@ -92,15 +234,17 @@ export default function CartPage() {
   );
   const discount = Math.max(0, crossSubtotal - subtotal);
   const shipping = 0;
-  const total = subtotal + shipping;
+  const displayTotal =
+    couponsEnabled && serverPricing ? serverPricing.finalAmountPaise / 100 : subtotal + shipping;
 
   const handleProceedToCheckout = () => {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
       event: 'begin_checkout',
       ecommerce: {
-        value: total,
+        value: displayTotal,
         currency: 'INR',
+        ...(appliedCoupon ? { coupon: appliedCoupon } : {}),
         items: cartItems.map(item => ({
           item_id: String(item.id),
           item_name: item.name,
@@ -240,31 +384,123 @@ export default function CartPage() {
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 sm:p-3.5 shadow-2xs">
                 <h2 className="text-xs sm:text-sm font-bold text-[#0A1E3F] mb-2 uppercase tracking-wider pb-1.5 border-b border-[#E2DAC8]">Order Summary</h2>
 
-                <div className="space-y-1.5 mb-2 text-xs">
-                  <div className="flex justify-between items-center text-gray-700">
-                    <span>Subtotal</span>
-                    <span className="font-bold text-[#0A1E3F]">₹{crossSubtotal.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-emerald-700">
-                    <span>Discount</span>
-                    <span className="font-bold">-₹{discount.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-gray-700">
-                    <span>Shipping</span>
-                    {shipping === 0 ? (
-                      <span className="text-emerald-700 font-bold uppercase tracking-wider text-[10px]">Free</span>
-                    ) : (
-                      <span className="font-bold text-[#0A1E3F]">₹{Number(shipping).toLocaleString()}</span>
+                {/* Single Coupon Code Box (shown only when COUPONS_ENABLED=true) */}
+                {couponsEnabled && (
+                  <div className="mb-3 pb-2.5 border-b border-[#E2DAC8]">
+                    <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider mb-1">
+                      Have a Coupon Code?
+                    </label>
+                    <form onSubmit={handleApplyCoupon} className="flex gap-1.5">
+                      <div className="relative flex-1">
+                        <Tag className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={couponInput}
+                          onChange={e => setCouponInput(e.target.value.toUpperCase())}
+                          placeholder="Enter code"
+                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg pl-8 pr-2.5 py-1.5 text-xs font-mono font-bold text-[#0A1E3F] uppercase focus:outline-none focus:border-[#0A1E3F]"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={validatingCoupon || !couponInput.trim()}
+                        className="px-3 py-1.5 rounded-lg bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-50 text-[#F4F0E6] text-[11px] font-bold uppercase tracking-wider cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {validatingCoupon ? '...' : 'Apply'}
+                      </button>
+                    </form>
+
+                    {appliedCoupon && (
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
+                        <span className="font-semibold">
+                          Applied: <strong className="font-mono">{appliedCoupon}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleRemoveCoupon}
+                          className="text-emerald-700 hover:text-red-700 inline-flex items-center gap-0.5 font-semibold cursor-pointer"
+                        >
+                          <X className="w-3 h-3" /> Remove
+                        </button>
+                      </div>
+                    )}
+
+                    {couponMessage && (
+                      <p
+                        className={`mt-1 text-[11px] font-medium ${
+                          couponMessage.type === 'success' ? 'text-emerald-700' : 'text-red-700'
+                        }`}
+                      >
+                        {couponMessage.text}
+                      </p>
                     )}
                   </div>
+                )}
+
+                <div className="space-y-1.5 mb-2 text-xs tabular-nums">
+                  {couponsEnabled && serverPricing ? (
+                    <>
+                      <div className="flex justify-between items-center text-gray-700">
+                        <span>Subtotal</span>
+                        <span className="font-bold text-[#0A1E3F]">
+                          ₹{(serverPricing.subtotalPaise / 100).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      {serverPricing.couponDiscountPaise > 0 && (
+                        <div className="flex justify-between items-center text-emerald-700">
+                          <span>Coupon ({appliedCoupon})</span>
+                          <span className="font-bold">
+                            -₹{(serverPricing.couponDiscountPaise / 100).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      )}
+                      {serverPricing.prepaidDiscountPaise > 0 && (
+                        <div className="flex justify-between items-center text-emerald-700">
+                          <span>Prepaid Discount ({serverPricing.prepaidDiscountPercent}%)</span>
+                          <span className="font-bold">
+                            -₹{(serverPricing.prepaidDiscountPaise / 100).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex justify-between items-center text-gray-700">
+                        <span>Shipping</span>
+                        <span className="text-emerald-700 font-bold uppercase tracking-wider text-[10px]">Free</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex justify-between items-center text-gray-700">
+                        <span>Subtotal</span>
+                        <span className="font-bold text-[#0A1E3F]">₹{crossSubtotal.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between items-center text-emerald-700">
+                        <span>Discount</span>
+                        <span className="font-bold">-₹{discount.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between items-center text-gray-700">
+                        <span>Shipping</span>
+                        {shipping === 0 ? (
+                          <span className="text-emerald-700 font-bold uppercase tracking-wider text-[10px]">Free</span>
+                        ) : (
+                          <span className="font-bold text-[#0A1E3F]">₹{Number(shipping).toLocaleString()}</span>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="border-t border-[#D6CDB8] pt-1.5 mb-2.5">
                   <div className="flex justify-between items-baseline">
-                    <span className="text-xs text-[#0A1E3F] font-bold uppercase tracking-wider">Total</span>
-                    <span className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none">₹{total.toLocaleString()}</span>
+                    <span className="text-xs text-[#0A1E3F] font-bold uppercase tracking-wider">
+                      {couponsEnabled && serverPricing ? 'Est. Prepaid Total' : 'Total'}
+                    </span>
+                    <span className="text-xl sm:text-2xl font-['Anton'] text-[#0A1E3F] tracking-wide leading-none tabular-nums">
+                      ₹{displayTotal.toLocaleString('en-IN')}
+                    </span>
                   </div>
-                  <p className="text-right text-[9px] text-gray-500 mt-0.5">Includes GST</p>
+                  <p className="text-right text-[9px] text-gray-500 mt-0.5">
+                    {couponsEnabled ? 'Includes GST · Final total confirmed at checkout' : 'Includes GST'}
+                  </p>
                 </div>
 
                 <button

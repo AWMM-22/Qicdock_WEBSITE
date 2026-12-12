@@ -25,8 +25,10 @@ import {
   Eye,
   Layers,
   Database,
-  ArrowUpRight
+  ArrowUpRight,
+  Tag
 } from 'lucide-react';
+import AdminCouponsTab from '../components/admin/AdminCouponsTab';
 
 // Active products aligned with the current website categories & car console docks
 const ALL_PRODUCTS = [
@@ -268,7 +270,7 @@ export default function AdminPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'leads' | 'orders' | 'inventory' | 'database'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'leads' | 'orders' | 'coupons' | 'inventory' | 'database'>('analytics');
   const [analyticsRange, setAnalyticsRange] = useState<'all' | 'today' | '7days'>('all');
   const [analyticsStats, setAnalyticsStats] = useState<any>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
@@ -276,6 +278,7 @@ export default function AdminPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [retryingOrderId, setRetryingOrderId] = useState<string | null>(null);
+  const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
   const [trackingModal, setTrackingModal] = useState<any | null>(null);
   const { isSoldOut, refreshInventory } = useInventory();
 
@@ -481,6 +484,25 @@ export default function AdminPage() {
     }
   };
 
+  const handleCancelOrderPreShip = async (orderId: string) => {
+    setCancellingOrderId(orderId);
+    try {
+      const headers = await getBearerHeaders({ 'Content-Type': 'application/json' });
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/cancel`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ reason: 'admin_cancelled_before_shipping' }),
+      });
+      if (res.ok) {
+        await fetchOrders();
+      }
+    } catch (err) {
+      console.error('Cancel order error:', err);
+    } finally {
+      setCancellingOrderId(null);
+    }
+  };
+
   const openLiveTracking = async (order: any) => {
     setTrackingModal({ order, loading: true });
     try {
@@ -650,6 +672,17 @@ export default function AdminPage() {
           >
             <ShoppingBag className="w-4 h-4" />
             Orders &amp; Shiprocket ({orders.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('coupons')}
+            className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'coupons'
+                ? 'bg-[#0A1E3F] text-[#F4F0E6] shadow-md shadow-[#0A1E3F]/20'
+                : 'bg-[#FAF7F0] text-gray-600 hover:text-[#0A1E3F] border border-[#E2DAC8]'
+            }`}
+          >
+            <Tag className="w-4 h-4" />
+            Coupons
           </button>
           <button
             onClick={() => setActiveTab('inventory')}
@@ -1513,8 +1546,26 @@ export default function AdminPage() {
                           </p>
                         </div>
                         <div className="text-left sm:text-right">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Amount Paid</span>
-                          <p className="text-2xl font-['Anton'] text-emerald-700">₹{order.amount || order.total}</p>
+                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">
+                            {order.paymentGateway === 'COD' || order.paymentMethod === 'cod' ? 'COD Collectible' : 'Amount Paid'}
+                          </span>
+                          <p className="text-2xl font-['Anton'] text-emerald-700 tabular-nums">₹{order.amount || order.total}</p>
+                          {(order.couponCode || order.prepaidDiscount > 0) && (
+                            <p className="text-[11px] text-gray-600 font-medium">
+                              {order.couponCode ? `Coupon ${order.couponCode} (-₹${order.couponDiscount || 0})` : ''}
+                              {order.couponCode && order.prepaidDiscount > 0 ? ' · ' : ''}
+                              {order.prepaidDiscount > 0 ? `Prepaid -₹${order.prepaidDiscount}` : ''}
+                            </p>
+                          )}
+                          {order.status !== 'Cancelled' && order.status !== 'Delivered' && !String(order.status || '').toLowerCase().includes('rto') && (
+                            <button
+                              onClick={() => handleCancelOrderPreShip(order.id)}
+                              disabled={cancellingOrderId === order.id}
+                              className="mt-1.5 text-[11px] font-semibold text-red-700 hover:text-red-900 hover:underline cursor-pointer disabled:opacity-50"
+                            >
+                              {cancellingOrderId === order.id ? 'Cancelling...' : 'Cancel Order (Pre-Ship)'}
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -1615,6 +1666,13 @@ export default function AdminPage() {
               )}
             </div>
           </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 3B: COUPONS MANAGEMENT                                                */}
+        {/* ========================================================================= */}
+        {activeTab === 'coupons' && (
+          <AdminCouponsTab getBearerHeaders={getBearerHeaders} products={ALL_PRODUCTS} />
         )}
 
         {/* ========================================================================= */}

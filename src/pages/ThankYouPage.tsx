@@ -224,23 +224,41 @@ export default function ThankYouPage() {
           {latestOrder && (
             <div className="w-full space-y-3 mb-6 text-left">
               {/* Order Reference & Amount */}
-              <div className="w-full bg-[#EBE5D9]/65 border border-[#D6CDB8] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <span className="text-[#0A1E3F]/60 block text-[10px] uppercase tracking-wider font-bold">
-                    Order Reference
-                  </span>
-                  <span className="font-bold font-mono text-[#0A1E3F]">
-                    {latestOrder.id === 'PREVIEW_CART' ? 'Pending Checkout' : latestOrder.id}
-                  </span>
+              <div className="w-full bg-[#EBE5D9]/65 border border-[#D6CDB8] rounded-xl px-4 py-3 space-y-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[#0A1E3F]/60 block text-[10px] uppercase tracking-wider font-bold">
+                      Order Reference
+                    </span>
+                    <span className="font-bold font-mono text-[#0A1E3F]">
+                      {latestOrder.id === 'PREVIEW_CART' ? 'Pending Checkout' : latestOrder.id}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[#0A1E3F]/60 block text-[10px] uppercase tracking-wider font-bold">
+                      {latestOrder.paymentGateway === 'COD' || latestOrder.paymentMethod === 'cod'
+                        ? 'Payable on Delivery (COD)'
+                        : 'Amount Paid'}
+                    </span>
+                    <span className="font-['Anton'] text-sm sm:text-base tracking-wide text-[#0A1E3F] tabular-nums">
+                      ₹{Number(latestOrder.total ?? latestOrder.amount ?? 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className="text-[#0A1E3F]/60 block text-[10px] uppercase tracking-wider font-bold">
-                    Amount Paid
-                  </span>
-                  <span className="font-['Anton'] text-sm sm:text-base tracking-wide text-[#0A1E3F]">
-                    ₹{Number(latestOrder.total ?? latestOrder.amount ?? 0).toLocaleString('en-IN')}
-                  </span>
-                </div>
+                {(latestOrder.couponCode || Number(latestOrder.prepaidDiscount || 0) > 0) && (
+                  <div className="pt-2 border-t border-[#D6CDB8] flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-800 font-medium">
+                    <span>
+                      {latestOrder.couponCode
+                        ? `Coupon ${latestOrder.couponCode} (-₹${Number(latestOrder.couponDiscount || 0).toLocaleString('en-IN')})`
+                        : ''}
+                    </span>
+                    <span>
+                      {Number(latestOrder.prepaidDiscount || 0) > 0
+                        ? `Prepaid 2% Discount (-₹${Number(latestOrder.prepaidDiscount).toLocaleString('en-IN')})`
+                        : ''}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Shiprocket Live Dispatch Info */}

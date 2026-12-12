@@ -28,6 +28,7 @@ interface ShiprocketCreateOrderPayload {
   order_items: ShiprocketOrderItem[];
   payment_method: "Prepaid" | "COD";
   sub_total: number;
+  total_discount?: number;
   length?: number;
   breadth?: number;
   height?: number;
@@ -223,6 +224,155 @@ export class ShiprocketService {
   }
 
   /**
+   * Pure builder for Shiprocket adhoc order payload so discount/invoice math is deterministic and unit-testable.
+   * Preserves raw customer phone/email for shipping, applies per-line discounts & total_discount,
+   * and sets sub_total = sum(selling_price * units) - total_discount (net payable / COD collectible amount).
+   */
+  public static buildOrderPayload(
+    orderData: {
+      orderId: string;
+      amount: number;
+      email: string;
+      paymentMethod?: "Prepaid" | "COD";
+      totalDiscount?: number;
+      lineDiscounts?: Array<{
+        itemId?: string;
+        quantity?: number;
+        totalDiscountPaise?: number;
+        couponDiscountPaise?: number;
+        prepaidDiscountPaise?: number;
+      }>;
+      shippingDetails: {
+        name: string;
+        phone: string;
+        addressLine: string;
+        city?: string;
+        state: string;
+        pincode: string;
+        country?: string;
+        carBrand?: string;
+        carModel?: string;
+        modelYear?: string;
+      };
+      items?: Array<{
+        id?: string | number;
+        name: string;
+        variant?: string;
+        quantity: number;
+        price: number;
+        sku?: string;
+      }>;
+    },
+    pickupLocation: string,
+    nowDate: Date = new Date()
+  ): ShiprocketCreateOrderPayload {
+    const nameParts = (orderData.shippingDetails?.name || "Customer").trim().split(/\s+/);
+    const firstName = nameParts[0] || "Customer";
+    const lastName = nameParts.slice(1).join(" ") || ".";
+
+    const formattedDate = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, "0")}-${String(nowDate.getDate()).padStart(2, "0")} ${String(nowDate.getHours()).padStart(2, "0")}:${String(nowDate.getMinutes()).padStart(2, "0")}`;
+
+    // Clean phone number from raw shipping phone (10-digit Indian mobile number starting with 6-9)
+    let phone = (orderData.shippingDetails?.phone || "9876543210").replace(/\D/g, "");
+    if (phone.length > 10) phone = phone.slice(-10);
+    if (phone.length < 10) phone = phone.padEnd(10, "9");
+    if (!/^[6-9]/.test(phone)) {
+      phone = "9" + phone.slice(1);
+    }
+
+    let pincode = String(orderData.shippingDetails?.pincode || "").replace(/\D/g, "");
+    if (pincode.length !== 6) {
+      pincode = "400001";
+    }
+
+    const vehicleTag = orderData.shippingDetails?.carModel
+      ? ` [${[orderData.shippingDetails.carBrand, orderData.shippingDetails.carModel, orderData.shippingDetails.modelYear].filter(Boolean).join(" ")}]`
+      : "";
+
+    const lineDiscountsArr = Array.isArray(orderData.lineDiscounts) ? orderData.lineDiscounts : [];
+
+    const orderItems: ShiprocketOrderItem[] =
+      orderData.items && orderData.items.length > 0
+        ? orderData.items.map((item, idx) => {
+            const baseName = item.name || "QicDock Product";
+            const variantPart = item.variant ? ` (${item.variant})` : "";
+            const fullName = `${baseName}${variantPart}${vehicleTag}`.slice(0, 200);
+            const cleanSku = String(item.sku || item.id || `QICDOCK_${idx + 1}`)
+              .replace(/[^a-zA-Z0-9_-]/g, "_")
+              .slice(0, 45);
+            const units = Math.max(1, Number(item.quantity) || 1);
+            const matchedLine =
+              lineDiscountsArr[idx] ||
+              lineDiscountsArr.find((ld) => String(ld.itemId || "") === String(item.id || ""));
+            const lineTotalDiscountPaise = Number(matchedLine?.totalDiscountPaise || 0);
+            // Per-unit discount rounded to 2 decimals for Shiprocket item-level display
+            const perUnitDiscountInr =
+              lineTotalDiscountPaise > 0
+                ? Number((lineTotalDiscountPaise / 100 / units).toFixed(2))
+                : 0;
+
+            return {
+              name: fullName,
+              sku: cleanSku || `SKU_${idx + 1}`,
+              units,
+              selling_price: Number(item.price) || Number(orderData.amount) || 0,
+              discount: perUnitDiscountInr,
+            };
+          })
+        : [
+            {
+              name: `QicDock Order${vehicleTag}`.slice(0, 200),
+              sku: `SKU_${orderData.orderId}`.slice(0, 45),
+              units: 1,
+              selling_price: Number(orderData.amount) || 0,
+              discount: 0,
+            },
+          ];
+
+    const grossPaise = orderItems.reduce(
+      (sum, item) => sum + Math.round(Number(item.selling_price) * 100) * Number(item.units),
+      0
+    );
+
+    const discountFromLinesPaise = lineDiscountsArr.reduce(
+      (sum, ld) => sum + Math.round(Number(ld.totalDiscountPaise || 0)),
+      0
+    );
+    const totalDiscountPaise =
+      typeof orderData.totalDiscount === "number" && orderData.totalDiscount >= 0
+        ? Math.round(orderData.totalDiscount * 100)
+        : discountFromLinesPaise;
+
+    const clampedDiscountPaise = Math.max(0, Math.min(totalDiscountPaise, Math.max(0, grossPaise - 100)));
+    const netSubTotalPaise = grossPaise > 0 ? grossPaise - clampedDiscountPaise : Math.round((Number(orderData.amount) || 0) * 100);
+
+    return {
+      order_id: orderData.orderId,
+      order_date: formattedDate,
+      pickup_location: pickupLocation,
+      billing_customer_name: firstName,
+      billing_last_name: lastName,
+      billing_address: orderData.shippingDetails?.addressLine || "Shipping Address",
+      billing_city: orderData.shippingDetails?.city || orderData.shippingDetails?.state || "Mumbai",
+      billing_pincode: pincode,
+      billing_state: orderData.shippingDetails?.state || "Maharashtra",
+      billing_country: orderData.shippingDetails?.country || "India",
+      billing_email:
+        orderData.email && orderData.email.includes("@") ? orderData.email : "customer@qicdock.com",
+      billing_phone: phone,
+      shipping_is_billing: true,
+      order_items: orderItems,
+      payment_method: orderData.paymentMethod === "COD" ? "COD" : "Prepaid",
+      sub_total: Number((netSubTotalPaise / 100).toFixed(2)),
+      total_discount: Number((clampedDiscountPaise / 100).toFixed(2)),
+      length: 15,
+      breadth: 15,
+      height: 10,
+      weight: 0.5,
+    };
+  }
+
+  /**
    * Create an adhoc order in Shiprocket
    */
   public static async createOrder(orderData: {
@@ -230,6 +380,14 @@ export class ShiprocketService {
     amount: number;
     email: string;
     paymentMethod?: "Prepaid" | "COD";
+    totalDiscount?: number;
+    lineDiscounts?: Array<{
+      itemId?: string;
+      quantity?: number;
+      totalDiscountPaise?: number;
+      couponDiscountPaise?: number;
+      prepaidDiscountPaise?: number;
+    }>;
     shippingDetails: {
       name: string;
       phone: string;
@@ -257,87 +415,7 @@ export class ShiprocketService {
     }
 
     const pickupLocation = await this.getPickupLocation();
-    const nameParts = (orderData.shippingDetails?.name || "Customer").trim().split(/\s+/);
-    const firstName = nameParts[0] || "Customer";
-    const lastName = nameParts.slice(1).join(" ") || ".";
-
-    // Current date in YYYY-MM-DD HH:mm format
-    const now = new Date();
-    const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-
-    // Clean phone number (must be 10-digit valid Indian mobile number starting with 6-9)
-    let phone = (orderData.shippingDetails?.phone || "9876543210").replace(/\D/g, "");
-    if (phone.length > 10) phone = phone.slice(-10);
-    if (phone.length < 10) phone = phone.padEnd(10, "9");
-    if (!/^[6-9]/.test(phone)) {
-      phone = "9" + phone.slice(1);
-    }
-
-    // Clean pincode (6 digits)
-    let pincode = String(orderData.shippingDetails?.pincode || "").replace(/\D/g, "");
-    if (pincode.length !== 6) {
-      pincode = "400001";
-    }
-
-    const vehicleTag = orderData.shippingDetails?.carModel
-      ? ` [${[orderData.shippingDetails.carBrand, orderData.shippingDetails.carModel, orderData.shippingDetails.modelYear].filter(Boolean).join(" ")}]`
-      : "";
-
-    const orderItems: ShiprocketOrderItem[] =
-      orderData.items && orderData.items.length > 0
-        ? orderData.items.map((item, idx) => {
-            const baseName = item.name || "QicDock Product";
-            const variantPart = item.variant ? ` (${item.variant})` : "";
-            const fullName = `${baseName}${variantPart}${vehicleTag}`.slice(0, 200);
-            const cleanSku = String(item.sku || item.id || `QICDOCK_${idx + 1}`)
-              .replace(/[^a-zA-Z0-9_-]/g, "_")
-              .slice(0, 45);
-            return {
-              name: fullName,
-              sku: cleanSku || `SKU_${idx + 1}`,
-              units: Number(item.quantity) || 1,
-              selling_price: Number(item.price) || Number(orderData.amount) || 0,
-              discount: 0,
-            };
-          })
-        : [
-            {
-              name: `QicDock Order${vehicleTag}`.slice(0, 200),
-              sku: `SKU_${orderData.orderId}`.slice(0, 45),
-              units: 1,
-              selling_price: Number(orderData.amount) || 0,
-              discount: 0,
-            },
-          ];
-
-    const itemsSubTotal = orderItems.reduce(
-      (sum, item) => sum + Number(item.selling_price) * Number(item.units),
-      0
-    );
-
-    const payload: ShiprocketCreateOrderPayload = {
-      order_id: orderData.orderId,
-      order_date: formattedDate,
-      pickup_location: pickupLocation,
-      billing_customer_name: firstName,
-      billing_last_name: lastName,
-      billing_address: orderData.shippingDetails?.addressLine || "Shipping Address",
-      billing_city: orderData.shippingDetails?.city || orderData.shippingDetails?.state || "Mumbai",
-      billing_pincode: pincode,
-      billing_state: orderData.shippingDetails?.state || "Maharashtra",
-      billing_country: orderData.shippingDetails?.country || "India",
-      billing_email:
-        orderData.email && orderData.email.includes("@") ? orderData.email : "customer@qicdock.com",
-      billing_phone: phone,
-      shipping_is_billing: true,
-      order_items: orderItems,
-      payment_method: orderData.paymentMethod === "COD" ? "COD" : "Prepaid",
-      sub_total: itemsSubTotal > 0 ? itemsSubTotal : Number(orderData.amount) || 0,
-      length: 15,
-      breadth: 15,
-      height: 10,
-      weight: 0.5,
-    };
+    const payload = this.buildOrderPayload(orderData, pickupLocation);
 
     try {
       console.log(`[Shiprocket] Creating order for ID: ${orderData.orderId}...`);
@@ -1157,6 +1235,14 @@ export class ShiprocketService {
     amount: number;
     email: string;
     paymentMethod?: "Prepaid" | "COD";
+    totalDiscount?: number;
+    lineDiscounts?: Array<{
+      itemId?: string;
+      quantity?: number;
+      totalDiscountPaise?: number;
+      couponDiscountPaise?: number;
+      prepaidDiscountPaise?: number;
+    }>;
     shippingDetails: any;
     items?: any[];
   }) {
