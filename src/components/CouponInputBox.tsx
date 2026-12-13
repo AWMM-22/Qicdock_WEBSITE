@@ -1,0 +1,138 @@
+import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { AlertCircle, CheckCircle2, Tag, X } from 'lucide-react';
+
+interface CouponInputBoxProps {
+  couponInput: string;
+  onCouponInputChange: (val: string) => void;
+  appliedCoupon: string | null;
+  appliedDiscountRupees?: number;
+  validating: boolean;
+  feedback: { type: 'success' | 'error'; text: string } | null;
+  shakeNonce: number;
+  onApply: () => void;
+  onRemove: () => void;
+  label?: string;
+  placeholder?: string;
+}
+
+/**
+ * Storefront coupon input shared across Cart & Checkout.
+ * Handles invalid/empty codes cleanly with a subtle shake, explicit error text,
+ * and a calm applied-state summary row.
+ */
+export default function CouponInputBox({
+  couponInput,
+  onCouponInputChange,
+  appliedCoupon,
+  appliedDiscountRupees = 0,
+  validating,
+  feedback,
+  shakeNonce,
+  onApply,
+  onRemove,
+  label = 'Promo / Coupon Code',
+  placeholder = 'Enter coupon code',
+}: CouponInputBoxProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const hasError = feedback?.type === 'error';
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!validating) onApply();
+    }
+  };
+
+  return (
+    <div className="mb-3 pb-3 border-b border-[#E2DAC8]">
+      <div className="flex items-center justify-between mb-1.5">
+        <label className="text-[11px] font-bold text-[#0A1E3F] tracking-wide">
+          {label}
+        </label>
+        {appliedCoupon && (
+          <button
+            type="button"
+            onClick={onRemove}
+            disabled={validating}
+            className="text-[11px] font-semibold text-gray-500 hover:text-red-700 inline-flex items-center gap-0.5 transition-colors cursor-pointer"
+          >
+            <X className="w-3 h-3" /> Remove
+          </button>
+        )}
+      </div>
+
+      {appliedCoupon ? (
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-[#EEF6F0] border border-[#166534]/25 px-3 py-2.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#0A1E3F] leading-tight truncate">
+                <span className="font-mono tracking-wide">{appliedCoupon}</span>
+                <span aria-hidden="true" className="mx-1.5 text-gray-400 font-normal">·</span>
+                <span className="text-[#166534] font-semibold">Applied</span>
+              </p>
+              {appliedDiscountRupees > 0 && (
+                <p className="text-[11px] text-[#166534] font-medium tabular-nums mt-0.5">
+                  Saving ₹{appliedDiscountRupees.toLocaleString('en-IN', { maximumFractionDigits: 2 })} on this order
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <motion.div
+          key={shakeNonce}
+          animate={
+            shakeNonce > 0 && hasError && !prefersReducedMotion
+              ? { x: [0, -5, 5, -3, 3, 0] }
+              : { x: 0 }
+          }
+          transition={{ duration: 0.28, ease: 'easeInOut' }}
+          className="flex gap-2"
+        >
+          <div className="relative flex-1 min-w-0">
+            <Tag
+              className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                hasError ? 'text-red-600' : 'text-gray-400'
+              }`}
+            />
+            <input
+              type="text"
+              value={couponInput}
+              onChange={e => onCouponInputChange(e.target.value.toUpperCase())}
+              onKeyDown={handleKeyDown}
+              placeholder={placeholder}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={hasError}
+              className={`w-full min-h-[40px] bg-white rounded-lg pl-8 pr-3 py-2 text-xs font-mono font-bold text-[#0A1E3F] uppercase placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:text-gray-400 focus:outline-none transition-colors border ${
+                hasError
+                  ? 'border-red-600/80 focus:border-red-700 bg-red-50/40'
+                  : 'border-[#D6CDB8] focus:border-[#0A1E3F]'
+              }`}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onApply}
+            disabled={validating}
+            className="min-h-[40px] px-4 py-2 rounded-lg bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-55 text-[#F4F0E6] text-xs font-bold tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {validating ? 'Checking...' : 'Apply'}
+          </button>
+        </motion.div>
+      )}
+
+      {feedback && feedback.type === 'error' && (
+        <div
+          role="alert"
+          className="mt-2 flex items-start gap-1.5 text-[11px] font-medium text-red-700 leading-snug"
+        >
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          <span>{feedback.text}</span>
+        </div>
+      )}
+    </div>
+  );
+}

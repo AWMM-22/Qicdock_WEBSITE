@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, Tag, X } from 'lucide-react';
+import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { getCartItems, saveCartItems, CartItem } from '../lib/cart';
 import airVentImg from '../assets/images/air_vent_mount.webp';
+import CouponInputBox from '../components/CouponInputBox';
+import CouponAppliedModal, { CouponAppliedPopupData } from '../components/CouponAppliedModal';
 
 declare global {
   interface Window {
@@ -42,6 +44,8 @@ export default function CartPage() {
     }
   });
   const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [couponShakeNonce, setCouponShakeNonce] = useState(0);
+  const [couponPopup, setCouponPopup] = useState<CouponAppliedPopupData | null>(null);
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [serverPricing, setServerPricing] = useState<ServerCartPricing | null>(null);
 
@@ -118,6 +122,13 @@ export default function CartPage() {
                 type: 'success',
                 text: data.message || `Coupon ${data.code} applied.`,
               });
+              const couponSavedInr = Number(((data.couponDiscountPaise || 0) / 100).toFixed(2));
+              const prepaidSavedInr = Number(((data.prepaidDiscountPaise || 0) / 100).toFixed(2));
+              setCouponPopup({
+                code: data.code,
+                savingsRupees: couponSavedInr > 0 ? couponSavedInr : prepaidSavedInr,
+                prepaidExtraRupees: couponSavedInr > 0 && prepaidSavedInr > 0 ? prepaidSavedInr : 0,
+              });
             }
           } else {
             setAppliedCoupon(null);
@@ -126,8 +137,9 @@ export default function CartPage() {
             } catch {}
             setCouponMessage({
               type: 'error',
-              text: data.message || 'This coupon code is invalid or expired.',
+              text: data.message || 'Wrong coupon code. Please check the code and try again.',
             });
+            setCouponShakeNonce(n => n + 1);
           }
         } else if (showMessage) {
           setCouponMessage(null);
@@ -135,6 +147,7 @@ export default function CartPage() {
       } catch {
         if (showMessage) {
           setCouponMessage({ type: 'error', text: 'Could not validate coupon right now. Please try again.' });
+          setCouponShakeNonce(n => n + 1);
         }
       } finally {
         setValidatingCoupon(false);
@@ -150,10 +163,13 @@ export default function CartPage() {
     }
   }, [couponsEnabled, cartItems, validateCartPricing]);
 
-  const handleApplyCoupon = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleApplyCoupon = async () => {
     const trimmed = couponInput.trim().toUpperCase();
-    if (!trimmed) return;
+    if (!trimmed) {
+      setCouponMessage({ type: 'error', text: 'Please enter a coupon code first.' });
+      setCouponShakeNonce(n => n + 1);
+      return;
+    }
     await validateCartPricing(trimmed, cartItems, true);
   };
 
@@ -161,6 +177,7 @@ export default function CartPage() {
     setAppliedCoupon(null);
     setCouponInput('');
     setCouponMessage(null);
+    setCouponPopup(null);
     try {
       sessionStorage.removeItem(APPLIED_COUPON_STORAGE_KEY);
     } catch {}
@@ -384,57 +401,26 @@ export default function CartPage() {
               <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-xl p-3 sm:p-3.5 shadow-2xs">
                 <h2 className="text-xs sm:text-sm font-bold text-[#0A1E3F] mb-2 uppercase tracking-wider pb-1.5 border-b border-[#E2DAC8]">Order Summary</h2>
 
-                {/* Single Coupon Code Box (shown only when COUPONS_ENABLED=true) */}
+                {/* Single Coupon Code Box (shown when COUPONS_ENABLED is on) */}
                 {couponsEnabled && (
-                  <div className="mb-3 pb-2.5 border-b border-[#E2DAC8]">
-                    <label className="block text-[10px] font-bold text-[#0A1E3F] uppercase tracking-wider mb-1">
-                      Have a Coupon Code?
-                    </label>
-                    <form onSubmit={handleApplyCoupon} className="flex gap-1.5">
-                      <div className="relative flex-1">
-                        <Tag className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={couponInput}
-                          onChange={e => setCouponInput(e.target.value.toUpperCase())}
-                          placeholder="Enter code"
-                          className="w-full bg-[#EBE5D9] border border-[#D6CDB8] rounded-lg pl-8 pr-2.5 py-1.5 text-xs font-mono font-bold text-[#0A1E3F] uppercase focus:outline-none focus:border-[#0A1E3F]"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        disabled={validatingCoupon || !couponInput.trim()}
-                        className="px-3 py-1.5 rounded-lg bg-[#0A1E3F] hover:bg-[#152B52] disabled:opacity-50 text-[#F4F0E6] text-[11px] font-bold uppercase tracking-wider cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        {validatingCoupon ? '...' : 'Apply'}
-                      </button>
-                    </form>
-
-                    {appliedCoupon && (
-                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
-                        <span className="font-semibold">
-                          Applied: <strong className="font-mono">{appliedCoupon}</strong>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleRemoveCoupon}
-                          className="text-emerald-700 hover:text-red-700 inline-flex items-center gap-0.5 font-semibold cursor-pointer"
-                        >
-                          <X className="w-3 h-3" /> Remove
-                        </button>
-                      </div>
-                    )}
-
-                    {couponMessage && (
-                      <p
-                        className={`mt-1 text-[11px] font-medium ${
-                          couponMessage.type === 'success' ? 'text-emerald-700' : 'text-red-700'
-                        }`}
-                      >
-                        {couponMessage.text}
-                      </p>
-                    )}
-                  </div>
+                  <CouponInputBox
+                    couponInput={couponInput}
+                    onCouponInputChange={val => {
+                      setCouponInput(val);
+                      if (couponMessage?.type === 'error') setCouponMessage(null);
+                    }}
+                    appliedCoupon={appliedCoupon}
+                    appliedDiscountRupees={
+                      serverPricing ? serverPricing.couponDiscountPaise / 100 : 0
+                    }
+                    validating={validatingCoupon}
+                    feedback={couponMessage}
+                    shakeNonce={couponShakeNonce}
+                    onApply={handleApplyCoupon}
+                    onRemove={handleRemoveCoupon}
+                    label="Have a coupon code?"
+                    placeholder="Enter coupon code"
+                  />
                 )}
 
                 <div className="space-y-1.5 mb-2 text-xs tabular-nums">
@@ -535,6 +521,8 @@ export default function CartPage() {
         )}
 
       </div>
+
+      <CouponAppliedModal data={couponPopup} onClose={() => setCouponPopup(null)} />
     </div>
   );
 }

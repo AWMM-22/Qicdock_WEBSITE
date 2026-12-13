@@ -49,10 +49,10 @@ test("verifyCashfreeWebhookSignature validates base64 HMAC-SHA256(timestamp + ra
   assert.equal(verifyCashfreeWebhookSignature(rawBody, "", validSig, secret), false);
 });
 
-test("isCouponsEnabled defaults to false when unset", () => {
+test("isCouponsEnabled defaults to true when unset and respects COUPONS_ENABLED=false kill switch", () => {
   const prev = process.env.COUPONS_ENABLED;
   delete process.env.COUPONS_ENABLED;
-  assert.equal(isCouponsEnabled(), false);
+  assert.equal(isCouponsEnabled(), true);
   process.env.COUPONS_ENABLED = "true";
   assert.equal(isCouponsEnabled(), true);
   process.env.COUPONS_ENABLED = "false";

@@ -22,11 +22,11 @@ let cachedServiceClient: SupabaseClient | null = null;
 let cachedServiceKeyUsed = "";
 
 /**
- * Feature flag: COUPONS_ENABLED (default false).
- * When false, checkout behaves 100% identically to before.
+ * Feature flag: COUPONS_ENABLED (defaults to true; set COUPONS_ENABLED=false to disable immediately).
  */
 export function isCouponsEnabled(): boolean {
-  return String(process.env.COUPONS_ENABLED || "false").trim().toLowerCase() === "true";
+  const raw = String(process.env.COUPONS_ENABLED ?? "true").trim().toLowerCase();
+  return raw !== "false" && raw !== "0" && raw !== "off";
 }
 
 /**

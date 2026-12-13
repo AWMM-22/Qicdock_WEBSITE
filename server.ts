@@ -3737,6 +3737,11 @@ async function startServer() {
     }
   });
 
+  // Ensure unmatched /api/* routes always return JSON (never SPA index.html)
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API route not found" });
+  });
+
   // Determine production mode (either explicit NODE_ENV=production or running compiled dist/server.cjs)
   const isProduction =
     process.env.NODE_ENV === "production" ||

@@ -301,6 +301,18 @@ export default function AdminPage() {
     return headers;
   };
 
+  const safeParseJson = async (res: Response): Promise<any | null> => {
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.toLowerCase().includes('application/json')) {
+      return null;
+    }
+    try {
+      return await res.json();
+    } catch {
+      return null;
+    }
+  };
+
   const verifyAdminAccess = async (accessToken?: string): Promise<boolean> => {
     try {
       const tokenToUse = accessToken || (await supabase.auth.getSession()).data.session?.access_token;
@@ -309,7 +321,7 @@ export default function AdminPage() {
         headers: { Authorization: `Bearer ${tokenToUse}` },
       });
       if (!res.ok) return false;
-      const data = await res.json();
+      const data = await safeParseJson(res);
       return Boolean(data?.isAdmin);
     } catch {
       return false;
@@ -374,13 +386,15 @@ export default function AdminPage() {
       const headers = await getBearerHeaders();
       const res = await fetch(`/api/analytics/stats?range=${analyticsRange}`, { headers });
       if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.stats) {
+        const data = await safeParseJson(res);
+        if (data?.success && data.stats) {
           setAnalyticsStats(data.stats);
         }
       }
     } catch (err) {
-      console.error('Failed to fetch analytics stats:', err);
+      if (!silent) {
+        console.error('Failed to fetch analytics stats:', err);
+      }
     } finally {
       if (!silent) setLoadingAnalytics(false);
     }
@@ -408,8 +422,8 @@ export default function AdminPage() {
       const headers = await getBearerHeaders();
       const res = await fetch('/api/leads', { headers });
       if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.leads) {
+        const data = await safeParseJson(res);
+        if (data?.success && data.leads) {
           setLeads(data.leads);
         }
       }
@@ -455,8 +469,10 @@ export default function AdminPage() {
       const headers = await getBearerHeaders();
       const res = await fetch('/api/orders', { headers });
       if (res.ok) {
-        const data = await res.json();
-        setOrders(data);
+        const data = await safeParseJson(res);
+        if (Array.isArray(data)) {
+          setOrders(data);
+        }
       }
     } catch (err) {
       console.error('Failed to fetch orders:', err);
@@ -473,8 +489,8 @@ export default function AdminPage() {
         method: 'POST',
         headers,
       });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const data = await safeParseJson(res);
+      if (res.ok && data?.success) {
         fetchOrders();
       }
     } catch (err: any) {
@@ -515,8 +531,8 @@ export default function AdminPage() {
       if (srOrderId) params.set('srOrderId', srOrderId);
 
       const res = await fetch(`/api/track-order/${encodeURIComponent(order.id)}?${params.toString()}`);
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const data = await safeParseJson(res);
+      if (res.ok && data?.success) {
         setOrders(prev =>
           prev.map(o =>
             o.id === order.id
