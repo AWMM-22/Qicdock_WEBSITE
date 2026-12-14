@@ -690,7 +690,7 @@ export default function AdminCouponsTab({ getBearerHeaders, products }: AdminCou
             )}
 
             <form onSubmit={handleSaveForm} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-3">
                 <div>
                   <label className="block font-semibold text-[#0A1E3F] mb-1">
                     Coupon Code *
@@ -713,15 +713,22 @@ export default function AdminCouponsTab({ getBearerHeaders, products }: AdminCou
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#0A1E3F] mb-1">
-                    Internal Note / Description
-                  </label>
-                  <input
-                    type="text"
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold text-[#0A1E3F]">
+                      Description / Terms &amp; Conditions{' '}
+                      <span className="font-normal text-gray-500">(shown under &ldquo;View T&amp;C&rdquo; in Cart)</span>
+                    </label>
+                    <span className="text-[11px] text-gray-400">
+                      {form.description.length}/1000
+                    </span>
+                  </div>
+                  <textarea
+                    rows={3}
+                    maxLength={1000}
                     value={form.description}
                     onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
-                    placeholder="Diwali campaign, influencer code, etc."
-                    className="w-full bg-white border border-[#D6CDB8] rounded-xl px-3 py-2 text-[#0A1E3F]"
+                    placeholder="e.g. Valid on orders above ₹999. Applicable once per customer. Cannot be combined with other coupon codes."
+                    className="w-full bg-white border border-[#D6CDB8] rounded-xl px-3 py-2 text-[#0A1E3F] resize-y leading-relaxed"
                   />
                 </div>
               </div>
@@ -899,19 +906,42 @@ export default function AdminCouponsTab({ getBearerHeaders, products }: AdminCou
 
               {/* Product Scope */}
               <div className="pt-1">
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label className="font-semibold text-[#0A1E3F]">
-                    Applicable Products (leave unchecked for site-wide)
+                    Applicable Products{' '}
+                    <span className="font-normal text-gray-500">
+                      (
+                      {form.applicable_product_ids.length === 0
+                        ? 'Site-wide — all products'
+                        : `${form.applicable_product_ids.length} of ${products.length} selected`}
+                      )
+                    </span>
                   </label>
-                  {form.applicable_product_ids.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setForm(p => ({ ...p, applicable_product_ids: [] }))}
-                      className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
-                    >
-                      Reset to Site-wide
-                    </button>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {form.applicable_product_ids.length < products.length && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm(p => ({
+                            ...p,
+                            applicable_product_ids: products.map(prod => prod.id),
+                          }))
+                        }
+                        className="text-[11px] font-semibold text-[#0A1E3F] hover:underline cursor-pointer"
+                      >
+                        Select All ({products.length})
+                      </button>
+                    )}
+                    {form.applicable_product_ids.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setForm(p => ({ ...p, applicable_product_ids: [] }))}
+                        className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
+                      >
+                        Clear All (Site-wide)
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="max-h-36 overflow-y-auto bg-white border border-[#D6CDB8] rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {products.map(prod => (

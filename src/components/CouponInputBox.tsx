@@ -1,12 +1,13 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { AlertCircle, CheckCircle2, Tag, X } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AlertCircle, CheckCircle2, ChevronDown, Tag, X } from 'lucide-react';
 
 interface CouponInputBoxProps {
   couponInput: string;
   onCouponInputChange: (val: string) => void;
   appliedCoupon: string | null;
   appliedDiscountRupees?: number;
+  appliedCouponDescription?: string | null;
   validating: boolean;
   feedback: { type: 'success' | 'error'; text: string } | null;
   shakeNonce: number;
@@ -19,13 +20,14 @@ interface CouponInputBoxProps {
 /**
  * Storefront coupon input shared across Cart & Checkout.
  * Handles invalid/empty codes cleanly with a subtle shake, explicit error text,
- * and a calm applied-state summary row.
+ * an applied-state summary row, and an expandable "View T&C" details panel.
  */
 export default function CouponInputBox({
   couponInput,
   onCouponInputChange,
   appliedCoupon,
   appliedDiscountRupees = 0,
+  appliedCouponDescription = null,
   validating,
   feedback,
   shakeNonce,
@@ -36,6 +38,13 @@ export default function CouponInputBox({
 }: CouponInputBoxProps) {
   const prefersReducedMotion = useReducedMotion();
   const hasError = feedback?.type === 'error';
+  const [showTerms, setShowTerms] = useState(false);
+
+  const trimmedDescription = appliedCouponDescription?.trim() || '';
+
+  useEffect(() => {
+    setShowTerms(false);
+  }, [appliedCoupon]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -63,22 +72,58 @@ export default function CouponInputBox({
       </div>
 
       {appliedCoupon ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-[#EEF6F0] border border-[#166534]/25 px-3 py-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0" />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#0A1E3F] leading-tight truncate">
-                <span className="font-mono tracking-wide">{appliedCoupon}</span>
-                <span aria-hidden="true" className="mx-1.5 text-gray-400 font-normal">·</span>
-                <span className="text-[#166534] font-semibold">Applied</span>
-              </p>
-              {appliedDiscountRupees > 0 && (
-                <p className="text-[11px] text-[#166534] font-medium tabular-nums mt-0.5">
-                  Saving ₹{appliedDiscountRupees.toLocaleString('en-IN', { maximumFractionDigits: 2 })} on this order
+        <div>
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-[#EEF6F0] border border-[#166534]/25 px-3 py-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#0A1E3F] leading-tight truncate">
+                  <span className="font-mono tracking-wide">{appliedCoupon}</span>
+                  <span aria-hidden="true" className="mx-1.5 text-gray-400 font-normal">·</span>
+                  <span className="text-[#166534] font-semibold">Applied</span>
                 </p>
-              )}
+                {appliedDiscountRupees > 0 && (
+                  <p className="text-[11px] text-[#166534] font-medium tabular-nums mt-0.5">
+                    Saving ₹{appliedDiscountRupees.toLocaleString('en-IN', { maximumFractionDigits: 2 })} on this order
+                  </p>
+                )}
+              </div>
             </div>
           </div>
+
+          {trimmedDescription && (
+            <div className="mt-1.5">
+              <button
+                type="button"
+                onClick={() => setShowTerms(prev => !prev)}
+                aria-expanded={showTerms}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0A1E3F]/75 hover:text-[#0A1E3F] underline underline-offset-2 decoration-[#0A1E3F]/35 hover:decoration-[#0A1E3F] transition-colors cursor-pointer"
+              >
+                <span>{showTerms ? 'Hide T&C' : 'View T&C'}</span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform duration-200 ${
+                    showTerms ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {showTerms && (
+                  <motion.div
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-1.5 rounded-lg bg-[#F4F0E6] border border-[#E2DAC8] px-3 py-2 text-[11px] text-[#0A1E3F]/85 leading-relaxed whitespace-pre-line">
+                      {trimmedDescription}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
         </div>
       ) : (
         <motion.div

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin_qicdock
+Disallow: /admin_quickdoc
+Disallow: /api/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /login
+Disallow: /orders
+Disallow: /thank-you
+
+Sitemap: https://www.qicdock.store/sitemap.xml

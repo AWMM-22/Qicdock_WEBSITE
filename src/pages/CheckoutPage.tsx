@@ -189,6 +189,7 @@ export default function CheckoutPage() {
     }
   });
   const [couponFeedback, setCouponFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [appliedCouponDescription, setAppliedCouponDescription] = useState<string | null>(null);
   const [couponShakeNonce, setCouponShakeNonce] = useState(0);
   const [couponPopup, setCouponPopup] = useState<CouponAppliedPopupData | null>(null);
   const [validatingCoupon, setValidatingCoupon] = useState(false);
@@ -340,6 +341,11 @@ export default function CheckoutPage() {
           if (data.valid && data.code) {
             setAppliedCoupon(data.code);
             setCouponInput(data.code);
+            setAppliedCouponDescription(
+              typeof data.description === 'string' && data.description.trim()
+                ? data.description.trim()
+                : null
+            );
             try {
               sessionStorage.setItem('qicdock_applied_coupon', data.code);
             } catch {}
@@ -361,6 +367,7 @@ export default function CheckoutPage() {
             }
           } else {
             setAppliedCoupon(null);
+            setAppliedCouponDescription(null);
             try {
               sessionStorage.removeItem('qicdock_applied_coupon');
             } catch {}
@@ -370,8 +377,11 @@ export default function CheckoutPage() {
             });
             setCouponShakeNonce(n => n + 1);
           }
-        } else if (showFeedback) {
-          setCouponFeedback(null);
+        } else {
+          setAppliedCouponDescription(null);
+          if (showFeedback) {
+            setCouponFeedback(null);
+          }
         }
       } catch {
         if (showFeedback) {
@@ -419,6 +429,7 @@ export default function CheckoutPage() {
 
   const handleRemoveCoupon = async () => {
     setAppliedCoupon(null);
+    setAppliedCouponDescription(null);
     setCouponInput('');
     setCouponFeedback(null);
     setCouponPopup(null);
@@ -1241,6 +1252,7 @@ export default function CheckoutPage() {
                   appliedDiscountRupees={
                     serverPricing ? serverPricing.couponDiscountPaise / 100 : 0
                   }
+                  appliedCouponDescription={appliedCouponDescription}
                   validating={validatingCoupon}
                   feedback={couponFeedback}
                   shakeNonce={couponShakeNonce}

@@ -44,17 +44,44 @@ export default function CartPage() {
     }
   });
   const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [appliedCouponDescription, setAppliedCouponDescription] = useState<string | null>(null);
   const [couponShakeNonce, setCouponShakeNonce] = useState(0);
   const [couponPopup, setCouponPopup] = useState<CouponAppliedPopupData | null>(null);
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [serverPricing, setServerPricing] = useState<ServerCartPricing | null>(null);
+  const [unlockedOfferCode, setUnlockedOfferCode] = useState<string | null>(() => {
+    try {
+      const saved = localStorage.getItem('qicdock_unlocked_coupon_code');
+      return saved ? saved.trim().toUpperCase() : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     const syncCart = () => {
       setCartItems(getCartItems());
     };
+    const handleOfferUnlocked = (event: Event) => {
+      const detail = (event as CustomEvent)?.detail;
+      const code =
+        typeof detail?.code === 'string' && detail.code.trim()
+          ? detail.code.trim().toUpperCase()
+          : (() => {
+              try {
+                return localStorage.getItem('qicdock_unlocked_coupon_code');
+              } catch {
+                return null;
+              }
+            })();
+      if (code) setUnlockedOfferCode(code);
+    };
     window.addEventListener('cartUpdated', syncCart);
-    return () => window.removeEventListener('cartUpdated', syncCart);
+    window.addEventListener('qicdockOfferUnlocked', handleOfferUnlocked);
+    return () => {
+      window.removeEventListener('cartUpdated', syncCart);
+      window.removeEventListener('qicdockOfferUnlocked', handleOfferUnlocked);
+    };
   }, []);
 
   // Fetch feature flag from backend
@@ -114,6 +141,11 @@ export default function CartPage() {
           if (data.valid && data.code) {
             setAppliedCoupon(data.code);
             setCouponInput(data.code);
+            setAppliedCouponDescription(
+              typeof data.description === 'string' && data.description.trim()
+                ? data.description.trim()
+                : null
+            );
             try {
               sessionStorage.setItem(APPLIED_COUPON_STORAGE_KEY, data.code);
             } catch {}
@@ -132,6 +164,7 @@ export default function CartPage() {
             }
           } else {
             setAppliedCoupon(null);
+            setAppliedCouponDescription(null);
             try {
               sessionStorage.removeItem(APPLIED_COUPON_STORAGE_KEY);
             } catch {}
@@ -141,8 +174,11 @@ export default function CartPage() {
             });
             setCouponShakeNonce(n => n + 1);
           }
-        } else if (showMessage) {
-          setCouponMessage(null);
+        } else {
+          setAppliedCouponDescription(null);
+          if (showMessage) {
+            setCouponMessage(null);
+          }
         }
       } catch {
         if (showMessage) {
@@ -175,6 +211,7 @@ export default function CartPage() {
 
   const handleRemoveCoupon = async () => {
     setAppliedCoupon(null);
+    setAppliedCouponDescription(null);
     setCouponInput('');
     setCouponMessage(null);
     setCouponPopup(null);
@@ -413,6 +450,7 @@ export default function CartPage() {
                     appliedDiscountRupees={
                       serverPricing ? serverPricing.couponDiscountPaise / 100 : 0
                     }
+                    appliedCouponDescription={appliedCouponDescription}
                     validating={validatingCoupon}
                     feedback={couponMessage}
                     shakeNonce={couponShakeNonce}
@@ -421,6 +459,27 @@ export default function CartPage() {
                     label="Have a coupon code?"
                     placeholder="Enter coupon code"
                   />
+                )}
+
+                {/* Quick helper when the user unlocked a coupon code via login */}
+                {couponsEnabled && unlockedOfferCode && !appliedCoupon && (
+                  <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-[#0A1E3F]">
+                    <span>
+                      Unlocked code:{' '}
+                      <strong className="font-mono font-bold">{unlockedOfferCode}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={validatingCoupon}
+                      onClick={() => {
+                        setCouponInput(unlockedOfferCode);
+                        validateCartPricing(unlockedOfferCode, cartItems, true);
+                      }}
+                      className="font-bold text-[#166534] hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      Apply {unlockedOfferCode}
+                    </button>
+                  </div>
                 )}
 
                 <div className="space-y-1.5 mb-2 text-xs tabular-nums">

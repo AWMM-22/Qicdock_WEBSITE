@@ -305,7 +305,10 @@ export default function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <main className="relative flex flex-col items-center overflow-hidden pt-1 pb-5 sm:pt-2 sm:pb-6 md:pt-4 md:pb-8">
+      <section aria-label="QICDOCK Modular Wireless Chargers" className="relative flex flex-col items-center overflow-hidden pt-1 pb-5 sm:pt-2 sm:pb-6 md:pt-4 md:pb-8">
+        <h1 className="sr-only">
+          QICDOCK Official Store — 25W Modular Magnetic Wireless Chargers for Car, Home &amp; Office
+        </h1>
         
         {/* Abstract Background Curves */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-[0.04]">
@@ -467,7 +470,7 @@ export default function HomePage() {
           </div>
 
         </div>
-      </main>
+      </section>
 
       {/* Shop By Categories Section with optimized spacing */}
       <section className="bg-[#EBE5D9] w-full pt-6 sm:pt-8 md:pt-9 pb-8 sm:pb-10 md:pb-12 border-t border-[#0A1E3F]/20 relative overflow-hidden">
@@ -927,7 +930,10 @@ export default function HomePage() {
                     <Plus className="w-5 h-5 absolute transition-transform duration-300 group-open:rotate-45" />
                   </div>
                 </summary>
-                <div className="px-4 sm:px-6 pb-4 sm:pb-6 text-gray-600 text-xs sm:text-sm leading-relaxed border-t border-[#E2DAC8] pt-3 sm:pt-4 mt-2">
+                <div
+                  data-nosnippet
+                  className="px-4 sm:px-6 pb-4 sm:pb-6 text-gray-600 text-xs sm:text-sm leading-relaxed border-t border-[#E2DAC8] pt-3 sm:pt-4 mt-2"
+                >
                   {faq.a}
                 </div>
               </details>

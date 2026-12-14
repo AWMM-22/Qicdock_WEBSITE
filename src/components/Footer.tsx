@@ -1,6 +1,11 @@
 import { Instagram, Youtube } from 'lucide-react';
 
-export default function Footer() {
+interface FooterProps {
+  onOpenDiscountSheet?: () => void;
+  offerLabel?: string;
+}
+
+export default function Footer({ onOpenDiscountSheet, offerLabel = 'Exclusive Offer' }: FooterProps) {
   return (
     <footer className="bg-[#EBE5D9] pt-0 pb-24 sm:pb-28 md:pb-6 px-3 sm:px-6 lg:px-10 border-t border-[#E2DAC8] text-[#0A1E3F]">
       <div className="max-w-[1400px] mx-auto text-center">
@@ -42,6 +47,18 @@ export default function Footer() {
           </p>
           <p className="text-[10px] sm:text-xs text-gray-600 font-medium">
             Support: <a href="mailto:customercare@qicdock.in" className="text-[#0A1E3F] hover:underline transition-colors">customercare@qicdock.in</a> <span className="mx-1.5 text-gray-400">|</span> <a href="tel:9619149139" className="text-[#0A1E3F] font-semibold hover:underline transition-colors">9619149139</a>
+            {onOpenDiscountSheet && (
+              <>
+                <span className="mx-1.5 text-gray-400">|</span>
+                <button
+                  type="button"
+                  onClick={onOpenDiscountSheet}
+                  className="text-[#0A1E3F] font-semibold hover:underline transition-colors cursor-pointer"
+                >
+                  {offerLabel}
+                </button>
+              </>
+            )}
           </p>
         </div>
 

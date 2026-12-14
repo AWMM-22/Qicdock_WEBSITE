@@ -31,6 +31,20 @@ import {
   createAdminCoupon,
   updateAdminCoupon,
 } from "./src/lib/coupons/service";
+import {
+  getActiveStorefrontOffer,
+  listAdminOfferTemplates,
+  createAdminOfferTemplate,
+  updateAdminOfferTemplate,
+  deleteAdminOfferTemplate,
+} from "./src/lib/offers/service";
+import {
+  SITE_ORIGIN,
+  SEO_LEGACY_REDIRECTS,
+  SITEMAP_URLS,
+  resolveRouteSeo,
+  injectRouteSeoIntoHtml,
+} from "./src/lib/seo";
 
 dotenv.config();
 
@@ -140,6 +154,58 @@ async function startServer() {
   // Trust proxy hop count for Render + Cloudflare (never boolean true; verify req.ip logs in prod)
   const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS || 2);
   app.set("trust proxy", Number.isFinite(trustProxyHops) && trustProxyHops >= 0 ? trustProxyHops : 2);
+
+  // Canonical SEO redirects (301): apex qicdock.store -> www.qicdock.store & legacy alias paths
+  app.use((req, res, next) => {
+    const rawHost = String(req.headers.host || "").toLowerCase().split(":")[0];
+    if (rawHost === "qicdock.store") {
+      return res.redirect(301, `${SITE_ORIGIN}${req.originalUrl}`);
+    }
+    if (req.method === "GET" || req.method === "HEAD") {
+      const legacyTarget = SEO_LEGACY_REDIRECTS[req.path];
+      if (legacyTarget) {
+        const qs = req.originalUrl.includes("?")
+          ? req.originalUrl.slice(req.originalUrl.indexOf("?"))
+          : "";
+        return res.redirect(301, `${legacyTarget}${qs}`);
+      }
+    }
+    next();
+  });
+
+  // Explicit robots.txt & sitemap.xml routes (always available with proper Content-Type)
+  app.get("/robots.txt", (_req, res) => {
+    res.type("text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.send(
+      [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin_qicdock",
+        "Disallow: /admin_quickdoc",
+        "Disallow: /api/",
+        "Disallow: /cart",
+        "Disallow: /checkout",
+        "Disallow: /login",
+        "Disallow: /orders",
+        "Disallow: /thank-you",
+        "",
+        `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
+      ].join("\n")
+    );
+  });
+
+  app.get("/sitemap.xml", (_req, res) => {
+    res.type("application/xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    const entries = SITEMAP_URLS.map(
+      (u) =>
+        `  <url>\n    <loc>${SITE_ORIGIN}${u.path}</loc>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+    ).join("\n");
+    res.send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
+    );
+  });
 
   // Middleware (preserve rawBody UTF-8 string for Razorpay & Cashfree HMAC webhook verification)
   app.use(cors());
@@ -1920,6 +1986,54 @@ async function startServer() {
     if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
 
     const result = await updateAdminCoupon(req.params.id, req.body || {}, authenticatedEmail);
+    return res.status(result.status).json(result.body);
+  });
+
+  // Public Storefront Active Offer Popup Endpoint (coupon code revealed only to signed-in users)
+  app.get("/api/offers/active", async (req, res) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      const { authenticatedEmail } = await verifyRequestUser(req);
+      const result = await getActiveStorefrontOffer({
+        includeCouponCode: Boolean(authenticatedEmail),
+      });
+      return res.status(result.status).json(result.body);
+    } catch (err: any) {
+      console.error("[Offers Active Error]:", err);
+      return res.status(500).json({ active: false, offer: null });
+    }
+  });
+
+  // Admin Offer Templates CRUD Endpoints (protected by verifyRequestUser + ADMIN_EMAILS)
+  app.get("/api/admin/offers", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await listAdminOfferTemplates();
+    return res.status(result.status).json(result.body);
+  });
+
+  app.post("/api/admin/offers", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await createAdminOfferTemplate(req.body || {});
+    return res.status(result.status).json(result.body);
+  });
+
+  app.patch("/api/admin/offers/:id", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await updateAdminOfferTemplate(req.params.id, req.body || {});
+    return res.status(result.status).json(result.body);
+  });
+
+  app.delete("/api/admin/offers/:id", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await deleteAdminOfferTemplate(req.params.id);
     return res.status(result.status).json(result.body);
   });
 
@@ -3767,6 +3881,7 @@ async function startServer() {
     );
     app.use(
       express.static(distPath, {
+        index: false,
         maxAge: "7d",
         setHeaders: (res, filePath) => {
           if (filePath.endsWith(".html")) {
@@ -3777,9 +3892,26 @@ async function startServer() {
         },
       })
     );
-    app.get("*", (_req, res) => {
-      res.setHeader("Cache-Control", "no-cache");
-      res.sendFile(path.join(distPath, "index.html"));
+
+    const indexHtmlPath = path.join(distPath, "index.html");
+    let cachedIndexHtml: string | null = null;
+    app.get("*", (req, res) => {
+      try {
+        if (!cachedIndexHtml) {
+          cachedIndexHtml = fs.readFileSync(indexHtmlPath, "utf-8");
+        }
+        const routeSeo = resolveRouteSeo(req.path);
+        const enrichedHtml = injectRouteSeoIntoHtml(cachedIndexHtml, req.path);
+        res.setHeader("Cache-Control", "no-cache");
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        if (routeSeo.robots.includes("noindex")) {
+          res.setHeader("X-Robots-Tag", "noindex, nofollow");
+        }
+        res.send(enrichedHtml);
+      } catch {
+        res.setHeader("Cache-Control", "no-cache");
+        res.sendFile(indexHtmlPath);
+      }
     });
   } else {
     let viteMiddlewares: express.RequestHandler | null = null;

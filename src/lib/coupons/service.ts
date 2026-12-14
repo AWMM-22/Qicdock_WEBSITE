@@ -375,6 +375,7 @@ export async function validateCouponAndPreviewPricing(params: {
       valid: true,
       code: validCoupon.code,
       couponId: validCoupon.id,
+      description: validCoupon.description ? validCoupon.description.trim() : null,
       stacksWithPrepaid: validCoupon.stacks_with_prepaid,
       allowCod: validCoupon.allow_cod,
       subtotalPaise: pricing.subtotalPaise,
@@ -865,9 +866,14 @@ export async function createAdminCoupon(payload: any, adminEmail: string) {
     return { status: 400, body: { error: "expires_at must be after starts_at." } };
   }
 
+  const cleanDescription = payload?.description ? String(payload.description).trim() : null;
+  if (cleanDescription && cleanDescription.length > 1000) {
+    return { status: 400, body: { error: "Description / T&C must be 1000 characters or fewer." } };
+  }
+
   const record = {
     code,
-    description: payload?.description ? String(payload.description).trim() : null,
+    description: cleanDescription,
     discount_type: discountType,
     discount_value: discountValue,
     max_discount_paise: discountType === "percentage" ? maxDiscountPaise : null,
@@ -1020,7 +1026,11 @@ export async function updateAdminCoupon(couponId: string, payload: any, adminEma
     updates.max_total_uses = nextCap;
   }
   if (payload.description !== undefined) {
-    updates.description = payload.description ? String(payload.description).trim() : null;
+    const cleanDescription = payload.description ? String(payload.description).trim() : null;
+    if (cleanDescription && cleanDescription.length > 1000) {
+      return { status: 400, body: { error: "Description / T&C must be 1000 characters or fewer." } };
+    }
+    updates.description = cleanDescription;
   }
   if (payload.allow_cod !== undefined) updates.allow_cod = Boolean(payload.allow_cod);
   if (payload.stacks_with_prepaid !== undefined) {
