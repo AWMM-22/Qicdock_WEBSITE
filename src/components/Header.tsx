@@ -1,12 +1,22 @@
 import { useState, useEffect, useRef } from 'react';
-import { Search, User, ShoppingBag, Menu, X, ChevronRight, Zap, Shield, Sparkles, LogOut, Package, ArrowRight, ArrowLeft, MessageSquare, Tag } from 'lucide-react';
+import { Search, User, ShoppingBag, Menu, X, ChevronRight, Zap, Shield, LogOut, Package, ArrowRight, MessageSquare } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getCartCount } from '../lib/cart';
 import brandLogo from '../assets/images/qicdocklogo.png';
 import { searchEngine, SearchResult } from '../lib/searchEngine';
 
-export default function Header() {
+export interface HeaderCouponOffer {
+  name?: string;
+  discountLabel?: string | null;
+}
+
+interface HeaderProps {
+  activeOffer?: HeaderCouponOffer | null;
+  onOpenOfferSheet?: () => void;
+}
+
+export default function Header({ activeOffer = null, onOpenOfferSheet }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -100,6 +110,23 @@ export default function Header() {
 
   const popularSearches = ['Fronx', 'Wireless Charger', 'All in One', 'Air Vent', 'Table Stand', 'Ertiga', 'Swift'];
 
+  const isAdminRoute =
+    location.pathname.startsWith('/admin_qicdock') ||
+    location.pathname.startsWith('/admin_quickdoc');
+  const showOfferTicker = !isAdminRoute && Boolean(activeOffer);
+  const tickerDiscountLabel =
+    activeOffer?.discountLabel && activeOffer.discountLabel.trim()
+      ? activeOffer.discountLabel.trim()
+      : '₹1,000 OFF';
+
+  const handleOpenOfferFromTicker = () => {
+    setMobileMenuOpen(false);
+    setIsSearchOpen(false);
+    if (onOpenOfferSheet) {
+      onOpenOfferSheet();
+    }
+  };
+
   return (
     <header 
       className={`sticky top-0 z-50 w-full transition-all duration-300 pointer-events-none ${
@@ -110,10 +137,14 @@ export default function Header() {
       <div 
         className={`pointer-events-auto transition-all duration-300 relative ${
           isScrolled 
-            ? 'max-w-[1360px] mx-auto bg-[#FAF7F0]/95 backdrop-blur-xl border-2 border-[#D6CDB8] rounded-2xl md:rounded-full shadow-[0_14px_36px_rgba(10,30,63,0.18)] px-4 sm:px-6' 
-            : 'w-full bg-[#F4F0E6]/95 backdrop-blur-md border-b border-[#E2DAC8] px-3 sm:px-6 lg:px-10'
+            ? `max-w-[1360px] mx-auto bg-[#FAF7F0]/95 backdrop-blur-xl border-2 border-[#D6CDB8] ${showOfferTicker ? 'rounded-2xl' : 'rounded-2xl md:rounded-full'} shadow-[0_14px_36px_rgba(10,30,63,0.18)]`
+            : 'w-full bg-[#F4F0E6]/95 backdrop-blur-md border-b border-[#E2DAC8]'
         }`}
       >
+        {/* Main Navigation Row */}
+        <div className={`relative ${
+          isScrolled ? 'px-4 sm:px-6' : 'px-3 sm:px-6 lg:px-10'
+        }`}>
         {/* Dynamic Navy Blue Reading Progress Indicator */}
         <div className={`absolute bottom-0 left-4 right-4 h-[2.5px] bg-transparent pointer-events-none overflow-hidden z-20 ${isScrolled ? 'rounded-full' : ''}`}>
           <div 
@@ -271,7 +302,53 @@ export default function Header() {
             {mobileMenuOpen ? <X className="w-5 h-5 text-[#0A1E3F]" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
-      </div>
+        </div>
+        </div>
+
+        {/* Connected Full-Length Merry Christmas Disclaimer Strip (Tap to Unlock Code via Mobile Number) */}
+        {showOfferTicker && (
+          <button
+            type="button"
+            onClick={handleOpenOfferFromTicker}
+            title={`Merry Christmas! Get ${tickerDiscountLabel} — Tap to get your code`}
+            aria-label={`Merry Christmas! Get ${tickerDiscountLabel}. Tap to enter your mobile number and get your coupon code.`}
+            className={`w-full block bg-[#14223B] hover:bg-[#192A48] text-[#EAE1D0] border-t border-[#2A3F66] overflow-hidden transition-colors cursor-pointer font-jakarta antialiased ${
+              isScrolled ? 'rounded-b-[14px]' : ''
+            }`}
+          >
+            <div className="h-7 sm:h-8 flex items-center overflow-hidden select-none">
+              <div className="animate-coupon-marquee">
+                {[0, 1].map((trackIdx) => (
+                  <div
+                    key={trackIdx}
+                    aria-hidden={trackIdx === 1}
+                    className="flex items-center shrink-0"
+                  >
+                    {[0, 1, 2, 3, 4, 5].map((itemIdx) => (
+                      <span
+                        key={itemIdx}
+                        className="inline-flex items-center gap-2.5 px-5 text-[11px] sm:text-xs font-semibold tracking-wide text-[#EAE1D0]/95 whitespace-nowrap"
+                      >
+                        <span className="font-extrabold tracking-wider text-[#F5D68E]">
+                          MERRY CHRISTMAS!
+                        </span>
+                        <span aria-hidden="true" className="text-[#EAE1D0]/40">•</span>
+                        <span>
+                          GET <strong className="font-extrabold text-[#EAE1D0]">{tickerDiscountLabel}</strong> ON YOUR ORDER
+                        </span>
+                        <span aria-hidden="true" className="text-[#EAE1D0]/40">•</span>
+                        <span className="font-bold text-[#EAE1D0] underline underline-offset-2 decoration-[#EAE1D0]/55">
+                          TAP TO GET CODE
+                        </span>
+                        <span aria-hidden="true" className="text-[#EAE1D0]/40">•</span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </button>
+        )}
 
       {/* Live Search Results Dropdown */}
       {isSearchOpen && searchQuery.trim().length > 0 && (

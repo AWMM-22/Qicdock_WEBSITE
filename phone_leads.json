@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lead_offer_1797325202984_5sbd",
+    "phone": "9876543210",
+    "formattedPhone": "+91 98765 43210",
+    "brand": "Offer Popup",
+    "model": "CHRITMAS1000",
+    "productId": "offer-popup",
+    "productName": "Merry Christmas Offer",
+    "consentGiven": true,
+    "consentText": "Claimed discount coupon via storefront offer popup",
+    "consentTimestamp": "2026-12-15T09:00:02.984Z",
+    "status": "New",
+    "createdAt": "2026-12-15T09:00:02.984Z"
+  }
+]

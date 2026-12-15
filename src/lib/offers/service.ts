@@ -33,16 +33,18 @@ export interface PublicActiveOffer {
   subheadline: string;
   buttonText: string;
   couponCode: string | null;
+  discountLabel?: string | null;
 }
 
 export const DEFAULT_OFFER_FALLBACK = {
   id: "default-fallback",
-  name: "Default First-Order Offer",
-  headline: "Unlock 5% off + an extra 2% off your first order.",
+  name: "Merry Christmas Offer",
+  headline: "Merry Christmas! Unlock ₹1,000 off your order.",
   subheadline:
-    "Takes 5 seconds. Enter your mobile number and sign in to unlock your exclusive coupon code.",
-  buttonText: "Yes, Unlock 7% Off",
-  couponCode: "TEST10",
+    "Takes 5 seconds. Enter your mobile number to unlock your exclusive coupon code.",
+  buttonText: "Yes, Unlock ₹1,000 Off",
+  couponCode: "CHRITMAS1000",
+  discountLabel: "₹1,000 OFF" as string | null,
 };
 
 const UUID_REGEX =
@@ -210,14 +212,38 @@ export async function getActiveStorefrontOffer(options: {
   }
 
   let resolvedCode: string | null = activeRow.coupon_code || null;
+  let discountLabel: string | null = null;
+
+  const formatCouponShortLabel = (c: {
+    discount_type?: string | null;
+    discount_value?: number | null;
+  } | null): string | null => {
+    if (!c || !c.discount_value) return null;
+    if (c.discount_type === "fixed") {
+      const inr = Math.round(Number(c.discount_value) / 100);
+      return inr > 0 ? `₹${inr.toLocaleString("en-IN")} OFF` : null;
+    }
+    return `${c.discount_value}% OFF`;
+  };
+
   if (activeRow.coupon_id) {
     const { data: linkedCoupon } = await db
       .from("coupons")
-      .select("code")
+      .select("code, discount_type, discount_value")
       .eq("id", activeRow.coupon_id)
       .maybeSingle();
     if (linkedCoupon?.code) {
       resolvedCode = linkedCoupon.code;
+      discountLabel = formatCouponShortLabel(linkedCoupon);
+    }
+  } else if (resolvedCode) {
+    const { data: matchedByCode } = await db
+      .from("coupons")
+      .select("code, discount_type, discount_value")
+      .eq("code", resolvedCode)
+      .maybeSingle();
+    if (matchedByCode) {
+      discountLabel = formatCouponShortLabel(matchedByCode);
     }
   }
 
@@ -235,6 +261,7 @@ export async function getActiveStorefrontOffer(options: {
         couponCode: options.includeCouponCode
           ? resolvedCode || DEFAULT_OFFER_FALLBACK.couponCode
           : null,
+        discountLabel,
       },
     },
   };

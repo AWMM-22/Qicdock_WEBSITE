@@ -82,7 +82,7 @@ INSERT INTO public.offer_templates (
 SELECT
   'Default First-Order Offer',
   'Unlock 5% off + an extra 2% off your first order.',
-  'Takes 5 seconds. Enter your mobile number and sign in to unlock your exclusive coupon code.',
+  'Takes 5 seconds. Enter your mobile number to unlock your exclusive coupon code.',
   'Yes, Unlock 7% Off',
   (SELECT id FROM public.coupons WHERE code = 'TEST10' LIMIT 1),
   'TEST10',

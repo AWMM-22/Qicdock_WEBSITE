@@ -1,5 +1,5 @@
 import React, { useEffect, useState, Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
@@ -15,7 +15,6 @@ import DiscountBottomSheet, {
 } from './components/DiscountBottomSheet';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { InventoryProvider } from './context/InventoryContext';
-import { supabase } from './lib/supabase';
 import { trackPageView, trackHeartbeat } from './lib/analytics';
 import { resolveRouteSeo, SITE_ORIGIN, DEFAULT_OG_IMAGE } from './lib/seo';
 
@@ -160,92 +159,32 @@ interface ActiveStorefrontOfferState {
     subheadline: string;
     buttonText: string;
     couponCode: string | null;
+    discountLabel?: string | null;
   } | null;
 }
 
 function StorefrontDiscountLayer({
   forceOpenTrigger,
-  onOfferAvailabilityChange,
+  forceOpenStep,
+  offerLoading,
+  offerState,
 }: {
   forceOpenTrigger: number;
-  onOfferAvailabilityChange?: (info: { active: boolean; name?: string }) => void;
+  forceOpenStep: 1 | 2;
+  offerLoading: boolean;
+  offerState: ActiveStorefrontOfferState;
 }) {
   const { user, isLoading } = useAuth();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
 
-  const [offerLoading, setOfferLoading] = useState(true);
-  const [offerState, setOfferState] = useState<ActiveStorefrontOfferState>({
-    active: true,
-    offer: {
-      id: 'default-fallback',
-      name: 'Exclusive Offer',
-      headline: DEFAULT_OFFER_HEADLINE,
-      subheadline: DEFAULT_OFFER_SUBHEADLINE,
-      buttonText: DEFAULT_OFFER_BUTTON_TEXT,
-      couponCode: null,
-    },
-  });
-
-  useEffect(() => {
-    if (isLoading) return;
-    let cancelled = false;
-
-    const loadActiveOffer = async () => {
-      setOfferLoading(true);
-      try {
-        const headers: Record<string, string> = {};
-        if (user) {
-          const { data: { session } } = await supabase.auth.getSession();
-          if (session?.access_token) {
-            headers['Authorization'] = `Bearer ${session.access_token}`;
-          }
-        }
-        const res = await fetch('/api/offers/active', { headers, cache: 'no-store' });
-        if (!res.ok) {
-          if (!cancelled) setOfferLoading(false);
-          return;
-        }
-        const data = await res.json().catch(() => null);
-        if (!cancelled && data && typeof data.active === 'boolean') {
-          setOfferState({
-            active: data.active,
-            offer: data.offer || null,
-          });
-          onOfferAvailabilityChange?.({
-            active: Boolean(data.active && data.offer),
-            name: data.offer?.name,
-          });
-        }
-      } catch {
-        // Keep graceful fallback offer if network hiccups
-      } finally {
-        if (!cancelled) setOfferLoading(false);
-      }
-    };
-
-    loadActiveOffer();
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id, isLoading]);
-
-  const isExcludedRoute =
+  const isAdminRoute =
     pathname.startsWith('/admin_qicdock') ||
-    pathname.startsWith('/admin_quickdoc') ||
+    pathname.startsWith('/admin_quickdoc');
+  const isAutoExcludedRoute =
+    isAdminRoute ||
     pathname === '/login' ||
     pathname === '/checkout' ||
     pathname === '/thank-you';
-
-  const handleRequestLogin = (phone: string) => {
-    navigate('/login', {
-      state: {
-        from: { pathname: pathname === '/login' ? '/' : pathname },
-        fromOfferSheet: true,
-        offerPhone: phone,
-      },
-    });
-  };
 
   const handleDiscountUnlocked = (payload: DiscountUnlockedPayload) => {
     try {
@@ -263,24 +202,70 @@ function StorefrontDiscountLayer({
       isLoggedIn={Boolean(user)}
       authLoading={isLoading}
       offerLoading={offerLoading}
-      disabled={isExcludedRoute || !activeOffer}
+      disabled={isAdminRoute || !activeOffer}
+      autoTriggerDisabled={isAutoExcludedRoute}
       headline={activeOffer?.headline || DEFAULT_OFFER_HEADLINE}
       subheadline={activeOffer?.subheadline || DEFAULT_OFFER_SUBHEADLINE}
       buttonText={activeOffer?.buttonText || DEFAULT_OFFER_BUTTON_TEXT}
       rewardCode={activeOffer?.couponCode || DEFAULT_REWARD_COUPON_CODE}
       forceOpenTrigger={forceOpenTrigger}
-      onRequestLogin={handleRequestLogin}
+      forceOpenStep={forceOpenStep}
       onDiscountUnlocked={handleDiscountUnlocked}
     />
   );
 }
 
 export default function App() {
-  const [discountSheetTrigger, setDiscountSheetTrigger] = useState(0);
-  const [offerAvailability, setOfferAvailability] = useState<{ active: boolean; name?: string }>({
-    active: true,
-    name: 'Exclusive Offer',
+  const [discountSheetRequest, setDiscountSheetRequest] = useState<{ count: number; step: 1 | 2 }>({
+    count: 0,
+    step: 1,
   });
+  const [offerLoading, setOfferLoading] = useState(true);
+  const [offerState, setOfferState] = useState<ActiveStorefrontOfferState>({
+    active: true,
+    offer: {
+      id: 'default-fallback',
+      name: 'Merry Christmas Offer',
+      headline: DEFAULT_OFFER_HEADLINE,
+      subheadline: DEFAULT_OFFER_SUBHEADLINE,
+      buttonText: DEFAULT_OFFER_BUTTON_TEXT,
+      couponCode: null,
+      discountLabel: '₹1,000 OFF',
+    },
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadActiveOffer = async () => {
+      setOfferLoading(true);
+      try {
+        const res = await fetch('/api/offers/active', { cache: 'no-store' });
+        if (!res.ok) {
+          if (!cancelled) setOfferLoading(false);
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (!cancelled && data && typeof data.active === 'boolean') {
+          setOfferState({
+            active: data.active,
+            offer: data.offer || null,
+          });
+        }
+      } catch {
+        // Keep graceful fallback offer if network hiccups
+      } finally {
+        if (!cancelled) setOfferLoading(false);
+      }
+    };
+
+    loadActiveOffer();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const liveOffer = offerState.active ? offerState.offer : null;
 
   return (
     <AuthProvider>
@@ -289,7 +274,21 @@ export default function App() {
           <ScrollToTop />
           <RouteSeoManager />
           <div className="min-h-screen bg-[#F4F0E6] text-[#0A1E3F] flex flex-col font-['Ubuntu',sans-serif] selection:bg-[#0A1E3F] selection:text-[#F4F0E6]">
-          <Header />
+          <Header
+            activeOffer={
+              liveOffer
+                ? {
+                    name: liveOffer.name,
+                    discountLabel: liveOffer.discountLabel,
+                  }
+                : null
+            }
+            onOpenOfferSheet={
+              liveOffer
+                ? () => setDiscountSheetRequest((prev) => ({ count: prev.count + 1, step: 2 }))
+                : undefined
+            }
+          />
           <main className="flex-1 w-full overflow-x-clip">
             <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-3 border-[#0A1E3F]/20 border-t-[#0A1E3F] rounded-full animate-spin" /></div>}>
               <Routes>
@@ -334,15 +333,19 @@ export default function App() {
           </main>
           <Footer
             onOpenDiscountSheet={
-              offerAvailability.active ? () => setDiscountSheetTrigger(n => n + 1) : undefined
+              liveOffer
+                ? () => setDiscountSheetRequest((prev) => ({ count: prev.count + 1, step: 1 }))
+                : undefined
             }
-            offerLabel={offerAvailability.name || 'Exclusive Offer'}
+            offerLabel={liveOffer?.name || 'Exclusive Offer'}
           />
           <BottomNav />
           <CarFinderChatbot />
           <StorefrontDiscountLayer
-            forceOpenTrigger={discountSheetTrigger}
-            onOfferAvailabilityChange={setOfferAvailability}
+            forceOpenTrigger={discountSheetRequest.count}
+            forceOpenStep={discountSheetRequest.step}
+            offerLoading={offerLoading}
+            offerState={offerState}
           />
         </div>
       </BrowserRouter>

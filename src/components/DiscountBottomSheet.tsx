@@ -4,15 +4,14 @@ import { X, Check, Copy } from 'lucide-react';
 
 export const DISCOUNT_SHEET_DISMISSED_KEY = 'qicdock_discount_sheet_dismissed';
 export const DISCOUNT_SHEET_CLAIMED_KEY = 'qicdock_discount_sheet_claimed';
-export const DISCOUNT_PENDING_CLAIM_KEY = 'qicdock_pending_offer_claim';
 export const DISCOUNT_OFFER_PHONE_KEY = 'qicdock_offer_phone';
 export const DISCOUNT_UNLOCKED_CODE_KEY = 'qicdock_unlocked_coupon_code';
 
-export const DEFAULT_REWARD_COUPON_CODE = 'TEST10';
-export const DEFAULT_OFFER_HEADLINE = 'Unlock 5% off + an extra 2% off your first order.';
+export const DEFAULT_REWARD_COUPON_CODE = 'CHRITMAS1000';
+export const DEFAULT_OFFER_HEADLINE = 'Merry Christmas! Unlock ₹1,000 off your order.';
 export const DEFAULT_OFFER_SUBHEADLINE =
-  'Takes 5 seconds. Enter your mobile number and sign in to unlock your exclusive coupon code.';
-export const DEFAULT_OFFER_BUTTON_TEXT = 'Yes, Unlock 7% Off';
+  'Takes 5 seconds. Enter your mobile number to unlock your exclusive coupon code.';
+export const DEFAULT_OFFER_BUTTON_TEXT = 'Yes, Unlock ₹1,000 Off';
 
 export interface DiscountUnlockedPayload {
   code: string;
@@ -26,37 +25,51 @@ export interface DiscountBottomSheetProps {
   authLoading?: boolean;
   /** Whether the active offer template is still loading from the server */
   offerLoading?: boolean;
-  /** Disable auto-triggering on specific routes (e.g. admin, checkout, login) or when no offer is active */
+  /** Disable sheet completely (e.g. admin routes or when no offer is active) */
   disabled?: boolean;
+  /** Disable only automatic 5s/30%-scroll popup (still allows manual tap from header/footer) */
+  autoTriggerDisabled?: boolean;
   /** Step 1 main headline (configured from Admin Offer Templates) */
   headline?: string;
   /** Step 1 secondary headline / subtext (configured from Admin Offer Templates) */
   subheadline?: string;
   /** Step 1 primary CTA button text (configured from Admin Offer Templates) */
   buttonText?: string;
-  /** Coupon code revealed after login (linked to active offer template) */
+  /** Fallback coupon code if claim endpoint falls back */
   rewardCode?: string;
-  /** Optional counter prop: incrementing this manually re-opens the sheet at Step 1 for testing/preview */
+  /** Optional counter prop: incrementing this manually re-opens the sheet */
   forceOpenTrigger?: number;
-  /** Called when the user submits their mobile number in Step 2 and should be sent to /login */
-  onRequestLogin?: (phone: string) => void;
-  /** Callback fired once the user completes login and the coupon code is revealed */
+  /** Step to open on when forceOpenTrigger increments (1 = intro offer card, 2 = mobile number input) */
+  forceOpenStep?: 1 | 2;
+  /** Callback fired once the user enters their mobile number and the coupon code is revealed */
   onDiscountUnlocked?: (payload: DiscountUnlockedPayload) => void;
 }
 
 type SheetStep = 1 | 2 | 3;
+
+function normalizeIndianMobile(input: string): string | null {
+  const digits = input.replace(/\D/g, '');
+  let normalized = digits;
+  if (digits.length === 12 && digits.startsWith('91')) {
+    normalized = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    normalized = digits.slice(1);
+  }
+  return /^[6-9]\d{9}$/.test(normalized) ? normalized : null;
+}
 
 export default function DiscountBottomSheet({
   isLoggedIn = false,
   authLoading = false,
   offerLoading = false,
   disabled = false,
+  autoTriggerDisabled = false,
   headline = DEFAULT_OFFER_HEADLINE,
   subheadline = DEFAULT_OFFER_SUBHEADLINE,
   buttonText = DEFAULT_OFFER_BUTTON_TEXT,
   rewardCode = DEFAULT_REWARD_COUPON_CODE,
   forceOpenTrigger = 0,
-  onRequestLogin,
+  forceOpenStep = 1,
   onDiscountUnlocked,
 }: DiscountBottomSheetProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -65,6 +78,8 @@ export default function DiscountBottomSheet({
   const [step, setStep] = useState<SheetStep>(1);
   const [mobileInput, setMobileInput] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
+  const [claiming, setClaiming] = useState(false);
+  const [revealedCode, setRevealedCode] = useState<string>(rewardCode);
   const [copiedCode, setCopiedCode] = useState(false);
 
   const hasAutoTriggeredRef = useRef(false);
@@ -86,50 +101,19 @@ export default function DiscountBottomSheet({
     }
   };
 
-  const hasPendingLoginClaim = (): boolean => {
-    try {
-      return sessionStorage.getItem(DISCOUNT_PENDING_CLAIM_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  };
-
   // Manual preview / re-open trigger via forceOpenTrigger counter
   useEffect(() => {
     if (disabled || offerLoading) return;
     if (forceOpenTrigger > 0 && forceOpenTrigger !== lastForceTriggerRef.current) {
       lastForceTriggerRef.current = forceOpenTrigger;
-      setStep(1);
+      setStep(forceOpenStep);
       setMobileInput('');
       setInputError(null);
+      setClaiming(false);
       setCopiedCode(false);
       setIsOpen(true);
     }
-  }, [forceOpenTrigger, disabled, offerLoading]);
-
-  // Post-login code reveal: when the user returns logged-in after submitting their mobile number
-  useEffect(() => {
-    if (authLoading || offerLoading || disabled || !isLoggedIn) return;
-    if (!hasPendingLoginClaim()) return;
-
-    let savedPhone: string | undefined;
-    try {
-      savedPhone = sessionStorage.getItem(DISCOUNT_OFFER_PHONE_KEY) || undefined;
-      sessionStorage.removeItem(DISCOUNT_PENDING_CLAIM_KEY);
-      localStorage.setItem(DISCOUNT_SHEET_CLAIMED_KEY, 'true');
-      localStorage.setItem(DISCOUNT_UNLOCKED_CODE_KEY, rewardCode);
-    } catch {
-      // Ignore storage errors
-    }
-
-    setStep(3);
-    setCopiedCode(false);
-    setIsOpen(true);
-
-    if (onDiscountUnlocked) {
-      onDiscountUnlocked({ code: rewardCode, phone: savedPhone });
-    }
-  }, [authLoading, offerLoading, disabled, isLoggedIn, rewardCode, onDiscountUnlocked]);
+  }, [forceOpenTrigger, forceOpenStep, disabled, offerLoading]);
 
   // Auto-trigger after 5s on page OR 30% scroll depth (whichever comes first)
   // Only for first-time / logged-out visitors who haven't dismissed or claimed yet
@@ -139,12 +123,13 @@ export default function DiscountBottomSheet({
       offerLoading ||
       isLoggedIn ||
       disabled ||
+      autoTriggerDisabled ||
       isOpen ||
       hasAutoTriggeredRef.current
     ) {
       return;
     }
-    if (hasBeenDismissed() || hasBeenClaimed() || hasPendingLoginClaim()) {
+    if (hasBeenDismissed() || hasBeenClaimed()) {
       return;
     }
 
@@ -177,7 +162,7 @@ export default function DiscountBottomSheet({
       window.clearTimeout(delayTimer);
       window.removeEventListener('scroll', handleScroll);
     };
-  }, [authLoading, offerLoading, isLoggedIn, disabled, isOpen]);
+  }, [authLoading, offerLoading, isLoggedIn, disabled, autoTriggerDisabled, isOpen]);
 
   const handleDismiss = useCallback(() => {
     setIsOpen(false);
@@ -200,37 +185,62 @@ export default function DiscountBottomSheet({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, handleDismiss]);
 
-  const handleMobileSubmit = (e: React.FormEvent) => {
+  const handleMobileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (claiming) return;
+
     const trimmed = mobileInput.trim();
-    const digits = trimmed.replace(/\D/g, '');
     if (!trimmed) {
       setInputError('Please enter your mobile number.');
       return;
     }
-    if (digits.length < 10) {
+    if (!normalizeIndianMobile(trimmed)) {
       setInputError('Please enter a valid 10-digit mobile number.');
       return;
     }
 
-    try {
-      sessionStorage.setItem(DISCOUNT_PENDING_CLAIM_KEY, 'true');
-      sessionStorage.setItem(DISCOUNT_OFFER_PHONE_KEY, trimmed);
-    } catch {
-      // Ignore storage errors
-    }
-
     setInputError(null);
-    setIsOpen(false);
+    setClaiming(true);
 
-    if (onRequestLogin) {
-      onRequestLogin(trimmed);
+    try {
+      const res = await fetch('/api/offers/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: trimmed }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data?.success || !data?.code) {
+        setInputError(data?.error || 'Could not unlock coupon right now. Please try again.');
+        return;
+      }
+
+      const unlockedCode = String(data.code).trim().toUpperCase();
+      setRevealedCode(unlockedCode);
+      setCopiedCode(false);
+
+      try {
+        sessionStorage.setItem(DISCOUNT_OFFER_PHONE_KEY, trimmed);
+        localStorage.setItem(DISCOUNT_SHEET_CLAIMED_KEY, 'true');
+        localStorage.setItem(DISCOUNT_UNLOCKED_CODE_KEY, unlockedCode);
+      } catch {
+        // Ignore storage errors
+      }
+
+      setStep(3);
+      if (onDiscountUnlocked) {
+        onDiscountUnlocked({ code: unlockedCode, phone: trimmed });
+      }
+    } catch {
+      setInputError('Network error. Please try again.');
+    } finally {
+      setClaiming(false);
     }
   };
 
   const handleCopyCode = async () => {
     try {
-      await navigator.clipboard.writeText(rewardCode);
+      await navigator.clipboard.writeText(revealedCode);
       setCopiedCode(true);
       window.setTimeout(() => setCopiedCode(false), 2000);
     } catch {
@@ -270,7 +280,7 @@ export default function DiscountBottomSheet({
         <section
           role="dialog"
           aria-modal="false"
-          aria-label="First-order discount offer"
+          aria-label="Discount offer"
           className={`w-full min-h-[25vh] rounded-t-2xl bg-[#14223B] border-t border-x border-[#2A3F66] text-[#EAE1D0] shadow-[0_-14px_40px_rgba(10,18,34,0.38)] px-6 py-7 sm:px-8 sm:py-8 flex flex-col justify-center ${
             isOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
@@ -319,7 +329,7 @@ export default function DiscountBottomSheet({
                 </h2>
 
                 <p className="mt-2 font-normal text-xs sm:text-sm leading-relaxed text-[#EAE1D0]/80 max-w-[40ch]">
-                  Sign in on the next step to reveal your exclusive code for checkout.
+                  Your exclusive discount code will appear right here immediately.
                 </p>
 
                 <form
@@ -334,6 +344,7 @@ export default function DiscountBottomSheet({
                       autoComplete="tel"
                       value={mobileInput}
                       tabIndex={isOpen ? 0 : -1}
+                      disabled={claiming}
                       onChange={e => {
                         setMobileInput(e.target.value);
                         if (inputError) setInputError(null);
@@ -341,7 +352,7 @@ export default function DiscountBottomSheet({
                       placeholder="Enter your mobile number"
                       aria-label="Enter your mobile number"
                       aria-invalid={Boolean(inputError)}
-                      className={`min-w-0 flex-1 min-h-[44px] rounded-xl bg-[#0D1729] border px-3.5 py-2.5 font-normal text-xs sm:text-sm text-[#EAE1D0] placeholder:text-[#EAE1D0]/50 focus:outline-none transition-colors ${
+                      className={`min-w-0 flex-1 min-h-[44px] rounded-xl bg-[#0D1729] border px-3.5 py-2.5 font-normal text-xs sm:text-sm text-[#EAE1D0] placeholder:text-[#EAE1D0]/50 focus:outline-none transition-colors disabled:opacity-60 ${
                         inputError
                           ? 'border-red-400 focus:border-red-300'
                           : 'border-[#344B75] focus:border-[#EAE1D0]/80'
@@ -349,10 +360,11 @@ export default function DiscountBottomSheet({
                     />
                     <button
                       type="submit"
+                      disabled={claiming}
                       tabIndex={isOpen ? 0 : -1}
-                      className="shrink-0 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-[#EAE1D0] hover:bg-[#F3ECDF] active:scale-[0.99] text-[#14223B] font-extrabold text-xs sm:text-sm tracking-wide transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAE1D0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14223B]"
+                      className="shrink-0 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-[#EAE1D0] hover:bg-[#F3ECDF] active:scale-[0.99] text-[#14223B] font-extrabold text-xs sm:text-sm tracking-wide transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAE1D0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14223B]"
                     >
-                      Claim Discount
+                      {claiming ? 'Unlocking...' : 'Claim Discount'}
                     </button>
                   </div>
 
@@ -387,7 +399,7 @@ export default function DiscountBottomSheet({
 
                 <div className="mt-3.5 w-full max-w-[340px] flex items-center justify-between gap-2 rounded-xl bg-[#0D1729] border border-[#344B75] pl-4 pr-2 py-2">
                   <span className="font-mono font-extrabold text-base sm:text-lg tracking-[0.12em] text-[#EAE1D0] select-all">
-                    {rewardCode}
+                    {revealedCode}
                   </span>
                   <button
                     type="button"
@@ -410,7 +422,7 @@ export default function DiscountBottomSheet({
                 </div>
 
                 <p className="mt-2.5 font-normal text-xs sm:text-sm leading-relaxed text-[#EAE1D0]/80 max-w-[38ch]">
-                  Apply code <strong className="font-mono text-[#EAE1D0]">{rewardCode}</strong> in your cart or at checkout.
+                  Apply code <strong className="font-mono text-[#EAE1D0]">{revealedCode}</strong> in your cart or at checkout.
                 </p>
               </motion.div>
             )}

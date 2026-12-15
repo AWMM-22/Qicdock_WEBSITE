@@ -81,7 +81,7 @@ INSERT INTO public.offer_templates (
 SELECT
   'Default First-Order Offer',
   'Unlock 5% off + an extra 2% off your first order.',
-  'Takes 5 seconds. Enter your mobile number and sign in to unlock your exclusive coupon code.',
+  'Takes 5 seconds. Enter your mobile number to unlock your exclusive coupon code.',
   'Yes, Unlock 7% Off',
   (SELECT id FROM public.coupons WHERE code = 'TEST10' LIMIT 1),
   'TEST10',
@@ -106,7 +106,7 @@ const DEFAULT_OFFER_FORM: OfferFormState = {
   name: '',
   headline: 'Unlock 5% off + an extra 2% off your first order.',
   subheadline:
-    'Takes 5 seconds. Enter your mobile number and sign in to unlock your exclusive coupon code.',
+    'Takes 5 seconds. Enter your mobile number to unlock your exclusive coupon code.',
   button_text: 'Yes, Unlock 7% Off',
   coupon_id: '',
   is_active: false,
@@ -652,7 +652,7 @@ export default function AdminOffersTab({
               {editingOffer ? `Edit Offer: ${editingOffer.name}` : 'Create Offer Template'}
             </h3>
             <p className="text-xs text-gray-600 mb-5">
-              Customize the 3 popup fields and select which coupon code customers unlock after signing in.
+              Customize the 3 popup fields and select which coupon code customers unlock right after entering their mobile number.
             </p>
 
             {formError && (
@@ -715,7 +715,7 @@ export default function AdminOffersTab({
                   maxLength={280}
                   value={form.subheadline}
                   onChange={e => setForm(p => ({ ...p, subheadline: e.target.value }))}
-                  placeholder="Takes 5 seconds. Enter your mobile number and sign in to unlock your exclusive coupon code."
+                  placeholder="Takes 5 seconds. Enter your mobile number to unlock your exclusive coupon code."
                   className="w-full bg-white border border-[#D6CDB8] rounded-xl px-3.5 py-2.5 text-[#0A1E3F] resize-none"
                 />
               </div>

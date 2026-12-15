@@ -1989,18 +1989,84 @@ async function startServer() {
     return res.status(result.status).json(result.body);
   });
 
-  // Public Storefront Active Offer Popup Endpoint (coupon code revealed only to signed-in users)
-  app.get("/api/offers/active", async (req, res) => {
+  // Public Storefront Active Offer Popup & Nav Disclaimer Endpoint
+  app.get("/api/offers/active", async (_req, res) => {
     try {
       res.setHeader("Cache-Control", "no-store");
-      const { authenticatedEmail } = await verifyRequestUser(req);
       const result = await getActiveStorefrontOffer({
-        includeCouponCode: Boolean(authenticatedEmail),
+        includeCouponCode: false,
       });
       return res.status(result.status).json(result.body);
     } catch (err: any) {
       console.error("[Offers Active Error]:", err);
       return res.status(500).json({ active: false, offer: null });
+    }
+  });
+
+  // Public Offer Claim Endpoint: validates 10-digit Indian mobile number, records lead, and returns active coupon code immediately (no login required)
+  app.post("/api/offers/claim", async (req, res) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      const rawPhone = typeof req.body?.phone === "string" ? req.body.phone.trim() : "";
+      const normalized = normalizeIndianPhone(rawPhone);
+      if (!normalized) {
+        return res.status(400).json({
+          success: false,
+          error: "Please enter a valid 10-digit mobile number.",
+        });
+      }
+
+      const activeResult = await getActiveStorefrontOffer({ includeCouponCode: true });
+      const activeOffer = activeResult.body?.active ? activeResult.body?.offer : null;
+      if (!activeOffer || !activeOffer.couponCode) {
+        return res.status(404).json({
+          success: false,
+          error: "No active offer is currently available.",
+        });
+      }
+
+      // Record phone number in Customer Phone Leads (deduped in memory + non-blocking Supabase insert)
+      const leadId = `lead_offer_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      const formattedPhone = `+91 ${normalized.slice(0, 5)} ${normalized.slice(5)}`;
+      const newLead = {
+        id: leadId,
+        phone: normalized,
+        formattedPhone,
+        brand: "Offer Popup",
+        model: activeOffer.couponCode,
+        productId: "offer-popup",
+        productName: activeOffer.name || "Discount Popup Offer",
+        consentGiven: true,
+        consentText: "Claimed discount coupon via storefront offer popup",
+        consentTimestamp: new Date().toISOString(),
+        status: "New",
+        createdAt: new Date().toISOString(),
+      };
+
+      const existingIdx = phoneLeads.findIndex((l) => l.phone === normalized);
+      if (existingIdx >= 0) {
+        phoneLeads[existingIdx] = { ...phoneLeads[existingIdx], ...newLead };
+      } else {
+        phoneLeads.unshift(newLead);
+      }
+      saveLeadsLocal();
+
+      supabase
+        .from("customer_leads")
+        .insert([newLead])
+        .then(() => {}, () => {});
+
+      return res.status(200).json({
+        success: true,
+        code: activeOffer.couponCode,
+        offerName: activeOffer.name,
+      });
+    } catch (err: any) {
+      console.error("[Offers Claim Error]:", err);
+      return res.status(500).json({
+        success: false,
+        error: "Could not unlock your coupon code right now. Please try again.",
+      });
     }
   });
 
@@ -3943,7 +4009,7 @@ async function startServer() {
     });
   }
 
-  const serverPort = Number(process.env.PORT) || PORT;
+  const serverPort = isProduction ? Number(process.env.PORT) || PORT : PORT;
   app.listen(serverPort, "0.0.0.0", () => {
     console.log(`Server running on http://0.0.0.0:${serverPort}`);
   });
