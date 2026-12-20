@@ -39,6 +39,15 @@ import {
   deleteAdminOfferTemplate,
 } from "./src/lib/offers/service";
 import {
+  listPublicBlogPosts,
+  getPublicBlogPostBySlug,
+  listAdminBlogPosts,
+  createAdminBlogPost,
+  updateAdminBlogPost,
+  deleteAdminBlogPost,
+  getPublishedBlogSitemapEntries,
+} from "./src/lib/blogs/service";
+import {
   SITE_ORIGIN,
   SEO_LEGACY_REDIRECTS,
   SITEMAP_URLS,
@@ -195,13 +204,27 @@ async function startServer() {
     );
   });
 
-  app.get("/sitemap.xml", (_req, res) => {
+  app.get("/sitemap.xml", async (_req, res) => {
     res.type("application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=3600");
-    const entries = SITEMAP_URLS.map(
-      (u) =>
-        `  <url>\n    <loc>${SITE_ORIGIN}${u.path}</loc>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
-    ).join("\n");
+    let dynamicBlogEntries: Array<{ path: string; lastmod?: string; changefreq: string; priority: string }> = [];
+    try {
+      dynamicBlogEntries = await getPublishedBlogSitemapEntries();
+    } catch {
+      dynamicBlogEntries = [];
+    }
+    const allUrls: Array<{ path: string; lastmod?: string; changefreq: string; priority: string }> = [
+      ...SITEMAP_URLS,
+      ...dynamicBlogEntries,
+    ];
+    const entries = allUrls
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${SITE_ORIGIN}${u.path}</loc>${
+            u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ""
+          }\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      )
+      .join("\n");
     res.send(
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
     );
@@ -2100,6 +2123,62 @@ async function startServer() {
     if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
 
     const result = await deleteAdminOfferTemplate(req.params.id);
+    return res.status(result.status).json(result.body);
+  });
+
+  // Public Blog Endpoints
+  app.get("/api/blogs", async (_req, res) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      const result = await listPublicBlogPosts();
+      return res.status(result.status).json(result.body);
+    } catch (err: any) {
+      console.error("[Blogs List Error]:", err);
+      return res.status(500).json({ posts: [], error: "Failed to load blog posts." });
+    }
+  });
+
+  app.get("/api/blogs/:slug", async (req, res) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      const result = await getPublicBlogPostBySlug(req.params.slug);
+      return res.status(result.status).json(result.body);
+    } catch (err: any) {
+      console.error("[Blog Detail Error]:", err);
+      return res.status(500).json({ post: null, relatedPosts: [], error: "Failed to load blog post." });
+    }
+  });
+
+  // Admin Blog CRUD Endpoints (protected by verifyRequestUser + ADMIN_EMAILS)
+  app.get("/api/admin/blogs", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await listAdminBlogPosts();
+    return res.status(result.status).json(result.body);
+  });
+
+  app.post("/api/admin/blogs", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await createAdminBlogPost(req.body || {});
+    return res.status(result.status).json(result.body);
+  });
+
+  app.patch("/api/admin/blogs/:id", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await updateAdminBlogPost(req.params.id, req.body || {});
+    return res.status(result.status).json(result.body);
+  });
+
+  app.delete("/api/admin/blogs/:id", async (req, res) => {
+    const { isAdmin } = await verifyRequestUser(req);
+    if (!isAdmin) return res.status(403).json({ error: "Admin access required" });
+
+    const result = await deleteAdminBlogPost(req.params.id);
     return res.status(result.status).json(result.body);
   });
 

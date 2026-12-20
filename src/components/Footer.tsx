@@ -1,4 +1,5 @@
 import { Instagram, Youtube } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface FooterProps {
   onOpenDiscountSheet?: () => void;
@@ -47,6 +48,10 @@ export default function Footer({ onOpenDiscountSheet, offerLabel = 'Exclusive Of
           </p>
           <p className="text-[10px] sm:text-xs text-gray-600 font-medium">
             Support: <a href="mailto:customercare@qicdock.in" className="text-[#0A1E3F] hover:underline transition-colors">customercare@qicdock.in</a> <span className="mx-1.5 text-gray-400">|</span> <a href="tel:9619149139" className="text-[#0A1E3F] font-semibold hover:underline transition-colors">9619149139</a>
+            <span className="mx-1.5 text-gray-400">|</span>
+            <Link to="/blog" className="text-[#0A1E3F] font-semibold hover:underline transition-colors">
+              Blog
+            </Link>
             {onOpenDiscountSheet && (
               <>
                 <span className="mx-1.5 text-gray-400">|</span>

@@ -87,6 +87,7 @@ export default function Header({ activeOffer = null, onOpenOfferSheet }: HeaderP
     { name: 'Categories', path: '/category' },
     { name: 'Find Your Car', path: '/#compatibility' },
     { name: 'Custom Made', path: whatsappCustomMadeUrl, external: true },
+    { name: 'Blog', path: '/blog' },
     { name: 'About', path: '/about' }
   ];
 

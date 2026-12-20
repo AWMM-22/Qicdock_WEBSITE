@@ -26,10 +26,12 @@ import {
   Layers,
   Database,
   ArrowUpRight,
-  Tag
+  Tag,
+  FileText
 } from 'lucide-react';
 import AdminCouponsTab from '../components/admin/AdminCouponsTab';
 import AdminOffersTab, { OFFER_TEMPLATES_SQL } from '../components/admin/AdminOffersTab';
+import AdminBlogTab, { BLOG_POSTS_SQL } from '../components/admin/AdminBlogTab';
 
 // Active products aligned with the current website categories & car console docks
 const ALL_PRODUCTS = [
@@ -271,7 +273,7 @@ export default function AdminPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'leads' | 'orders' | 'coupons' | 'offers' | 'inventory' | 'database'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'leads' | 'orders' | 'coupons' | 'offers' | 'blogs' | 'inventory' | 'database'>('analytics');
   const [analyticsRange, setAnalyticsRange] = useState<'all' | 'today' | '7days'>('all');
   const [analyticsStats, setAnalyticsStats] = useState<any>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
@@ -711,6 +713,17 @@ export default function AdminPage() {
           >
             <Sparkles className="w-4 h-4" />
             Offer Templates
+          </button>
+          <button
+            onClick={() => setActiveTab('blogs')}
+            className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'blogs'
+                ? 'bg-[#0A1E3F] text-[#F4F0E6] shadow-md shadow-[#0A1E3F]/20'
+                : 'bg-[#FAF7F0] text-gray-600 hover:text-[#0A1E3F] border border-[#E2DAC8]'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            Blog Posts
           </button>
           <button
             onClick={() => setActiveTab('inventory')}
@@ -1714,6 +1727,13 @@ export default function AdminPage() {
         )}
 
         {/* ========================================================================= */}
+        {/* TAB 3D: BLOG POSTS & SEO GUIDES (/blog)                                   */}
+        {/* ========================================================================= */}
+        {activeTab === 'blogs' && (
+          <AdminBlogTab getBearerHeaders={getBearerHeaders} />
+        )}
+
+        {/* ========================================================================= */}
         {/* TAB 4: INVENTORY CONTROL */}
         {/* ========================================================================= */}
         {activeTab === 'inventory' && (
@@ -1836,6 +1856,33 @@ export default function AdminPage() {
 
               <pre className="bg-[#0A1E3F] text-[#F4F0E6] p-4 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">
                 {OFFER_TEMPLATES_SQL}
+              </pre>
+            </div>
+
+            <div className="bg-[#FAF7F0] border border-[#E2DAC8] rounded-3xl p-6 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2DAC8]">
+                <div>
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-indigo-800 bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1">
+                    SEO Blog Templates • Safe &amp; Idempotent
+                  </span>
+                  <h2 className="text-2xl font-bold font-['Anton'] uppercase text-[#0A1E3F]">
+                    Blog Posts Table SQL (/blog)
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    Run once in Supabase SQL Editor to create <code className="font-mono">public.blog_posts</code> for the Admin Blog Posts tab.
+                  </p>
+                </div>
+                <button
+                  onClick={() => copySql(BLOG_POSTS_SQL, 'blogs')}
+                  className="bg-[#0A1E3F] hover:bg-[#152B52] text-[#F4F0E6] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer shrink-0"
+                >
+                  {copiedSqlType === 'blogs' ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedSqlType === 'blogs' ? 'Copied SQL!' : 'Copy Blog Posts SQL'}</span>
+                </button>
+              </div>
+
+              <pre className="bg-[#0A1E3F] text-[#F4F0E6] p-4 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">
+                {BLOG_POSTS_SQL}
               </pre>
             </div>
 

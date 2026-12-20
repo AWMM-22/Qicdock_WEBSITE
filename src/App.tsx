@@ -32,6 +32,8 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const CarCombo = lazy(() => import('./pages/CarCombo'));
 const FiveInOneCombo = lazy(() => import('./pages/FiveInOneCombo'));
 const ThankYouPage = lazy(() => import('./pages/ThankYouPage'));
+const BlogListPage = lazy(() => import('./pages/BlogListPage'));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -323,6 +325,10 @@ export default function App() {
                 <Route path="/category/vehicle-specific/Taisor-wireless-charging-combo" element={<VehicleSpecific defaultCarId="taisor" />} />
                 <Route path="/category/vehicle-specific/Glanza-wireless-charging-combo" element={<VehicleSpecific defaultCarId="glanza" />} />
                 <Route path="/category/vehicle-specific/:carSlug" element={<VehicleSpecific />} />
+                <Route path="/blog" element={<BlogListPage />} />
+                <Route path="/blog/:slug" element={<BlogPostPage />} />
+                <Route path="/block" element={<Navigate to="/blog" replace />} />
+                <Route path="/block/:slug" element={<Navigate to="/blog" replace />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/orders" element={<OrdersPage />} />

@@ -20,6 +20,7 @@ export interface RouteSeoConfig {
 
 export const SEO_LEGACY_REDIRECTS: Record<string, string> = {
   "/categories": "/category",
+  "/block": "/blog",
   "/category/car-combo": "/category/3-in-1-car-combo-25W-wireless-charger",
   "/category/car-wireless-three-charger-combo": "/category/3-in-1-car-combo-25W-wireless-charger",
   "/category/car-wireless-four-charger-combo": "/category/3-in-1-car-combo-25W-wireless-charger",
@@ -450,6 +451,51 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoConfig {
     };
   }
 
+  if (lower === "/blog" || lower === "/block") {
+    return {
+      title: "QICDOCK Guides & Blog | Wireless Car Charging Tips",
+      description:
+        "Practical guides, car fit checks, comparisons, and setup tips for 25W wireless car chargers and console docks on Indian roads.",
+      canonicalPath: "/blog",
+      robots: HOME_SEO.robots,
+      ogType: "website",
+      ogImage: DEFAULT_OG_IMAGE,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          ORGANIZATION_SCHEMA,
+          {
+            "@type": "Blog",
+            name: "QICDOCK Guides & Blog",
+            url: `${SITE_ORIGIN}/blog`,
+            publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+            inLanguage: "en-IN",
+          },
+        ],
+      },
+    };
+  }
+
+  if (lower.startsWith("/blog/") || lower.startsWith("/block/")) {
+    const slug = cleanPath.replace(/^\/(blog|block)\//i, "").trim();
+    const readableTitle = slug
+      .replace(/-/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    return {
+      title: `${readableTitle} | QICDOCK Blog`,
+      description:
+        "Read QICDOCK's practical buying guide, fit checks, comparisons, and setup advice for wireless car charging in India.",
+      canonicalPath: `/blog/${slug}`,
+      robots: HOME_SEO.robots,
+      ogType: "website",
+      ogImage: DEFAULT_OG_IMAGE,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [ORGANIZATION_SCHEMA],
+      },
+    };
+  }
+
   return {
     ...HOME_SEO,
     canonicalPath: cleanPath,
@@ -534,6 +580,7 @@ export const SITEMAP_URLS: Array<{ path: string; changefreq: string; priority: s
   { path: "/category/vehicle-specific/Ertiga-wireless-charging-combo", changefreq: "monthly", priority: "0.8" },
   { path: "/category/vehicle-specific/Taisor-wireless-charging-combo", changefreq: "monthly", priority: "0.8" },
   { path: "/category/vehicle-specific/Glanza-wireless-charging-combo", changefreq: "monthly", priority: "0.8" },
+  { path: "/blog", changefreq: "weekly", priority: "0.8" },
   { path: "/about", changefreq: "monthly", priority: "0.7" },
   { path: "/support", changefreq: "monthly", priority: "0.7" },
 ];
