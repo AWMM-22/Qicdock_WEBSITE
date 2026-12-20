@@ -2268,18 +2268,18 @@ async function startServer() {
 
     // 2. Vehicle Specific / 3-in-1 toggle page (VehicleSpecific.tsx)
     if (id.startsWith("vehicle-specific")) {
+      if (id.startsWith("vehicle-specific-3in1") || variant.includes("3-in-1 combo")) {
+        return id.includes("-universal") ? 2300 : 2500;
+      }
       if (id.includes("-universal")) {
         return 2499;
-      }
-      if (id.startsWith("vehicle-specific-3in1") || variant.includes("3-in-1 combo")) {
-        return 2571;
       }
       return 1916;
     }
 
     // 3. 3-in-1 Car Combo (CarCombo.tsx)
     if (id.startsWith("car-combo") || name.includes("3-in-1") || name.includes("3 in 1")) {
-      return isUniversal ? 2335 : 2571;
+      return isUniversal ? 2300 : 2500;
     }
 
     // 4. 2-in-1 Home & Office Combo (HomeOfficeCombo.tsx)
@@ -3987,6 +3987,7 @@ async function startServer() {
           middlewareMode: true,
           hmr: false,
           watch: null,
+          allowedHosts: true,
         },
         appType: "spa",
       }).then((vite) => {

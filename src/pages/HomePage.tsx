@@ -260,9 +260,9 @@ export default function HomePage() {
         title: '3-in-1 Car Combo 25W Wireless Charging Pad + 3 Stands',
         tag: 'Cockpit Ready',
         desc: '',
-        price: '₹2,335',
+        price: '₹2,300',
         originalPrice: '₹3,007',
-        badge: '22% off',
+        badge: '24% off',
         img: threeInOneLandingImg,
         link: '/category/3-in-1-car-combo-25W-wireless-charger',
         cta: 'Go to page'

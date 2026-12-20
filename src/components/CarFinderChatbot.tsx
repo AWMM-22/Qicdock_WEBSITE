@@ -43,7 +43,7 @@ export const COMBO_PRODUCTS: Record<string, ComboProduct> = {
     id: 'car-combo-3in1',
     name: '3-in-1 Car Combo 25W Wireless Charging Pad + 3 Stands',
     slot: 'Cockpit & Car Mounts',
-    price: 2335,
+    price: 2300,
     originalPrice: 3007,
     image: threeInOneLandingImg,
     link: '/category/3-in-1-car-combo-25W-wireless-charger',

@@ -84,7 +84,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Console Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2335,
+    price: 2300,
     mrp: 3007
   },
   {
@@ -95,7 +95,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -106,7 +106,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -117,7 +117,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -128,7 +128,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -139,7 +139,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Cup-Holder Slot',
     imgThumb: ertigaImg,
     plateImg: ertigaImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -150,7 +150,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -161,7 +161,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -172,7 +172,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'XUV Tray Fit',
     imgThumb: xuv3xoImg,
     plateImg: xuv3xoImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   }
 ];
@@ -502,8 +502,8 @@ export default function CarCombo() {
   };
 
   // Price calculations driven by selected car:
-  // Universal: ₹2,335 (cancelled ₹3,007 -> 22% OFF)
-  // All other cars: ₹2,571 (cancelled ₹3,255 -> 21% OFF)
+  // Universal: ₹2,300 (cancelled ₹3,007 -> 24% OFF)
+  // All other cars: ₹2,500 (cancelled ₹3,255 -> 23% OFF)
   const totalPrice = useMemo(() => {
     return currentCar.price;
   }, [currentCar]);

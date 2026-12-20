@@ -322,7 +322,7 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoConfig {
         name: "QICDOCK 3-in-1 Car Combo 25W Wireless Charger",
         description: desc,
         path: "/category/3-in-1-car-combo-25W-wireless-charger",
-        priceInr: 2335,
+        priceInr: 2300,
         sku: "QICDOCK-CAR-3IN1",
       }),
     };

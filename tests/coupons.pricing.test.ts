@@ -102,8 +102,8 @@ test("PREPAID_DISCOUNT_PERCENT constant is 2%", () => {
 });
 
 test("Prepaid without coupon applies 2% rounded down to whole rupees", () => {
-  // 3-in-1 specific car = ₹2,571 = 257100 paise
-  // 2% of 257100 = 5142 paise -> floor to whole rupees = 5100 paise (₹51)
+  // 3-in-1 specific car = ₹2,500 = 250000 paise
+  // 2% of 250000 = 5000 paise (₹50)
   const res = computePricing({
     items: [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 1, quantity: 1 }],
     coupon: null,
@@ -112,15 +112,15 @@ test("Prepaid without coupon applies 2% rounded down to whole rupees", () => {
 
   assert.equal(res.ok, true);
   if (!res.ok) return;
-  assert.equal(res.subtotalPaise, 257100); // client price=1 ignored, server catalog 2571 used!
+  assert.equal(res.subtotalPaise, 250000); // client price=1 ignored, server catalog 2500 used!
   assert.equal(res.couponDiscountPaise, 0);
-  assert.equal(res.prepaidDiscountPaise, 5100);
-  assert.equal(res.finalAmountPaise, 252000);
+  assert.equal(res.prepaidDiscountPaise, 5000);
+  assert.equal(res.finalAmountPaise, 245000);
 });
 
 test("COD without coupon applies NO prepaid discount", () => {
   const res = computePricing({
-    items: [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2571, quantity: 1 }],
+    items: [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2500, quantity: 1 }],
     coupon: null,
     paymentMethod: "cod",
     codFeePaise: 9900,
@@ -128,10 +128,10 @@ test("COD without coupon applies NO prepaid discount", () => {
 
   assert.equal(res.ok, true);
   if (!res.ok) return;
-  assert.equal(res.subtotalPaise, 257100);
+  assert.equal(res.subtotalPaise, 250000);
   assert.equal(res.prepaidDiscountPaise, 0);
   assert.equal(res.codFeePaise, 9900);
-  assert.equal(res.finalAmountPaise, 267000);
+  assert.equal(res.finalAmountPaise, 259900);
 });
 
 test("Percentage coupon with max cap + prepaid stacking (2% on post-coupon subtotal)", () => {
@@ -161,7 +161,7 @@ test("Percentage coupon with max cap + prepaid stacking (2% on post-coupon subto
 
 test("Coupon with stacks_with_prepaid=false suppresses 2% prepaid discount", () => {
   const res = computePricing({
-    items: [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2571, quantity: 1 }],
+    items: [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2500, quantity: 1 }],
     coupon: makeCoupon({
       discount_type: "fixed",
       discount_value: 20000, // ₹200
@@ -174,13 +174,13 @@ test("Coupon with stacks_with_prepaid=false suppresses 2% prepaid discount", () 
   if (!res.ok) return;
   assert.equal(res.couponDiscountPaise, 20000);
   assert.equal(res.prepaidDiscountPaise, 0);
-  assert.equal(res.finalAmountPaise, 237100);
+  assert.equal(res.finalAmountPaise, 230000);
 });
 
 test("Percentage coupon rounds DOWN to whole rupees", () => {
   // ₹2,571 * 10% = ₹257.10 = 25710 paise -> floor to whole rupees = 25700 paise (₹257)
   const res = computePricing({
-    items: [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2571, quantity: 1 }],
+    items: [{ id: "home-office-combo-fronx", name: "2-in-1 Home and Office Combo", variant: "Fronx", price: 2571, quantity: 1 }],
     coupon: makeCoupon({ discount_type: "percentage", discount_value: 10, stacks_with_prepaid: false }),
     paymentMethod: "cod",
   });
@@ -251,7 +251,7 @@ test("Fixed coupon exceeding subtotal - ₹1 is REJECTED instead of silently cla
 
 test("Min order value is enforced against subtotal (excluding shipping)", () => {
   const res = computePricing({
-    items: [{ id: "car-combo-3in1-universal", name: "3-in-1 Car Combo", price: 2335, quantity: 1 }],
+    items: [{ id: "car-combo-3in1-universal", name: "3-in-1 Car Combo", price: 2300, quantity: 1 }],
     coupon: makeCoupon({ min_order_paise: 250000 }), // ₹2,500
     paymentMethod: "prepaid",
     shippingPaise: 20000, // Shipping must NOT help meet min order
@@ -266,7 +266,7 @@ test("Min order value is enforced against subtotal (excluding shipping)", () => 
 // ============================================================================
 
 test("Missing, inactive, archived, expired, and not-yet-started coupons return ONE generic message", () => {
-  const items = [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2571, quantity: 1 }];
+  const items = [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2500, quantity: 1 }];
   const now = new Date("2026-12-12T10:00:00Z");
 
   const cases = [
@@ -295,7 +295,7 @@ test("Missing, inactive, archived, expired, and not-yet-started coupons return O
 });
 
 test("Specific messages returned for COD disallowed, global limit, and per-customer limit", () => {
-  const items = [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2571, quantity: 1 }];
+  const items = [{ id: "car-combo-3in1-fronx", name: "3-in-1 Car Combo", variant: "Fronx", price: 2500, quantity: 1 }];
   const now = new Date("2026-12-12T10:00:00Z");
 
   // COD disallowed

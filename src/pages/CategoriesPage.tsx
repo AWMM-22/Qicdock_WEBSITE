@@ -25,8 +25,8 @@ const categoriesData = [
     badgeIcon: Car,
     title: "3 IN 1 CAR COMBO",
     description: "One charger, three stands, multiple ways to charge. Keep your car more organised with a dedicated charging setup instead of loose cables and chargers moving around the cabin.",
-    price: "₹2,335 Flat",
-    savings: "Save ₹672",
+    price: "₹2,300 Flat",
+    savings: "Save ₹707",
     image: mainCarousel2,
     link: "/category/3-in-1-car-combo-25W-wireless-charger"
   },

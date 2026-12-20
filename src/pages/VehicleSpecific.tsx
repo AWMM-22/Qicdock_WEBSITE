@@ -126,7 +126,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Console Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2499,
+    price: 2300,
     mrp: 2571
   },
   {
@@ -137,7 +137,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -148,7 +148,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -159,7 +159,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -170,7 +170,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Center Slot Fit',
     imgThumb: dzireSwiftImg,
     plateImg: dzireSwiftImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -181,7 +181,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Cup-Holder Slot',
     imgThumb: ertigaImg,
     plateImg: ertigaImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -192,7 +192,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -203,7 +203,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'Console Tray Fit',
     imgThumb: fronxEtcImg,
     plateImg: fronxEtcImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   },
   {
@@ -214,7 +214,7 @@ const CAR_OPTIONS: CarOption[] = [
     trayFit: 'XUV Tray Fit',
     imgThumb: xuv3xoImg,
     plateImg: xuv3xoImg,
-    price: 2571,
+    price: 2500,
     mrp: 3255
   }
 ];
@@ -581,13 +581,13 @@ export default function VehicleSpecific({ defaultCarId }: VehicleSpecificProps =
 
   // Price calculations driven by selected combo type & car:
   const totalPrice = useMemo(() => {
+    if (selectedComboType === '3in1') {
+      return currentCar.price;
+    }
     if (currentCar.id === 'universal') {
       return 2499;
     }
-    if (selectedComboType === 'vehicle') {
-      return 1916;
-    }
-    return currentCar.price;
+    return 1916;
   }, [selectedComboType, currentCar]);
 
   const totalMrp = useMemo(() => {

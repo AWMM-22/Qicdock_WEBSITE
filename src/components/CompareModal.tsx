@@ -59,7 +59,7 @@ const COMPARE_DATA: CompareRow[] = [
   {
     feature: 'Starting Price',
     fiveInOne: '₹2,634 Flat',
-    threeInOne: '₹2,335 Flat',
+    threeInOne: '₹2,300 Flat',
     twoInOne: '₹2,335 Flat'
   }
 ];
