@@ -1446,6 +1446,7 @@ export default function AdminPage() {
                       <tr className="bg-[#EBE5D9]/60 text-gray-600 uppercase text-[10px] tracking-wider border-b border-[#E2DAC8]">
                         <th className="p-3.5 pl-5 font-bold">Customer Number</th>
                         <th className="p-3.5 font-bold">Vehicle / Interest</th>
+                        <th className="p-3.5 font-bold">Source</th>
                         <th className="p-3.5 font-bold">Consent Status</th>
                         <th className="p-3.5 font-bold">Captured Date</th>
                         <th className="p-3.5 font-bold">Status</th>
@@ -1455,11 +1456,14 @@ export default function AdminPage() {
                     <tbody className="divide-y divide-[#E2DAC8]">
                       {leads
                         .filter(l => {
+                          const q = leadSearch.toLowerCase();
                           const matchesSearch =
                             !leadSearch ||
                             (l.phone && l.phone.includes(leadSearch)) ||
-                            (l.brand && l.brand.toLowerCase().includes(leadSearch.toLowerCase())) ||
-                            (l.model && l.model.toLowerCase().includes(leadSearch.toLowerCase()));
+                            (l.brand && l.brand.toLowerCase().includes(q)) ||
+                            (l.model && l.model.toLowerCase().includes(q)) ||
+                            (l.source && l.source.toLowerCase().includes(q)) ||
+                            (l.utmCampaign && l.utmCampaign.toLowerCase().includes(q));
                           const matchesFilter = leadStatusFilter === 'ALL' || (l.status || 'New') === leadStatusFilter;
                           return matchesSearch && matchesFilter;
                         })
@@ -1490,6 +1494,16 @@ export default function AdminPage() {
                                   {lead.brand} - {lead.model}
                                 </div>
                                 <div className="text-[10px] text-gray-500">{lead.productName || 'Custom Vehicle Dock'}</div>
+                              </td>
+                              <td className="p-3.5">
+                                <div className="font-bold text-[11px] uppercase tracking-wide text-[#0A1E3F]">
+                                  {lead.source || 'direct'}
+                                </div>
+                                {(lead.utmCampaign || lead.utmMedium) && (
+                                  <div className="text-[10px] text-gray-500 truncate max-w-[140px]">
+                                    {[lead.utmMedium, lead.utmCampaign].filter(Boolean).join(' · ')}
+                                  </div>
+                                )}
                               </td>
                               <td className="p-3.5">
                                 <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-md">

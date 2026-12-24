@@ -16,6 +16,7 @@ import DiscountBottomSheet, {
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { InventoryProvider } from './context/InventoryContext';
 import { trackPageView, trackHeartbeat } from './lib/analytics';
+import { captureLeadAttribution } from './lib/attribution';
 import { resolveRouteSeo, SITE_ORIGIN, DEFAULT_OG_IMAGE } from './lib/seo';
 
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
@@ -177,7 +178,11 @@ function StorefrontDiscountLayer({
   offerState: ActiveStorefrontOfferState;
 }) {
   const { user, isLoading } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    captureLeadAttribution();
+  }, [pathname, search]);
 
   const isAdminRoute =
     pathname.startsWith('/admin_qicdock') ||

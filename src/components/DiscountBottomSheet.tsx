@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X, Check, MessageCircle, RefreshCw } from 'lucide-react';
+import { getLeadAttribution } from '../lib/attribution';
 
 export const DISCOUNT_SHEET_DISMISSED_KEY = 'qicdock_discount_sheet_dismissed';
 export const DISCOUNT_SHEET_CLAIMED_KEY = 'qicdock_discount_sheet_claimed';
@@ -216,7 +217,10 @@ export default function DiscountBottomSheet({
       const res = await fetch('/api/offers/claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: normalized }),
+        body: JSON.stringify({
+          phone: normalized,
+          attribution: getLeadAttribution(),
+        }),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -336,7 +340,7 @@ export default function DiscountBottomSheet({
                 className="flex flex-col items-center text-center w-full"
               >
                 <h2 className="font-extrabold text-base sm:text-lg tracking-tight leading-snug text-center text-balance text-[#EAE1D0] max-w-[34ch]">
-                  Enter your WhatsApp number to get your coupon code
+                  Enter your number to get your coupon code
                 </h2>
 
                 <p className="mt-2 font-normal text-xs sm:text-sm leading-relaxed text-[#EAE1D0]/80 max-w-[40ch]">
@@ -376,7 +380,7 @@ export default function DiscountBottomSheet({
                       className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-[#EAE1D0] hover:bg-[#F3ECDF] active:scale-[0.99] text-[#14223B] font-extrabold text-xs sm:text-sm tracking-wide transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAE1D0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14223B]"
                     >
                       <MessageCircle className="w-4 h-4 shrink-0" />
-                      {claiming ? 'Sending...' : 'Send on WhatsApp'}
+                      {claiming ? 'Sending...' : 'Get'}
                     </button>
                   </div>
 

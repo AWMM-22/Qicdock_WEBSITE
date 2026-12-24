@@ -664,18 +664,26 @@ export default function AdminOffersTab({
             <form onSubmit={handleSaveOffer} className="space-y-4 text-xs">
               {/* Offer Template Name */}
               <div>
-                <label className="block font-semibold text-[#0A1E3F] mb-1">
-                  Template Name *
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="font-semibold text-[#0A1E3F]">
+                    Template Name *
+                  </label>
+                  <span className="text-[11px] text-gray-400">
+                    {form.name.length}/80
+                  </span>
+                </div>
                 <input
                   type="text"
                   required
                   maxLength={80}
                   value={form.name}
                   onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                  placeholder="e.g., General Welcome, Christmas Sale, Diwali Offer"
+                  placeholder="e.g., ₹500 OFF on your order, Christmas Sale"
                   className="w-full bg-white border border-[#D6CDB8] rounded-xl px-3.5 py-2.5 text-[#0A1E3F]"
                 />
+                <p className="mt-1 text-[11px] text-gray-500">
+                  Sent as <strong className="font-mono text-[#0A1E3F]">{'{{1}}'}</strong> in your WhatsApp template (<code className="font-mono">whatsapp_coupon_code</code>). Keep it on one line, max 80 characters.
+                </p>
               </div>
 
               {/* Field 1: Headline */}
@@ -777,8 +785,20 @@ export default function AdminOffersTab({
                       )}
                     </div>
                   )}
+                  <p className="mt-1 text-[11px] text-gray-500">
+                    Sent as <strong className="font-mono text-[#0A1E3F]">{'{{2}}'}</strong> &amp; the WhatsApp <strong>Copy offer code</strong> button (max 20 characters).
+                  </p>
                 </div>
               </div>
+
+              {selectedFormCoupon && String(selectedFormCoupon.code || '').trim().length > 20 && (
+                <div className="flex items-center gap-1.5 text-[11px] text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    <strong>{selectedFormCoupon.code}</strong> is longer than 20 characters — Meta&apos;s WhatsApp Copy offer code button only allows up to 20 characters.
+                  </span>
+                </div>
+              )}
 
               {selectedFormCoupon && getCouponWarning(selectedFormCoupon) && (
                 <div className="flex items-center gap-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">

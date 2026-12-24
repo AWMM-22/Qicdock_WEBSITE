@@ -2134,6 +2134,24 @@ async function startServer() {
       pruneHitMap(offerWaIpHits, OFFER_WA_IP_WINDOW_MS, now);
       pruneHitMap(offerWaPhoneHits, OFFER_WA_PHONE_DAY_MS, now);
 
+      const rawAttr = req.body?.attribution && typeof req.body.attribution === "object" ? req.body.attribution : {};
+      const cleanAttrStr = (val: unknown, maxLen: number): string | null => {
+        if (typeof val !== "string") return null;
+        const cleaned = val
+          .trim()
+          .replace(/[\r\n\t<>]+/g, " ")
+          .replace(/\s+/g, " ")
+          .slice(0, maxLen);
+        return cleaned || null;
+      };
+      const leadSource = (cleanAttrStr(rawAttr.source, 40) || "direct")
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "") || "direct";
+      const leadUtmMedium = cleanAttrStr(rawAttr.utmMedium, 60);
+      const leadUtmCampaign = cleanAttrStr(rawAttr.utmCampaign, 80);
+      const leadLandingPage = cleanAttrStr(rawAttr.landingPage, 240);
+      const leadReferrer = cleanAttrStr(rawAttr.referrer, 240);
+
       // Record phone number in Customer Phone Leads (deduped in memory + non-blocking Supabase insert)
       const leadId = `lead_offer_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       const formattedPhone = `+91 ${normalized.slice(0, 5)} ${normalized.slice(5)}`;
@@ -2149,6 +2167,11 @@ async function startServer() {
         consentText: "Requested discount coupon via WhatsApp offer popup",
         consentTimestamp: new Date().toISOString(),
         status: "New",
+        source: leadSource,
+        utmMedium: leadUtmMedium,
+        utmCampaign: leadUtmCampaign,
+        landingPage: leadLandingPage,
+        referrer: leadReferrer,
         createdAt: new Date().toISOString(),
       };
 
@@ -2163,7 +2186,14 @@ async function startServer() {
       supabase
         .from("customer_leads")
         .insert([newLead])
-        .then(() => {}, () => {});
+        .then(
+          ({ error: leadInsertErr }) => {
+            if (leadInsertErr) {
+              console.warn("[Leads] Supabase insert warning:", leadInsertErr.message);
+            }
+          },
+          () => {}
+        );
 
       const maskedPhone = `+91 ••••••${normalized.slice(-4)}`;
       return res.status(200).json({
