@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { X, Check, Copy } from 'lucide-react';
+import { X, Check, MessageCircle, RefreshCw } from 'lucide-react';
 
 export const DISCOUNT_SHEET_DISMISSED_KEY = 'qicdock_discount_sheet_dismissed';
 export const DISCOUNT_SHEET_CLAIMED_KEY = 'qicdock_discount_sheet_claimed';
@@ -10,12 +10,13 @@ export const DISCOUNT_UNLOCKED_CODE_KEY = 'qicdock_unlocked_coupon_code';
 export const DEFAULT_REWARD_COUPON_CODE = 'CHRITMAS1000';
 export const DEFAULT_OFFER_HEADLINE = 'Merry Christmas! Unlock ₹1,000 off your order.';
 export const DEFAULT_OFFER_SUBHEADLINE =
-  'Takes 5 seconds. Enter your mobile number to unlock your exclusive coupon code.';
+  'Takes 5 seconds. Enter your WhatsApp number to receive your exclusive coupon code.';
 export const DEFAULT_OFFER_BUTTON_TEXT = 'Yes, Unlock ₹1,000 Off';
 
 export interface DiscountUnlockedPayload {
-  code: string;
+  code?: string;
   phone?: string;
+  sentVia?: 'whatsapp';
 }
 
 export interface DiscountBottomSheetProps {
@@ -79,11 +80,19 @@ export default function DiscountBottomSheet({
   const [mobileInput, setMobileInput] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
   const [claiming, setClaiming] = useState(false);
-  const [revealedCode, setRevealedCode] = useState<string>(rewardCode);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [maskedSentPhone, setMaskedSentPhone] = useState<string>('');
+  const [resendCooldown, setResendCooldown] = useState<number>(0);
 
   const hasAutoTriggeredRef = useRef(false);
   const lastForceTriggerRef = useRef<number>(forceOpenTrigger);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   const hasBeenDismissed = (): boolean => {
     try {
@@ -110,7 +119,7 @@ export default function DiscountBottomSheet({
       setMobileInput('');
       setInputError(null);
       setClaiming(false);
-      setCopiedCode(false);
+      setMaskedSentPhone('');
       setIsOpen(true);
     }
   }, [forceOpenTrigger, forceOpenStep, disabled, offerLoading]);
@@ -191,11 +200,12 @@ export default function DiscountBottomSheet({
 
     const trimmed = mobileInput.trim();
     if (!trimmed) {
-      setInputError('Please enter your mobile number.');
+      setInputError('Please enter your WhatsApp mobile number.');
       return;
     }
-    if (!normalizeIndianMobile(trimmed)) {
-      setInputError('Please enter a valid 10-digit mobile number.');
+    const normalized = normalizeIndianMobile(trimmed);
+    if (!normalized) {
+      setInputError('Please enter a valid 10-digit WhatsApp mobile number.');
       return;
     }
 
@@ -206,46 +216,47 @@ export default function DiscountBottomSheet({
       const res = await fetch('/api/offers/claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: trimmed }),
+        body: JSON.stringify({ phone: normalized }),
       });
       const data = await res.json().catch(() => ({}));
 
-      if (!res.ok || !data?.success || !data?.code) {
-        setInputError(data?.error || 'Could not unlock coupon right now. Please try again.');
+      if (!res.ok || !data?.success) {
+        if (typeof data?.retryAfterSeconds === 'number' && data.retryAfterSeconds > 0) {
+          setResendCooldown(Math.ceil(data.retryAfterSeconds));
+        }
+        setInputError(
+          data?.error || 'Could not send your coupon code on WhatsApp right now. Please try again.'
+        );
         return;
       }
 
-      const unlockedCode = String(data.code).trim().toUpperCase();
-      setRevealedCode(unlockedCode);
-      setCopiedCode(false);
+      const masked =
+        typeof data?.maskedPhone === 'string' && data.maskedPhone
+          ? data.maskedPhone
+          : `+91 ••••••${normalized.slice(-4)}`;
+      setMaskedSentPhone(masked);
+      setResendCooldown(
+        typeof data?.resendAfterSeconds === 'number' && data.resendAfterSeconds > 0
+          ? Math.ceil(data.resendAfterSeconds)
+          : 60
+      );
 
       try {
-        sessionStorage.setItem(DISCOUNT_OFFER_PHONE_KEY, trimmed);
+        sessionStorage.setItem(DISCOUNT_OFFER_PHONE_KEY, normalized);
         localStorage.setItem(DISCOUNT_SHEET_CLAIMED_KEY, 'true');
-        localStorage.setItem(DISCOUNT_UNLOCKED_CODE_KEY, unlockedCode);
+        localStorage.removeItem(DISCOUNT_UNLOCKED_CODE_KEY);
       } catch {
         // Ignore storage errors
       }
 
       setStep(3);
       if (onDiscountUnlocked) {
-        onDiscountUnlocked({ code: unlockedCode, phone: trimmed });
+        onDiscountUnlocked({ phone: normalized, sentVia: 'whatsapp' });
       }
     } catch {
       setInputError('Network error. Please try again.');
     } finally {
       setClaiming(false);
-    }
-  };
-
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(revealedCode);
-      setCopiedCode(true);
-      window.setTimeout(() => setCopiedCode(false), 2000);
-    } catch {
-      setCopiedCode(true);
-      window.setTimeout(() => setCopiedCode(false), 2000);
     }
   };
 
@@ -325,11 +336,11 @@ export default function DiscountBottomSheet({
                 className="flex flex-col items-center text-center w-full"
               >
                 <h2 className="font-extrabold text-base sm:text-lg tracking-tight leading-snug text-center text-balance text-[#EAE1D0] max-w-[34ch]">
-                  Enter your mobile number to unlock your coupon code
+                  Enter your WhatsApp number to get your coupon code
                 </h2>
 
                 <p className="mt-2 font-normal text-xs sm:text-sm leading-relaxed text-[#EAE1D0]/80 max-w-[40ch]">
-                  Your exclusive discount code will appear right here immediately.
+                  We&apos;ll send your exclusive discount code straight to your WhatsApp.
                 </p>
 
                 <form
@@ -349,8 +360,8 @@ export default function DiscountBottomSheet({
                         setMobileInput(e.target.value);
                         if (inputError) setInputError(null);
                       }}
-                      placeholder="Enter your mobile number"
-                      aria-label="Enter your mobile number"
+                      placeholder="10-digit WhatsApp number"
+                      aria-label="Enter your WhatsApp mobile number"
                       aria-invalid={Boolean(inputError)}
                       className={`min-w-0 flex-1 min-h-[44px] rounded-xl bg-[#0D1729] border px-3.5 py-2.5 font-normal text-xs sm:text-sm text-[#EAE1D0] placeholder:text-[#EAE1D0]/50 focus:outline-none transition-colors disabled:opacity-60 ${
                         inputError
@@ -362,9 +373,10 @@ export default function DiscountBottomSheet({
                       type="submit"
                       disabled={claiming}
                       tabIndex={isOpen ? 0 : -1}
-                      className="shrink-0 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-[#EAE1D0] hover:bg-[#F3ECDF] active:scale-[0.99] text-[#14223B] font-extrabold text-xs sm:text-sm tracking-wide transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAE1D0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14223B]"
+                      className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-[#EAE1D0] hover:bg-[#F3ECDF] active:scale-[0.99] text-[#14223B] font-extrabold text-xs sm:text-sm tracking-wide transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAE1D0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14223B]"
                     >
-                      {claiming ? 'Unlocking...' : 'Claim Discount'}
+                      <MessageCircle className="w-4 h-4 shrink-0" />
+                      {claiming ? 'Sending...' : 'Send on WhatsApp'}
                     </button>
                   </div>
 
@@ -389,41 +401,37 @@ export default function DiscountBottomSheet({
                 transition={stepTransition}
                 className="flex flex-col items-center text-center py-1 w-full"
               >
-                <div className="w-11 h-11 rounded-full bg-[#EAE1D0] text-[#14223B] flex items-center justify-center mb-3">
+                <div className="w-11 h-11 rounded-full bg-[#25D366] text-[#0D1729] flex items-center justify-center mb-3 shadow-[0_6px_18px_rgba(37,211,102,0.35)]">
                   <Check className="w-6 h-6 stroke-[2.8]" />
                 </div>
 
-                <h2 className="font-extrabold text-base sm:text-lg tracking-tight leading-snug text-center text-balance text-[#EAE1D0] max-w-[30ch]">
-                  Your coupon code is unlocked!
+                <h2 className="font-extrabold text-base sm:text-lg tracking-tight leading-snug text-center text-balance text-[#EAE1D0] max-w-[32ch]">
+                  Coupon code sent on WhatsApp!
                 </h2>
 
-                <div className="mt-3.5 w-full max-w-[340px] flex items-center justify-between gap-2 rounded-xl bg-[#0D1729] border border-[#344B75] pl-4 pr-2 py-2">
-                  <span className="font-mono font-extrabold text-base sm:text-lg tracking-[0.12em] text-[#EAE1D0] select-all">
-                    {revealedCode}
-                  </span>
-                  <button
-                    type="button"
-                    tabIndex={isOpen ? 0 : -1}
-                    onClick={handleCopyCode}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EAE1D0] hover:bg-[#F3ECDF] text-[#14223B] font-extrabold text-xs tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    {copiedCode ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 stroke-[2.6]" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        Copy Code
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <p className="mt-2.5 font-normal text-xs sm:text-sm leading-relaxed text-[#EAE1D0]/80 max-w-[38ch]">
-                  Apply code <strong className="font-mono text-[#EAE1D0]">{revealedCode}</strong> in your cart or at checkout.
+                <p className="mt-2.5 font-normal text-xs sm:text-sm leading-relaxed text-[#EAE1D0]/85 max-w-[40ch]">
+                  We&apos;ve sent your exclusive discount code to{' '}
+                  <strong className="font-mono text-[#EAE1D0]">{maskedSentPhone || 'your WhatsApp'}</strong>.
+                  Open WhatsApp to copy it and apply it at checkout.
                 </p>
+
+                <p className="mt-2 text-[11px] text-[#EAE1D0]/60 max-w-[38ch]">
+                  Didn&apos;t receive it? Double-check your WhatsApp number.
+                </p>
+
+                <button
+                  type="button"
+                  disabled={resendCooldown > 0}
+                  tabIndex={isOpen ? 0 : -1}
+                  onClick={() => {
+                    setInputError(null);
+                    setStep(2);
+                  }}
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#EAE1D0]/25 hover:border-[#EAE1D0]/60 text-[#EAE1D0] disabled:opacity-50 font-bold text-xs tracking-wide transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  {resendCooldown > 0 ? `Resend available in ${resendCooldown}s` : 'Try another number'}
+                </button>
               </motion.div>
             )}
           </AnimatePresence>

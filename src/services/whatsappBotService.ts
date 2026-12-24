@@ -31,6 +31,9 @@ export class WhatsAppBotService {
       accessToken: (process.env.WHATSAPP_ACCESS_TOKEN || "").trim(),
       phoneNumberId: (process.env.WHATSAPP_PHONE_NUMBER_ID || "").trim(),
       verifyToken: (process.env.WHATSAPP_VERIFY_TOKEN || "").trim() || "qicdock_secure_verify_token",
+      couponTemplateName:
+        (process.env.WHATSAPP_COUPON_TEMPLATE_NAME || "").trim() || "whatsapp_coupon_code",
+      couponTemplateLang: (process.env.WHATSAPP_COUPON_TEMPLATE_LANG || "").trim() || "en",
     };
   }
 
@@ -594,6 +597,167 @@ export class WhatsAppBotService {
     } catch (err: any) {
       console.error("[WhatsApp Bot Dispatch Exception]:", err);
       return { success: false, error: err.message || "Failed to dispatch WhatsApp message" };
+    }
+  }
+
+  /**
+   * Send an approved Meta WhatsApp Marketing template containing the dynamic offer label ({{1}}),
+   * coupon code ({{2}}), and dynamic Copy Offer Code button (index 0).
+   */
+  public static async sendCouponTemplateMessage(params: {
+    toPhone: string;
+    offerLabel: string;
+    couponCode: string;
+    templateName?: string;
+    languageCode?: string;
+  }): Promise<{
+    success: boolean;
+    notConfigured?: boolean;
+    messageId?: string;
+    error?: string;
+    userError?: string;
+  }> {
+    const creds = this.getCredentials();
+    const { accessToken, phoneNumberId } = creds;
+    const templateName = (params.templateName || creds.couponTemplateName).trim();
+    const languageCode = (params.languageCode || creds.couponTemplateLang).trim();
+
+    const recipient = this.cleanPhone(params.toPhone);
+    if (!recipient || recipient.length < 10) {
+      return {
+        success: false,
+        error: "Invalid recipient phone",
+        userError: "Please enter a valid 10-digit WhatsApp mobile number.",
+      };
+    }
+    const internationalPhone =
+      recipient.length === 10 ? `91${recipient}` : recipient.startsWith("91") ? recipient : `91${recipient.slice(-10)}`;
+
+    if (!accessToken || !phoneNumberId) {
+      console.error("[WhatsApp Coupon] WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID is missing.");
+      return {
+        success: false,
+        notConfigured: true,
+        error: "WhatsApp Cloud API credentials are not configured.",
+        userError: "WhatsApp delivery is not configured yet. Please try again shortly.",
+      };
+    }
+
+    // Meta rejects newlines, tabs, or 4+ consecutive spaces inside template text parameters
+    const safeOfferLabel =
+      String(params.offerLabel || "Special Discount on your order")
+        .replace(/[\r\n\t]+/g, " ")
+        .replace(/\s{2,}/g, " ")
+        .trim()
+        .slice(0, 80) || "Special Discount on your order";
+
+    const safeCouponCode = String(params.couponCode || "")
+      .replace(/[\r\n\t]+/g, "")
+      .trim()
+      .toUpperCase()
+      .slice(0, 20);
+
+    if (!safeCouponCode) {
+      return {
+        success: false,
+        error: "Missing coupon code",
+        userError: "No active coupon code is available right now.",
+      };
+    }
+
+    const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`;
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: internationalPhone,
+      type: "template",
+      template: {
+        name: templateName,
+        language: { code: languageCode },
+        components: [
+          {
+            type: "body",
+            parameters: [
+              { type: "text", text: safeOfferLabel },
+              { type: "text", text: safeCouponCode },
+            ],
+          },
+          {
+            type: "button",
+            sub_type: "copy_code",
+            index: "0",
+            parameters: [
+              {
+                type: "coupon_code",
+                coupon_code: safeCouponCode,
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      const data: any = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const metaCode = data?.error?.code;
+        const metaMsg = data?.error?.message || "Meta Graph API error";
+        console.error("[WhatsApp Coupon API Error]:", {
+          httpStatus: response.status,
+          code: metaCode,
+          subcode: data?.error?.error_subcode,
+          message: metaMsg,
+          templateName,
+          languageCode,
+        });
+
+        let userError = "Could not deliver the coupon to WhatsApp right now. Please try again.";
+        if (metaCode === 131026 || metaCode === 131047 || /not a valid whatsapp/i.test(String(metaMsg))) {
+          userError = "We couldn't reach that number on WhatsApp. Please double-check and try again.";
+        }
+        return {
+          success: false,
+          error: `${metaCode || response.status}: ${metaMsg}`,
+          userError,
+        };
+      }
+
+      const messageId = data?.messages?.[0]?.id;
+      console.log("[WhatsApp Coupon] Template delivered:", {
+        toSuffix: internationalPhone.slice(-4),
+        templateName,
+        messageId,
+      });
+      return { success: true, messageId };
+    } catch (err: any) {
+      if (err?.name === "AbortError") {
+        console.error("[WhatsApp Coupon] Meta API request timed out.");
+        return {
+          success: false,
+          error: "Meta API timeout",
+          userError: "WhatsApp took too long to respond. Please try again.",
+        };
+      }
+      console.error("[WhatsApp Coupon Exception]:", err?.message || err);
+      return {
+        success: false,
+        error: err?.message || "Network error",
+        userError: "Could not send to WhatsApp right now. Please try again.",
+      };
+    } finally {
+      clearTimeout(timeout);
     }
   }
 

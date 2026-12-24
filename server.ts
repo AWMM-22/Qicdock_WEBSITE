@@ -375,263 +375,11 @@ async function startServer() {
     }
   });
 
-  // MSG91 OTP session signing helpers (in-memory random fallback when SESSION_SECRET is unset)
-  const msg91SessionSecret = (process.env.SESSION_SECRET || "").trim() || crypto.randomBytes(32).toString("hex");
-  const msg91VerifyHits = new Map<string, number[]>();
-  function checkMsg91VerifyRateLimit(ip: string): boolean {
-    const now = Date.now();
-    const windowMs = 60_000;
-    const recent = (msg91VerifyHits.get(ip) || []).filter((ts) => now - ts < windowMs);
-    if (recent.length >= 15) {
-      msg91VerifyHits.set(ip, recent);
-      return false;
-    }
-    recent.push(now);
-    msg91VerifyHits.set(ip, recent);
-    if (msg91VerifyHits.size > 5000) {
-      for (const [k, v] of msg91VerifyHits.entries()) {
-        if (v.every((ts) => now - ts >= windowMs)) msg91VerifyHits.delete(k);
-      }
-    }
-    return true;
-  }
-
-  interface Msg91SessionPayload {
-    id: string;
-    phone?: string;
-    email?: string;
-    provider: "msg91";
-    iat: number;
-    exp: number;
-  }
-
-  function createMsg91SessionToken(payload: Msg91SessionPayload): string {
-    const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-    const sig = crypto
-      .createHmac("sha256", msg91SessionSecret)
-      .update(encoded)
-      .digest("base64url");
-    return `otp_${encoded}.${sig}`;
-  }
-
-  function verifyMsg91SessionToken(token: string): Msg91SessionPayload | null {
-    if (!token || !token.startsWith("otp_")) return null;
-    const raw = token.slice(4);
-    const dotIdx = raw.indexOf(".");
-    if (dotIdx <= 0) return null;
-    const encoded = raw.slice(0, dotIdx);
-    const sig = raw.slice(dotIdx + 1);
-    if (!encoded || !sig) return null;
-
-    const expectedSig = crypto
-      .createHmac("sha256", msg91SessionSecret)
-      .update(encoded)
-      .digest("base64url");
-    const sigBuf = Buffer.from(sig, "utf8");
-    const expectedBuf = Buffer.from(expectedSig, "utf8");
-    if (sigBuf.length !== expectedBuf.length) return null;
-    if (!crypto.timingSafeEqual(sigBuf, expectedBuf)) return null;
-
-    try {
-      const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
-      if (!parsed || parsed.provider !== "msg91" || typeof parsed.id !== "string") return null;
-      if (typeof parsed.exp !== "number" || Date.now() >= parsed.exp) return null;
-      return parsed as Msg91SessionPayload;
-    } catch {
-      return null;
-    }
-  }
-
-  function decodeVerifiedJwtClaims(jwtToken: string): Record<string, any> | null {
-    const parts = jwtToken.split(".");
-    if (parts.length !== 3) return null;
-    try {
-      return JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
-    } catch {
-      return null;
-    }
-  }
-
-  function extractVerifiedIdentifier(
-    msg91Data: any,
-    verifiedAccessToken: string,
-    hintedIdentifier?: string
-  ): { phone?: string; email?: string } {
-    const candidates: string[] = [];
-    if (typeof msg91Data?.message === "string") candidates.push(msg91Data.message.trim());
-    if (typeof msg91Data?.mobile === "string") candidates.push(msg91Data.mobile.trim());
-    if (typeof msg91Data?.email === "string") candidates.push(msg91Data.email.trim());
-
-    const claims = decodeVerifiedJwtClaims(verifiedAccessToken);
-    if (claims) {
-      for (const k of ["mobile", "phone", "identifier", "email", "sub"]) {
-        if (typeof claims[k] === "string" && claims[k].trim()) {
-          candidates.push(claims[k].trim());
-        }
-      }
-    }
-    if (hintedIdentifier) candidates.push(hintedIdentifier.trim());
-
-    let phone: string | undefined;
-    let email: string | undefined;
-    for (const c of candidates) {
-      if (!email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) {
-        email = c.toLowerCase();
-      } else if (!phone) {
-        const digits = c.replace(/\D/g, "");
-        if (digits.length >= 10 && digits.length <= 15 && !/verified|success|token|jwt/i.test(c)) {
-          phone = digits;
-        }
-      }
-    }
-    return { phone, email };
-  }
-
-  app.post("/api/auth/msg91/verify", async (req, res) => {
-    try {
-      const clientIp =
-        String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
-        req.socket.remoteAddress ||
-        "unknown";
-      if (!checkMsg91VerifyRateLimit(clientIp)) {
-        return res.status(429).json({
-          error: "Too many verification attempts. Please wait a minute and try again.",
-        });
-      }
-
-      const accessToken =
-        typeof req.body?.accessToken === "string"
-          ? req.body.accessToken.trim()
-          : typeof req.body?.["access-token"] === "string"
-          ? req.body["access-token"].trim()
-          : "";
-      const hintedIdentifier =
-        typeof req.body?.identifier === "string" ? req.body.identifier.trim().slice(0, 120) : "";
-
-      if (!accessToken || accessToken.length > 4096) {
-        return res.status(400).json({ error: "Missing or invalid OTP access token." });
-      }
-
-      const authkey = (process.env.MSG91_AUTHKEY || "").trim();
-      if (!authkey) {
-        console.error("[MSG91] MSG91_AUTHKEY is not set on the server.");
-        return res.status(503).json({
-          error: "OTP verification service is not configured yet. Please set MSG91_AUTHKEY on the server.",
-        });
-      }
-
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-      let response: globalThis.Response;
-      try {
-        response = await fetch("https://control.msg91.com/api/v5/widget/verifyAccessToken", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            authkey,
-            "access-token": accessToken,
-          }),
-          signal: controller.signal,
-        });
-      } finally {
-        clearTimeout(timeout);
-      }
-
-      const data = await response.json().catch(() => ({}));
-      const isVerified = response.ok && data?.type === "success";
-      console.log("[MSG91] verifyAccessToken result:", {
-        httpStatus: response.status,
-        type: data?.type || "unknown",
-      });
-
-      if (!isVerified) {
-        const msg =
-          typeof data?.message === "string" && data.message.trim()
-            ? data.message.trim()
-            : "OTP verification failed or expired. Please try again.";
-        return res.status(401).json({ error: msg });
-      }
-
-      const { phone, email } = extractVerifiedIdentifier(data, accessToken, hintedIdentifier);
-      const subjectHash = crypto
-        .createHash("sha256")
-        .update(phone || email || accessToken)
-        .digest("hex")
-        .slice(0, 24);
-      const now = Date.now();
-      const expiresAt = now + 7 * 24 * 60 * 60 * 1000;
-      const sessionPayload: Msg91SessionPayload = {
-        id: `msg91_${subjectHash}`,
-        phone,
-        email,
-        provider: "msg91",
-        iat: now,
-        exp: expiresAt,
-      };
-      const sessionToken = createMsg91SessionToken(sessionPayload);
-
-      const userObject = {
-        id: sessionPayload.id,
-        email: email || undefined,
-        phone: phone || undefined,
-        app_metadata: { provider: "msg91", providers: ["msg91"] },
-        user_metadata: {
-          phone: phone || undefined,
-          email: email || undefined,
-          verified_via: "msg91",
-        },
-      };
-
-      return res.status(200).json({
-        success: true,
-        verified: true,
-        user: userObject,
-        session: {
-          access_token: sessionToken,
-          expires_at: Math.floor(expiresAt / 1000),
-          user: userObject,
-        },
-      });
-    } catch (err: any) {
-      if (err?.name === "AbortError") {
-        return res.status(504).json({
-          error: "OTP verification timed out. Please try again.",
-        });
-      }
-      console.error("[MSG91] verifyAccessToken error:", err?.message || err);
-      return res.status(500).json({ error: "Could not verify OTP token. Please try again." });
-    }
-  });
-
   app.get("/api/auth/session", async (req, res) => {
     try {
       const authHeader = req.headers.authorization || "";
       const token = authHeader.startsWith("Bearer ") ? authHeader.substring(7).trim() : "";
       if (!token) return res.json({ session: null, user: null });
-
-      if (token.startsWith("otp_")) {
-        const otpSession = verifyMsg91SessionToken(token);
-        if (!otpSession) return res.json({ session: null, user: null });
-        const userObject = {
-          id: otpSession.id,
-          email: otpSession.email || undefined,
-          phone: otpSession.phone || undefined,
-          app_metadata: { provider: "msg91", providers: ["msg91"] },
-          user_metadata: {
-            phone: otpSession.phone || undefined,
-            email: otpSession.email || undefined,
-            verified_via: "msg91",
-          },
-        };
-        return res.json({
-          session: {
-            access_token: token,
-            expires_at: Math.floor(otpSession.exp / 1000),
-            user: userObject,
-          },
-          user: userObject,
-        });
-      }
 
       const { data, error } = await supabase.auth.getUser(token);
       if (error || !data.user) return res.json({ session: null, user: null });
@@ -2278,7 +2026,24 @@ async function startServer() {
     }
   });
 
-  // Public Offer Claim Endpoint: validates 10-digit Indian mobile number, records lead, and returns active coupon code immediately (no login required)
+  // Always-on rate limits for WhatsApp coupon sending (protects Meta billing from spam/abuse)
+  const offerWaIpHits = new Map<string, number[]>();
+  const offerWaPhoneHits = new Map<string, number[]>();
+  const OFFER_WA_IP_WINDOW_MS = 10 * 60_000;
+  const OFFER_WA_IP_MAX = 8;
+  const OFFER_WA_PHONE_COOLDOWN_MS = 60_000;
+  const OFFER_WA_PHONE_DAY_MS = 24 * 60 * 60_000;
+  const OFFER_WA_PHONE_DAY_MAX = 3;
+
+  function pruneHitMap(map: Map<string, number[]>, maxAgeMs: number, now: number): void {
+    if (map.size <= 5000) return;
+    for (const [k, v] of map.entries()) {
+      if (v.every((ts) => now - ts >= maxAgeMs)) map.delete(k);
+    }
+  }
+
+  // Public Offer Claim Endpoint: validates 10-digit Indian mobile number, rate-limits, records lead,
+  // and dispatches the active coupon code directly to WhatsApp via Meta Cloud API (never returns the code to the browser)
   app.post("/api/offers/claim", async (req, res) => {
     try {
       res.setHeader("Cache-Control", "no-store");
@@ -2287,7 +2052,45 @@ async function startServer() {
       if (!normalized) {
         return res.status(400).json({
           success: false,
-          error: "Please enter a valid 10-digit mobile number.",
+          error: "Please enter a valid 10-digit WhatsApp mobile number.",
+        });
+      }
+
+      const now = Date.now();
+      const clientIp =
+        String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+        req.socket.remoteAddress ||
+        "unknown";
+
+      const ipHits = (offerWaIpHits.get(clientIp) || []).filter(
+        (ts) => now - ts < OFFER_WA_IP_WINDOW_MS
+      );
+      if (ipHits.length >= OFFER_WA_IP_MAX) {
+        offerWaIpHits.set(clientIp, ipHits);
+        return res.status(429).json({
+          success: false,
+          error: "Too many requests. Please wait a few minutes and try again.",
+          retryAfterSeconds: 60,
+        });
+      }
+
+      const phoneHits = (offerWaPhoneHits.get(normalized) || []).filter(
+        (ts) => now - ts < OFFER_WA_PHONE_DAY_MS
+      );
+      const lastPhoneHit = phoneHits.length > 0 ? phoneHits[phoneHits.length - 1] : 0;
+      if (lastPhoneHit && now - lastPhoneHit < OFFER_WA_PHONE_COOLDOWN_MS) {
+        const waitSec = Math.max(1, Math.ceil((OFFER_WA_PHONE_COOLDOWN_MS - (now - lastPhoneHit)) / 1000));
+        return res.status(429).json({
+          success: false,
+          error: `Coupon already sent! Please wait ${waitSec}s before requesting again.`,
+          retryAfterSeconds: waitSec,
+        });
+      }
+      if (phoneHits.length >= OFFER_WA_PHONE_DAY_MAX) {
+        return res.status(429).json({
+          success: false,
+          error: "You've reached today's WhatsApp coupon limit for this number. Please check your WhatsApp messages.",
+          retryAfterSeconds: 60,
         });
       }
 
@@ -2300,6 +2103,37 @@ async function startServer() {
         });
       }
 
+      const offerLabel =
+        String(activeOffer.name || activeOffer.headline || "Special Discount on your order")
+          .replace(/[\r\n\t]+/g, " ")
+          .replace(/\s{2,}/g, " ")
+          .trim()
+          .slice(0, 80) || "Special Discount on your order";
+
+      const dispatch = await WhatsAppBotService.sendCouponTemplateMessage({
+        toPhone: normalized,
+        offerLabel,
+        couponCode: activeOffer.couponCode,
+      });
+
+      if (!dispatch.success) {
+        const statusCode = dispatch.notConfigured ? 503 : 502;
+        return res.status(statusCode).json({
+          success: false,
+          error:
+            dispatch.userError ||
+            "Could not send your coupon code on WhatsApp right now. Please try again.",
+        });
+      }
+
+      // Record rate-limit hits only after WhatsApp dispatch succeeds (so misconfig/transient failures don't lock out users)
+      ipHits.push(now);
+      offerWaIpHits.set(clientIp, ipHits);
+      phoneHits.push(now);
+      offerWaPhoneHits.set(normalized, phoneHits);
+      pruneHitMap(offerWaIpHits, OFFER_WA_IP_WINDOW_MS, now);
+      pruneHitMap(offerWaPhoneHits, OFFER_WA_PHONE_DAY_MS, now);
+
       // Record phone number in Customer Phone Leads (deduped in memory + non-blocking Supabase insert)
       const leadId = `lead_offer_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       const formattedPhone = `+91 ${normalized.slice(0, 5)} ${normalized.slice(5)}`;
@@ -2307,12 +2141,12 @@ async function startServer() {
         id: leadId,
         phone: normalized,
         formattedPhone,
-        brand: "Offer Popup",
+        brand: "Offer Popup (WhatsApp)",
         model: activeOffer.couponCode,
-        productId: "offer-popup",
+        productId: "offer-popup-whatsapp",
         productName: activeOffer.name || "Discount Popup Offer",
         consentGiven: true,
-        consentText: "Claimed discount coupon via storefront offer popup",
+        consentText: "Requested discount coupon via WhatsApp offer popup",
         consentTimestamp: new Date().toISOString(),
         status: "New",
         createdAt: new Date().toISOString(),
@@ -2331,16 +2165,19 @@ async function startServer() {
         .insert([newLead])
         .then(() => {}, () => {});
 
+      const maskedPhone = `+91 ••••••${normalized.slice(-4)}`;
       return res.status(200).json({
         success: true,
-        code: activeOffer.couponCode,
+        sentVia: "whatsapp",
         offerName: activeOffer.name,
+        maskedPhone,
+        resendAfterSeconds: Math.ceil(OFFER_WA_PHONE_COOLDOWN_MS / 1000),
       });
     } catch (err: any) {
       console.error("[Offers Claim Error]:", err);
       return res.status(500).json({
         success: false,
-        error: "Could not unlock your coupon code right now. Please try again.",
+        error: "Could not send your coupon code right now. Please try again.",
       });
     }
   });

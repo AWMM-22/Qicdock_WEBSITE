@@ -190,7 +190,9 @@ function StorefrontDiscountLayer({
 
   const handleDiscountUnlocked = (payload: DiscountUnlockedPayload) => {
     try {
-      localStorage.setItem(DISCOUNT_UNLOCKED_CODE_KEY, payload.code);
+      if (payload.code) {
+        localStorage.setItem(DISCOUNT_UNLOCKED_CODE_KEY, payload.code);
+      }
     } catch {
       // Ignore storage errors
     }
